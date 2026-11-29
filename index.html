@@ -252,7 +252,7 @@ footer{color:#5a5750}
     <div class="mfxs"><button id="mfxPrev">◀</button><div class="mfxn" id="mfxName">REVERB</div><button id="mfxNext">▶</button></div>
     <div class="row"><button id="grabBtn">EFFECT GRAB</button><button id="fxOff">FX OFF</button></div>
     <div class="k3"><div id="k1"></div><div id="k2"></div><div id="k3"></div></div>
-    <p class="hint">BUS 1–4 работают одновременно: у каждой шины свой эффект и свои ручки. Нажмите шину, затем выберите ей эффект. Пэд отправляется на шину кнопкой «НАЗНАЧИТЬ ПЭДЫ» (тапайте пэды) или во вкладке ПРАВКА. MASTER — эффект на весь итоговый звук. GRAB: эффект звучит только пока держите кнопку. EXT SOURCE идёт через BUS 1.</p>
+    <p class="hint">8 шин (BUS 1–8) работают одновременно: у каждой свой эффект и свои ручки. Нажмите шину, затем выберите ей эффект. Пэд можно отправить сразу на несколько шин: кнопка «ДОБАВИТЬ ПЭДЫ НА BUS» (тап по пэду добавляет или снимает) или вкладка ПРАВКА. MASTER — эффект на весь итоговый звук. GRAB: эффект звучит только пока держите кнопку. EXT SOURCE идёт через BUS 1.</p>
   </section>
 
   <!-- KEYS -->
@@ -300,7 +300,7 @@ footer{color:#5a5750}
     <div class="info" id="pitchInfo">Нажмите, чтобы определить основную ноту сэмпла</div>
     <div class="lbl">Режим пэда</div>
     <div class="seg3"><button id="gateBtn">GATE</button><button id="loopBtn">LOOP</button><button id="revBtn">REVERSE</button></div>
-    <div class="lbl">Шина эффектов для пэда</div>
+    <div class="lbl">Шины эффектов для пэда — можно несколько сразу</div>
     <div class="seg3 bus-grid" id="busSeg"><button data-bus="0">DRY</button><button data-bus="1">1</button><button data-bus="2">2</button><button data-bus="3">3</button><button data-bus="4">4</button><button data-bus="5">5</button><button data-bus="6">6</button><button data-bus="7">7</button><button data-bus="8">8</button></div>
     <div class="lbl">Choke-группа (пэды одной группы глушат друг друга)</div>
     <div class="seg3" id="chokeSeg"><button data-ch="0">—</button><button data-ch="1">1</button><button data-ch="2">2</button><button data-ch="3">3</button><button data-ch="4">4</button></div>
@@ -506,6 +506,18 @@ const DIRECT=['filter','pitch','delay','vinyl','isolator'];
 const MFX=['reverb','tapeecho','chorus','flanger','phaser','trem','dist','od','fuzz','wah','octave','comp','eq','lofi','lofiTape','lofiRadio','noise','radio','slicer','ring','chrom','voice','ccan'];
 const FXS=Array.from({length:9},()=>({id:null,vals:{},obj:null,i:null,o:null,grab:false}));
 const busIn=n=>n>0?FXS[n-1].i:dry;
+function routeSends(g,s){
+  const bs=s.buses&&s.buses.length?s.buses:null;
+  if(!bs){g.connect(dry);return;}
+  if(bs.length===1){g.connect(FXS[bs[0]-1].i);return;}
+  const k=Math.pow(bs.length,-.75);bs.forEach(n=>{const sg=G(k);g.connect(sg);sg.connect(FXS[n-1].i);});
+}
+function toggleBus(s,b){const cur=s.buses||[];s.buses=cur.includes(b)?cur.filter(x=>x!==b):[...cur,b].sort((x,y)=>x-y);}
+function loadBuses(o){
+  if(Array.isArray(o.buses))return [...new Set(o.buses.map(x=>Math.round(+x)).filter(x=>x>=1&&x<=8))].sort((a,b)=>a-b);
+  if(o.bus!==null&&o.bus!==undefined&&Number.isInteger(+o.bus))return +o.bus>0?[clamp(+o.bus,1,8)]:[];
+  return o.fx===false?[]:[1];
+}
 const fxResetVals=()=>FXS.forEach(f=>Object.keys(EFX).forEach(k=>f.vals[k]=EFX[k].d.slice()));fxResetVals();
 const okVals=a=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(x=>Number.isFinite(+x));
 function fxLoad(st){
@@ -528,10 +540,11 @@ function setEffect(id,n){
   syncKnobs();refresh();
 }
 function fxSlotsUI(){
+  {const cid=FXS[S.sel].id;if(cid&&MFX.includes(cid))S.mfxIdx=MFX.indexOf(cid);}
   $$('#fxSlots button').forEach((b,n)=>{const f=FXS[n];b.innerHTML=(n<8?'BUS '+(n+1):'MASTER')+'<small>'+(f.id?EFX[f.id].n:'—')+'</small>';b.classList.toggle('on',!!f.id);b.classList.toggle('sel',n===S.sel);});
-  const n=S.sel,a=$('#asgBtn');$('#fxSelLbl').textContent='Эффект для: '+(n<8?'BUS '+(n+1):'MASTER (на весь звук)');
+  const n=S.sel,a=$('#asgBtn');$('#fxSelLbl').textContent='Эффект для: '+(n<8?'BUS '+(n+1):'MASTER (на весь звук)')+' — '+(FXS[n].id?EFX[FXS[n].id].n:'нет эффекта');syncKnobs();
   a.disabled=n>7;a.classList.toggle('on',S.assign&&n<8);
-  a.textContent=n>7?'ASSIGN недоступен для MASTER':S.assign?'ТАПАЙТЕ ПЭДЫ → BUS '+(n+1)+' (ещё раз — снять)':'НАЗНАЧИТЬ ПЭДЫ → BUS '+(n+1);
+  a.textContent=n>7?'ASSIGN недоступен для MASTER':S.assign?'ТАПАЙТЕ ПЭДЫ → BUS '+(n+1)+' (ещё раз — снять)':'ДОБАВИТЬ ПЭДЫ НА BUS '+(n+1);
 }
 
 /* ================= Воспроизведение ================= */
@@ -552,11 +565,56 @@ function stretch(x,ratio,sr){
   for(let k=-1;;k++){const op=k*hs;if(op>=outLen)break;const ip=Math.floor(k*ha);for(let i=0;i<grain;i++){const oi=op+i,xi=ip+i;if(oi<0||xi<0)continue;if(xi>=x.length)break;out[oi]+=x[xi]*win[i];}}
   return out.slice(0,outLen);
 }
+/* Растяжение времени: WSOLA (подгонка кусочков по фазе) + удары копируются без растяжения. ratio>1 — короче. */
+function stretchChs(chs,ratio,sr){
+  const nCh=chs.length,x0=chs[0],n=x0.length,TAU2=Math.PI*2;
+  let N=Math.floor(sr*.05);N-=N%2;const hs=N>>1,tol=Math.floor(sr*.01),dur=n/sr;
+  const istep=dur>20?12:dur>6?8:4,cstep=dur>20?4:dur>6?3:2;
+  const m=new Float32Array(n);for(let c=0;c<nCh;c++){const a=chs[c];for(let i=0;i<n;i++)m[i]+=a[i]/nCh;}
+  /* удары */
+  const W=Math.max(32,Math.floor(sr*.004)),nw=Math.floor(n/W),en=new Float64Array(nw);
+  for(let j=0;j<nw;j++){let e=0;for(let i=j*W,k=i+W;i<k;i++)e+=m[i]*m[i];en[j]=e;}
+  const zones=[];let lastA=-1e9;
+  for(let j=4;j<nw;j++){
+    const pm=(en[j-1]+en[j-2]+en[j-3]+en[j-4])/4;
+    if(en[j]/W>1e-4&&en[j]>4*pm+1e-6&&(j*W-lastA)>sr*.08){lastA=j*W;const a=Math.max(0,j*W-W);zones.push([Math.max(0,a-N),Math.min(n,a+Math.floor(sr*.06))]);}
+  }
+  const merged=[];for(const z of zones){const l=merged[merged.length-1];if(l&&z[0]<=l[1])l[1]=Math.max(l[1],z[1]);else merged.push(z.slice());}
+  const outLen=Math.max(1,Math.floor(n/ratio));let Ptot=merged.reduce((s,z)=>s+z[1]-z[0],0);
+  if(outLen-Ptot<.3*outLen){merged.length=0;Ptot=0;}
+  const r2=(n-Ptot)/Math.max(1,outLen-Ptot),segs=[];let ic=0,oc=0;
+  for(const z of merged){if(z[0]>ic){segs.push({i0:ic,o0:oc,sl:r2,pr:false});oc+=(z[0]-ic)/r2;}segs.push({i0:z[0],o0:oc,sl:1,pr:true});oc+=z[1]-z[0];ic=z[1];}
+  if(ic<n)segs.push({i0:ic,o0:oc,sl:r2,pr:false});
+  segs.forEach((s,k)=>{s.o1=k+1<segs.length?segs[k+1].o0:Infinity;});
+  /* кусочки */
+  const win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(TAU2*i/N);
+  const outs=chs.map(()=>new Float32Array(outLen+N));
+  const at=(i)=>i>=0&&i<n?m[i]:0;
+  let sp=0,prev=null;
+  for(let k=-1;;k++){
+    const op=k*hs;if(op>=outLen)break;
+    while(sp<segs.length-1&&op>=segs[sp].o1)sp++;
+    const sg=segs[sp];let ip=Math.round(sg.i0+(op-sg.o0)*sg.sl),d=0;
+    const prot=sg.pr&&op>=sg.o0;
+    if(!prot&&prev!==null&&k>=0){
+      const t0=prev+hs;let best=-1e30,bd=0;
+      const score=(dd)=>{let c=0,e=1e-9;const b=ip+dd;for(let i=0;i<N;i+=istep){const v=at(b+i);c+=at(t0+i)*v;e+=v*v;}return c/Math.sqrt(e);};
+      for(let dd=-tol;dd<=tol;dd+=cstep){const s=score(dd);if(s>best){best=s;bd=dd;}}
+      for(let dd=bd-cstep+1;dd<bd+cstep;dd++){if(dd===bd||dd<-tol||dd>tol)continue;const s=score(dd);if(s>best){best=s;bd=dd;}}
+      d=bd;
+    }
+    const base=ip+d;prev=base;
+    for(let c=0;c<nCh;c++){const x=chs[c],out=outs[c];for(let i=0;i<N;i++){const oi=op+i,xi=base+i;if(oi<0||xi<0)continue;if(xi>=n)break;out[oi]+=x[xi]*win[i];}}
+  }
+  return outs.map(o=>o.slice(0,outLen));
+}
+
 function playable(s){
   const ratio=stRatio(s),key=[s.start.toFixed(4),s.end.toFixed(4),s.reverse?1:0,ratio.toFixed(4)].join('|');
   if(s.cache&&s.cache.key===key)return s.cache.buf;
   const sr=s.buf.sampleRate,a=Math.floor(s.start*sr),b=Math.max(a+2,Math.min(s.buf.length,Math.floor(s.end*sr))),n=s.buf.numberOfChannels,ch=[];
-  for(let c=0;c<n;c++){let arr=s.buf.getChannelData(c).slice(a,b);if(s.reverse)arr.reverse();if(ratio!==1)arr=stretch(arr,ratio,sr);ch.push(arr);}
+  for(let c=0;c<n;c++){let arr=s.buf.getChannelData(c).slice(a,b);if(s.reverse)arr.reverse();ch.push(arr);}
+  if(ratio!==1){const st=stretchChs(ch,ratio,sr);ch.length=0;st.forEach(x=>ch.push(x));}
   const out=ctx.createBuffer(n,ch[0].length,sr);ch.forEach((arr,c)=>out.copyToChannel(arr,c));
   s.cache={key,buf:out};return out;
 }
@@ -567,7 +625,7 @@ function trigger(slot,when,opts){
   const t=Math.max(when||0,ctx.currentTime);killSlot(slot,.01,t,opts.semi);
   if(s.choke)for(let k=active.length-1;k>=0;k--){const o=active[k],so=S.samples[o.slot];if(o.slot!==slot&&so&&so.choke===s.choke){stopVoice(o,.01,t);active.splice(k,1);}}
   const src=ctx.createBufferSource();src.buffer=playable(s);src.playbackRate.value=pitchRate(s)*(opts.semi?Math.pow(2,opts.semi/12):1);src.loop=s.loop;
-  const g=G(s.level);src.connect(g);g.connect(busIn(s.bus));src.start(t);
+  const g=G(s.level);src.connect(g);routeSends(g,s);src.start(t);
   const v={src,g,slot,t,note:opts.semi};active.push(v);
   src.onended=()=>{const k=active.indexOf(v);if(k>=0)active.splice(k,1);try{g.disconnect();}catch(e){}};
   while(active.length>8)stopVoice(active.shift(),.01);
@@ -585,7 +643,7 @@ function padDown(i){
     refresh();
   }
   if(!s){flash('Ent','Пэд пуст: запишите сэмпл или импортируйте файл');refresh();return;}
-  if(S.assign&&S.sel<8){const b=S.sel+1;s.bus=s.bus===b?0:b;flash(null,s.name+' → '+(s.bus?'BUS '+s.bus:'DRY'));}
+  if(S.assign&&S.sel<8){toggleBus(s,S.sel+1);flash(null,s.name+' → '+(s.buses.length?'BUS '+s.buses.join('+'):'DRY'));}
   let live=S.soloSlot===null||S.soloSlot===slot;
   if(live&&seq.rec&&seq.play)live=recordHit(slot);
   if(live){
@@ -643,7 +701,7 @@ const DEMO=[
  ['Lead',.8,()=>t=>(Math.sin(TAU*440*t+4*Math.sin(TAU*5*t))+.5*Math.sin(TAU*880*t))*.25*Math.exp(-2.5*t)],
  ['Riser',1.4,()=>{let p=0;return t=>{p=p*.97+rnd()*.03;return p*6*Math.pow(t/1.4,2);};}]
 ];
-function mkSample(buf,name,extra){return Object.assign({buf,name,start:0,end:buf.duration,gate:false,loop:false,reverse:false,level:1,bus:1,choke:0,tm:{mode:'off',bpm:90},bpmMul:1,pitch:0,fine:0,pkeep:true,rootPitch:null,cache:null,peaks:null,demo:false,grade:'STD',stereo:buf.numberOfChannels>1},extra||{});}
+function mkSample(buf,name,extra){return Object.assign({buf,name,start:0,end:buf.duration,gate:false,loop:false,reverse:false,level:1,buses:[1],choke:0,tm:{mode:'off',bpm:90},bpmMul:1,pitch:0,fine:0,pkeep:true,rootPitch:null,cache:null,peaks:null,demo:false,grade:'STD',stereo:buf.numberOfChannels>1},extra||{});}
 function makeDemo(){
   DEMO.forEach(([name,len,fac],i)=>{S.samples[i]=mkSample(mono(len,fac()),name,{demo:true,demoIdx:i});});
   S.samples[13].gate=true;S.samples[13].loop=true;S.samples[15].gate=true;S.samples[2].choke=1;S.samples[6].choke=1;
@@ -990,7 +1048,7 @@ function refreshEdit(){
   $('#edTimes').textContent=s?'S '+s.start.toFixed(3)+' · E '+s.end.toFixed(3)+' · '+(s.end-s.start).toFixed(2)+' с':'—';
   if(s&&s.pitchDetectBase)renderDetectedPitch(s);else $('#pitchInfo').textContent=s&&Number.isFinite(s.rootPitch)?'Сохранённая корневая нота: '+NOTE_N[((s.rootPitch%12)+12)%12]+' · KEYS использует эту ноту.':'Нажмите, чтобы определить основную ноту сэмпла';
   ['gate','loop','reverse'].forEach(k=>{$('#'+({gate:'gateBtn',loop:'loopBtn',reverse:'revBtn'})[k]).classList.toggle('on',!!(s&&s[k]));});
-  $$('#busSeg button').forEach(b=>b.classList.toggle('on',!!s&&s.bus===+b.dataset.bus));$$('#chokeSeg button').forEach(b=>b.classList.toggle('on',!!s&&(s.choke|0)===+b.dataset.ch));
+  $$('#busSeg button').forEach(b=>{const n=+b.dataset.bus,bs=(s&&s.buses)||[];b.classList.toggle('on',!!s&&(n===0?bs.length===0:bs.includes(n)));});$$('#chokeSeg button').forEach(b=>b.classList.toggle('on',!!s&&(s.choke|0)===+b.dataset.ch));
   $('#lvl').value=s?Math.round(s.level*100):100;
   const pt=s?(s.pitch||0)+(s.fine||0)/100:0;
   $('#ptSemi').value=s?(s.pitch||0):0;$('#ptFine').value=s?(s.fine||0):0;
@@ -1007,14 +1065,14 @@ function refresh(){
   setSegIf();
   $$('.bank').forEach((b,i)=>b.classList.toggle('on',i===S.bank));
   if(S.tab==='keys'){const ks=keySample();$$('.pad[data-i]').forEach((el,i)=>{const m=keySemi(i);el.classList.toggle('empty',!ks);el.classList.toggle('sel',false);el.classList.toggle('root',((m%12)+12)%12===0);el.querySelector('.pnm').textContent=ks?keyLabel(m):'—';el.querySelector('.pf').textContent=ks?fmtSt(m)+' st':'';});}
-  else $$('.pad[data-i]').forEach((el,i)=>{el.classList.remove('root');const s=S.samples[S.bank*8+i];el.classList.toggle('empty',!s);el.classList.toggle('sel',i===S.pad);el.querySelector('.pnm').textContent=s?s.name:'—';el.querySelector('.pf').textContent=s?((s.bus?'B'+s.bus+' ':'')+(s.gate?'G ':'')+(s.loop?'L ':'')+(s.reverse?'R':'')):'';});
+  else $$('.pad[data-i]').forEach((el,i)=>{el.classList.remove('root');const s=S.samples[S.bank*8+i];el.classList.toggle('empty',!s);el.classList.toggle('sel',i===S.pad);el.querySelector('.pnm').textContent=s?s.name:'—';el.querySelector('.pf').textContent=s?(((s.buses&&s.buses.length)?'B'+s.buses.join('')+' ':'')+(s.gate?'G ':'')+(s.loop?'L ':'')+(s.reverse?'R':'')):'';});
   const s=curSample();$('#l1').textContent=S.tab==='keys'?'KEYS · '+(keySample()?slotName(K.slot)+' '+keySample().name:'нет сэмпла'):slotName(curSlot())+' · '+(s?s.name:'пусто');if(S.tab==='keys')keysUI();
   $('#holdPad').classList.toggle('on',S.hold);$('#extPad').classList.toggle('on',S.ext);
   $('#soloBtn').classList.toggle('on',S.soloSlot!==null);
   $('#soloBtn').textContent=S.soloSlot===null?'SOLO: ВЫКЛ':'SOLO: '+slotName(S.soloSlot)+' · ВЫКЛЮЧИТЬ';
   $('#ledRec').classList.toggle('on',rec.state!=='idle'||seq.rec);$('#ledPtn').classList.toggle('on',seq.play);$('#ledFx').classList.toggle('on',FXS.some(f=>f.id));$('#ledHold').classList.toggle('on',S.hold);$('#ledExt').classList.toggle('on',S.ext);$('#ledMet').classList.toggle('on',S.metro);
   $$('#fxBtns button').forEach(b=>b.classList.toggle('on',b.dataset.fx===FXS[S.sel].id||(b.dataset.fx==='mfx'&&MFX.includes(FXS[S.sel].id))));
-  $('#mfxName').textContent=EFX[MFX[S.mfxIdx]].n;$('#grabBtn').classList.toggle('on',FXS[S.sel].grab);fxSlotsUI();
+  {const cid=FXS[S.sel].id;if(cid&&MFX.includes(cid))S.mfxIdx=MFX.indexOf(cid);}$('#mfxName').textContent=EFX[MFX[S.mfxIdx]].n;$('#grabBtn').classList.toggle('on',FXS[S.sel].grab);fxSlotsUI();
   $$('#gradeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.g===S.grade));
   $$('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.src));
   $('#stereoBtn').textContent=S.stereo?'STEREO':'MONO';$('#stereoBtn').classList.toggle('on',S.stereo);$('#autoBtn').classList.toggle('on',S.auto);
@@ -1024,6 +1082,7 @@ function refresh(){
   $('#tpRec').classList.toggle('on',seq.rec);$('#tpPlay').classList.toggle('go',seq.play);$('#tpPlay').textContent=seq.play?(song.play?'♪ SONG':'▶ PLAY'):'▶ PLAY';$('#metBtn').classList.toggle('on',S.metro);
   $('#mVal').textContent=ptn().measures+' '+(ptn().measures%10===1&&ptn().measures!==11?'такт':(ptn().measures%10>=2&&ptn().measures%10<=4&&(ptn().measures<12||ptn().measures>14))?'такта':'тактов');
   $('#bpmv').textContent=S.bpm;$('#swing').value=Math.round(S.swing*100);$('#swVal').textContent=Math.round(S.swing*100)+'%';
+  clearTimeout(window._pw);window._pw=setTimeout(()=>{if(!ctx)return;[curSample(),keySample()].forEach(s=>{if(s&&stRatio(s)!==1)try{playable(s);}catch(e){}});},250);
   const u=memUsed();$('#memBar').style.width=(LIM.on?Math.min(100,u/INT_CAP*100):0)+'%';$('#memTxt').textContent=LIM.on?u.toFixed(1)+'/'+INT_CAP+' с':u.toFixed(0)+' с · без лимита';
   $('#limBtn').textContent='ЛИМИТ ПАМЯТИ 31 с: '+(LIM.on?'ВКЛ':'ВЫКЛ');$('#limBtn').classList.toggle('on',LIM.on);
   refreshEdit();
@@ -1091,7 +1150,7 @@ function build(){
   $('#fileIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value='';});
   // редактор
   $('#gateBtn').addEventListener('click',()=>toggleSampleFlag('gate'));$('#loopBtn').addEventListener('click',()=>toggleSampleFlag('loop'));$('#revBtn').addEventListener('click',()=>toggleSampleFlag('reverse'));
-  $$('#busSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){s.bus=+b.dataset.bus;refresh();}}));
+  $$('#busSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){const n=+b.dataset.bus;if(n===0)s.buses=[];else toggleBus(s,n);refresh();}}));
   $('#lvl').addEventListener('input',e=>{const s=curSample();if(s)s.level=e.target.value/100;});
   $('#audBtn').addEventListener('click',()=>{if(!initAudio())return;trigger(curSlot());});
   $('#pitchDetect').addEventListener('click',()=>{
@@ -1172,7 +1231,7 @@ function buildProject(){
   const bufs=[],ids=new Map();
   const samples=S.samples.map(s=>{
     if(!s)return null;
-    const o={name:s.name,start:s.start,end:s.end,gate:s.gate,loop:s.loop,reverse:s.reverse,level:s.level,fx:s.bus>0,bus:s.bus,choke:s.choke||0,tm:{mode:s.tm.mode,bpm:s.tm.bpm},bpmMul:s.bpmMul||1,grade:s.grade,pitch:s.pitch||0,fine:s.fine||0,pkeep:s.pkeep!==false,rootPitch:Number.isFinite(s.rootPitch)?s.rootPitch:null,pitchDetectBase:s.pitchDetectBase||null};
+    const o={name:s.name,start:s.start,end:s.end,gate:s.gate,loop:s.loop,reverse:s.reverse,level:s.level,fx:(s.buses||[]).length>0,buses:s.buses||[],bus:(s.buses||[])[0]||0,choke:s.choke||0,tm:{mode:s.tm.mode,bpm:s.tm.bpm},bpmMul:s.bpmMul||1,grade:s.grade,pitch:s.pitch||0,fine:s.fine||0,pkeep:s.pkeep!==false,rootPitch:Number.isFinite(s.rootPitch)?s.rootPitch:null,pitchDetectBase:s.pitchDetectBase||null};
     if(s.demo&&s.demoIdx!=null)o.demo=s.demoIdx;
     else{if(!ids.has(s.buf)){ids.set(s.buf,bufs.length);bufs.push(packBuf(s.buf));}o.buf=ids.get(s.buf);}
     return o;
@@ -1231,7 +1290,7 @@ async function loadProject(file){
       if(!buf)return;
       const dur=buf.duration,st=clamp(+o.start||0,0,dur-.01),en=clamp(+o.end||dur,st+.01,dur),tm=o.tm||{};
       samples[i]=mkSample(buf,String(o.name||'SMP').slice(0,16),{demo,demoIdx:demo?o.demo:undefined,start:st,end:en,gate:!!o.gate,loop:!!o.loop,reverse:!!o.reverse,
-        level:Number.isFinite(+o.level)?clamp(+o.level,0,1):1,bus:(Number.isInteger(+o.bus)&&o.bus!==null)?clamp(+o.bus,0,8):(o.fx===false?0:1),choke:clamp(Math.round(+o.choke)||0,0,4),
+        level:Number.isFinite(+o.level)?clamp(+o.level,0,1):1,buses:loadBuses(o),choke:clamp(Math.round(+o.choke)||0,0,4),
         tm:{mode:['off','ptn','bpm'].includes(tm.mode)?tm.mode:'off',bpm:clamp(Math.round(+tm.bpm)||90,40,200)},
         bpmMul:(Number.isFinite(+o.bpmMul)&&+o.bpmMul>0)?+o.bpmMul:1,grade:GR[o.grade]?o.grade:'STD',
         pitch:clamp(Math.round(+o.pitch)||0,-12,12),fine:clamp(Math.round(+o.fine)||0,-50,50),pkeep:o.pkeep!==false,rootPitch:o.rootPitch!==null&&o.rootPitch!==undefined&&Number.isFinite(+o.rootPitch)?+o.rootPitch:null,pitchDetectBase:o.pitchDetectBase&&Number.isFinite(+o.pitchDetectBase.freq)&&Number.isFinite(+o.pitchDetectBase.midiFloat)?{freq:+o.pitchDetectBase.freq,midiFloat:+o.pitchDetectBase.midiFloat}:null});
@@ -1751,7 +1810,7 @@ function keysUI(){
 })();
 
 /* ================= Огоньки шагов, волна на дисплее, огни пэдов ================= */
-const BC=['#ffffff','#ff5a5a','#ffb020','#4fd0ff','#7dff9a'];
+const BC=['#ffffff','#ff5a5a','#ffb020','#4fd0ff','#7dff9a','#c58cff','#ff8cd0','#8cffe9','#ffe98c'];
 function sampleEnv(s){
   const key=s.start.toFixed(4)+'|'+s.end.toFixed(4)+'|'+(s.reverse?1:0)+'|'+s.buf.length;
   if(s.env&&s.envKey===key)return s.env;
@@ -1793,7 +1852,7 @@ function loop(){
     else{slot=S.bank*8+i;on=down.has(slot)||active.some(v=>v.slot===slot);}
     el.classList.toggle('pl',on);
     let lv=0;const s=slot>=0?S.samples[slot]:null;
-    if(on&&s&&ctx){const v=lastVoice(slot,note);if(v){const e=sampleEnv(s);lv=e[Math.min(e.length-1,Math.floor(voiceFrac(v)*e.length))]||0;}else lv=.5;el.style.setProperty('--bc',BC[s.bus||0]);}
+    if(on&&s&&ctx){const v=lastVoice(slot,note);if(v){const e=sampleEnv(s);lv=e[Math.min(e.length-1,Math.floor(voiceFrac(v)*e.length))]||0;}else lv=.5;el.style.setProperty('--bc',BC[(s.buses&&s.buses[0])||0]);}
     el.style.setProperty('--lv',lv.toFixed(2));
   });
   if(S.tab==='ptn'&&seq.play)drawTl();
