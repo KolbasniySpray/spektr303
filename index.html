@@ -65,7 +65,7 @@ button:disabled{opacity:.4}
 .tempo .tpsep{grid-column:1/-1;height:1px;background:linear-gradient(90deg,transparent,#3b414c,transparent);margin:2px 0}
 /* ручки */
 .knobw{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.kn{position:relative;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a505c,#1b1e24 70%);border:2px solid #0a0b0d;box-shadow:0 4px 8px #000a;touch-action:none;outline:none}
+.kn{position:relative;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a505c,#1b1e24 70%);border:2px solid #0a0b0d;box-shadow:0 4px 8px #000a;touch-action:pan-y;outline:none}
 .kn:focus-visible{border-color:var(--acc)}
 .kd{position:absolute;inset:0;border-radius:50%}
 .kd::after{content:"";position:absolute;left:50%;top:5px;width:4px;height:17px;margin-left:-2px;border-radius:2px;background:var(--acc);box-shadow:0 0 6px #ff8a1f88}
@@ -75,7 +75,7 @@ button:disabled{opacity:.4}
 .k3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 /* пэды */
 .pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#181a1f;padding:12px;border-radius:18px;border:1px solid var(--ln);width:100%;min-width:0}
-.pad{position:relative;min-width:0;overflow:hidden;aspect-ratio:1/1;border:none;border-radius:12px;color:#fff;padding:6px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;touch-action:none;background:linear-gradient(#ff9a52,#cf5a0b);box-shadow:0 5px 0 #6d2f05,0 8px 12px #0007;transition:transform .04s,box-shadow .04s,filter .1s;text-shadow:0 1px 2px #0008;font-weight:600}
+.pad{position:relative;min-width:0;overflow:hidden;aspect-ratio:1/1;border:none;border-radius:12px;color:#fff;padding:6px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;touch-action:pan-y;background:linear-gradient(#ff9a52,#cf5a0b);box-shadow:0 5px 0 #6d2f05,0 8px 12px #0007;transition:transform .04s,box-shadow .04s,filter .1s;text-shadow:0 1px 2px #0008;font-weight:600}
 body[data-bank="B"] .pad[data-i]{background:linear-gradient(#ffd070,#d99a18);box-shadow:0 5px 0 #6b4d0c,0 8px 12px #0007}
 body[data-bank="C"] .pad[data-i]{background:linear-gradient(#8fbdff,#3a6fd0);box-shadow:0 5px 0 #1b3777,0 8px 12px #0007}
 body[data-bank="D"] .pad[data-i]{background:linear-gradient(#9cecb4,#2fae62);box-shadow:0 5px 0 #17613a,0 8px 12px #0007}
@@ -121,7 +121,7 @@ input[type=text]{width:100%;font:600 14px system-ui,sans-serif;color:var(--ink);
 .mfxn{text-align:center;font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);background:#111;border-radius:8px;padding:11px 4px;border:1px solid #000}
 .seg3{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}
 .bus-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row}
-canvas{display:block;width:100%;border-radius:8px;background:#0b1a12;border:1px solid #000;touch-action:none}
+canvas{display:block;width:100%;border-radius:8px;background:#0b1a12;border:1px solid #000;touch-action:pan-y}
 #wave{height:140px}#chopWave{height:112px;touch-action:pan-y;cursor:crosshair}#tl{height:168px}
 .wvz{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:center;margin:8px 0}
 .wvz .val{font-size:15px}
@@ -138,7 +138,7 @@ body.kmode .pad[data-i]{background:linear-gradient(#e6a6ff,#9a3fd0);box-shadow:0
 body.kmode .pad[data-i].root{background:linear-gradient(#ffc2f0,#d0399f);box-shadow:0 5px 0 #6b1b52,0 8px 12px #0007}
 body.kmode .pnm{font-size:17px;font-weight:800}
 
-/* ===== тема как у оригинала: серебро + чёрный дисплей + красные акценты ===== */
+/* ===== тема: серебро + чёрный дисплей + красные акценты ===== */
 html,body{background:#0b0b0c}
 .app{--ink:#161616;--dim:#5a5750;--acc:#d3121b;color-scheme:light;color:var(--ink);background:linear-gradient(#e6e3dc,#cdcac2);border:2px solid #000;border-radius:12px;padding:10px 10px 18px;box-shadow:0 0 0 6px #17181a,0 14px 40px #000c}
 img.logo{height:auto;width:100%;max-width:320px;display:block}
@@ -192,6 +192,8 @@ body{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env
 .lcd canvas{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none}
 .lcd .l1,.lcd .l2{position:relative}
 .pad[data-i].pl{box-shadow:0 1px 0 #000,0 3px 6px #0008,0 0 calc(var(--lv,0)*28px) calc(var(--lv,0)*7px) var(--bc,#ff5a5a)!important;filter:brightness(calc(.93 + var(--lv,0)*.3))}
+@media (pointer:coarse){input[type=range]{pointer-events:none}}
+html,body{touch-action:pan-y}
 footer{color:#5a5750}
 .top{justify-content:flex-start}
 .kn{margin:7px 7px 9px}
@@ -214,7 +216,7 @@ footer{color:#5a5750}
       <span id="ledRec">REC</span><span id="ledPtn" class="g">PTN</span><span id="ledFx">FX</span><span id="ledHold">HOLD</span><span id="ledExt">EXT</span><span id="ledMet" class="g">METRO</span>
     </div>
     <div class="meter"><i id="meter"></i></div>
-    <div class="mem"><span>MEM A/B</span><div class="bar"><i id="memBar"></i></div><span id="memTxt">0/31 с</span></div>
+    <div class="mem"><span>ПАМЯТЬ A/B</span><div class="bar"><i id="memBar"></i></div><span id="memTxt">0/31 с</span></div>
   </section>
 
   <section class="panel">
@@ -234,16 +236,16 @@ footer{color:#5a5750}
   <section class="pads" id="pads" aria-label="Пэды"></section>
   <section class="panel">
     <div class="row"><button id="soloBtn" class="big">SOLO: ВЫКЛ</button></div>
-    <p class="hint">SOLO изолирует выбранный пэд в паттерне: ритм продолжает играть, остальные сэмплы временно заглушаются. Выберите пэд и включите SOLO.</p>
+    <p class="hint">SOLO изолирует выбранный пэд в паттерне: ритм продолжает играть, остальные звуки временно заглушаются. Выберите пэд и включите SOLO.</p>
   </section>
 
   <nav class="tabs">
-    <button data-tab="fx" class="on">ЭФФЕКТ</button><button data-tab="keys">KEYS</button><button data-tab="smp">СЭМПЛ</button><button data-tab="lib">ФАЙЛЫ</button><button data-tab="edit">ПРАВКА</button><button data-tab="ptn">ПАТТЕРН</button><button data-tab="song">ПЕСНЯ</button><button data-tab="proj">ПРОЕКТ</button><button data-tab="scope">ОСЦИЛЛОГРАФ</button>
+    <button data-tab="fx" class="on">ЭФФЕКТЫ</button><button data-tab="keys">KEYS</button><button data-tab="smp">SAMPLE</button><button data-tab="lib">ФАЙЛЫ</button><button data-tab="edit">РЕДАКТОР</button><button data-tab="ptn">ПАТТЕРН</button><button data-tab="song">ПЕСНЯ</button><button data-tab="proj">ПРОЕКТ</button><button data-tab="scope">ОСЦИЛЛОГРАФ</button>
   </nav>
 
   <!-- ЭФФЕКТЫ -->
   <section class="panel tab on" id="tab-fx">
-    <div class="lbl">8 шин эффектов + MASTER — у каждой своя цепочка</div>
+    <div class="lbl">8 шин эффектов + MASTER — на каждой свой эффект</div>
     <div class="fxs" id="fxSlots"></div>
     <div class="row"><button id="asgBtn">НАЗНАЧИТЬ ПЭДЫ</button></div>
     <div class="lbl" id="fxSelLbl">Эффект</div>
@@ -252,7 +254,7 @@ footer{color:#5a5750}
     <div class="mfxs"><button id="mfxPrev">◀</button><div class="mfxn" id="mfxName">REVERB</div><button id="mfxNext">▶</button></div>
     <div class="row"><button id="grabBtn">EFFECT GRAB</button><button id="fxOff">FX OFF</button></div>
     <div class="k3"><div id="k1"></div><div id="k2"></div><div id="k3"></div></div>
-    <p class="hint">8 шин (BUS 1–8) работают одновременно: у каждой свой эффект и свои ручки. Нажмите шину, затем выберите ей эффект. Пэд можно отправить сразу на несколько шин: кнопка «ДОБАВИТЬ ПЭДЫ НА BUS» (тап по пэду добавляет или снимает) или вкладка ПРАВКА. MASTER — эффект на весь итоговый звук. GRAB: эффект звучит только пока держите кнопку. EXT SOURCE идёт через BUS 1.</p>
+    <p class="hint">8 шин (BUS 1–8) работают одновременно: у каждой свой эффект и свои ручки. Нажмите шину, затем выберите ей эффект. Пэд можно отправить сразу на несколько шин: кнопка «ДОБАВИТЬ ПЭДЫ НА BUS» (тап по пэду добавляет или снимает) или вкладка РЕДАКТОР. MASTER — эффект на весь итоговый звук. GRAB: эффект звучит только пока держите кнопку. EXT SOURCE идёт через BUS 1.</p>
   </section>
 
   <!-- KEYS -->
@@ -265,10 +267,10 @@ footer{color:#5a5750}
     <div class="row"><button id="kyOctDn">−</button><span class="val" id="kyOct">0</span><button id="kyOctUp">+</button></div>
     <div class="lbl">Транспонирование</div>
     <div class="row"><button id="kyTrDn">−</button><span class="val" id="kyTr">0 st</span><button id="kyTrUp">+</button></div>
-    <div class="lbl">Тон сэмпла (для названий нот на пэдах)</div>
+    <div class="lbl">Тон звука (для названий нот на пэдах)</div>
     <select id="kyRoot"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select>
     <div class="info" id="kyInfo" style="margin-top:8px">—</div>
-    <p class="hint">Пока открыта вкладка KEYS, 8 пэдов играют выбранный сэмпл в разной высоте (как на SP-404 / MPC): розовые пэды — оригинальная высота и её октавы. ◀ ▶ выбирают сэмпл (при входе берётся выбранный пэд). Высота меняется как на ленте: выше — короче, ниже — длиннее. GATE и LOOP работают для каждой ноты, REC пишет ноты в паттерн вместе с высотой. По MIDI в этой вкладке любая нота играет сэмпл: C4 (60) — оригинал. Клавиши 1–8 тоже работают.</p>
+    <p class="hint">Пока открыта вкладка KEYS, 8 пэдов играют выбранный звук в разной высоте. Розовые пэды — исходная высота и её октавы. Стрелки ◀ ▶ выбирают звук (при входе берётся выбранный пэд). Высота меняется как на ленте: выше — короче, ниже — длиннее. GATE и LOOP работают для каждой ноты отдельно, REC пишет ноты в паттерн вместе с высотой. По MIDI в этой вкладке любая нота играет звук: C4 (60) — исходная высота. Клавиши 1–8 тоже работают.</p>
   </section>
 
   <!-- СЭМПЛИРОВАНИЕ -->
@@ -282,7 +284,7 @@ footer{color:#5a5750}
     <div class="seg3" id="srcSeg"><button data-s="ext">EXT IN (микрофон)</button><button data-s="res">RESAMPLE (пэды+FX)</button></div>
     <button id="smpBtn" class="big rec">● SAMPLING</button>
     <div class="row" style="margin-top:8px"><label class="btn file">📂 Импорт аудиофайла<input type="file" id="fileIn" accept="audio/*"></label></div>
-    <p class="hint">AUTO START: запись начнётся, когда придёт сигнал. RESAMPLE записывает то, что играют пэды и паттерн (с эффектом) в выбранный пэд. Лимит памяти как у оригинала (31 с суммарно в банках A/B) по умолчанию выключен — его можно включить кнопкой выше. Без лимита один сэмпл может быть до 5 минут, более длинные файлы обрезаются.</p>
+    <p class="hint">AUTO START: запись начнётся, когда придёт сигнал. RESAMPLE записывает то, что играют пэды и паттерн (с эффектом) в выбранный пэд. Лимит памяти 31 с (суммарно в банках A/B) по умолчанию выключен — его можно включить кнопкой выше. Без лимита один звук может быть до 5 минут, более длинные файлы обрезаются.</p>
   </section>
 
   <!-- РЕДАКТОР -->
@@ -291,13 +293,13 @@ footer{color:#5a5750}
     <canvas id="wave"></canvas>
     <div class="wvz"><button id="wvOut" aria-label="Отдалить">−</button><span class="val" id="wvZoom">1×</span><button id="wvIn" aria-label="Приблизить">＋</button></div>
     <input type="range" id="wvPan" min="0" max="1000" value="0" aria-label="Прокрутка волны" disabled>
-    <div class="row" style="margin-top:8px"><button id="wvAll">ВЕСЬ СЭМПЛ</button><button id="wvSel">ПО ВЫДЕЛЕНИЮ</button></div>
+    <div class="row" style="margin-top:8px"><button id="wvAll">ВЕСЬ SAMPLE</button><button id="wvSel">ПО ВЫДЕЛЕНИЮ</button></div>
     <div class="row"><button id="wvToS">→ К START</button><button id="wvToE">→ К END</button></div>
     <div class="row"><button id="wvL">◀ МАРКЕР −1px</button><button id="wvMk">МАРКЕР: START</button><button id="wvR">+1px ▶</button></div>
     <div class="row"><button id="cropBtn" class="big">✂ ОБРЕЗАТЬ ПО START / END</button></div>
     <div class="row"><span class="sp" id="edTimes">—</span><button id="audBtn">▶ ПРОСЛУШАТЬ</button></div>
     <div class="row"><button id="pitchDetect" class="big">♪ ОПРЕДЕЛИТЬ НОТУ</button></div>
-    <div class="info" id="pitchInfo">Нажмите, чтобы определить основную ноту сэмпла</div>
+    <div class="info" id="pitchInfo">Нажмите, чтобы определить основную ноту звука</div>
     <div class="lbl">Режим пэда</div>
     <div class="seg3"><button id="gateBtn">GATE</button><button id="loopBtn">LOOP</button><button id="revBtn">REVERSE</button></div>
     <div class="lbl">Шины эффектов для пэда — можно несколько сразу</div>
@@ -306,41 +308,45 @@ footer{color:#5a5750}
     <div class="seg3" id="chokeSeg"><button data-ch="0">—</button><button data-ch="1">1</button><button data-ch="2">2</button><button data-ch="3">3</button><button data-ch="4">4</button></div>
     <div class="row"><label style="font-size:11px;color:var(--dim)">УРОВЕНЬ<input type="range" id="lvl" min="0" max="100" value="100"></label></div>
     <div class="lbl">ТОНАЛЬНОСТЬ (PITCH) — отдельно для каждого пэда</div>
-    <div class="row"><span class="val" id="ptVal">0.00 st</span><button id="ptKeep">ДЛИНА: НЕ МЕНЯТЬ</button></div>
+    <div class="row"><span class="val" id="ptVal">0.00 st</span><button id="ptKeep">ДЛИНА: СОХРАНЯТЬ</button></div>
     <label class="rl">ПОЛУТОНЫ (−12…+12)<input type="range" id="ptSemi" min="-12" max="12" step="1" value="0"></label>
     <label class="rl">ТОНКО, ЦЕНТЫ (−50…+50)<input type="range" id="ptFine" min="-50" max="50" step="1" value="0"></label>
     <div class="row" style="margin-top:6px"><button data-pt="-12">−12</button><button data-pt="-1">−1</button><button data-pt="0">0</button><button data-pt="1">+1</button><button data-pt="12">+12</button></div>
-    <p class="hint">«ДЛИНА: НЕ МЕНЯТЬ» — высота меняется, а длина и темп остаются прежними: тональность и TIME MODIFY работают независимо друг от друга. «КАК НА ЛЕНТЕ» — высота и длина связаны (ниже — длиннее, выше — короче), как у обычного сэмплера.</p>
+    <p class="hint">«ДЛИНА: СОХРАНЯТЬ» — высота меняется, а длина и темп остаются прежними: тональность и TIME MODIFY работают независимо друг от друга. «КАК НА ЛЕНТЕ» — высота и длина связаны (ниже — длиннее, выше — короче), как у обычного сэмплера.</p>
     <div class="lbl">BPM / TIME MODIFY (темп без смены высоты)</div>
     <div class="row"><span class="val" id="bpmInfo">—</span><button id="bpmHalf">÷2</button><button id="bpmDbl">×2</button></div>
     <div class="seg3" id="tmSeg"><button data-m="off">OFF</button><button data-m="ptn">PTN</button><button data-m="bpm">BPM</button></div>
     <div class="row"><button id="tmDn">−</button><span class="val" id="tmVal">—</span><button id="tmUp">+</button></div>
     <div class="lbl">CHOP — ручная нарезка на соседние пэды (до 8 частей)</div>
-    <div class="info">Нажимай на волну, чтобы поставить маркеры. Перетаскивай их, чтобы точно подвинуть. Каждый участок между маркерами станет отдельным пэдом.</div>
+    <div class="info">Нажимайте на волну, чтобы поставить маркеры. Перетаскивайте их, чтобы точно подвинуть. Каждый участок между маркерами станет отдельным пэдом.</div>
     <canvas id="chopWave" aria-label="Ручные маркеры нарезки"></canvas>
     <div class="wvz"><button id="chopOut" aria-label="Отдалить CHOP">−</button><span class="val" id="chopZoom">1×</span><button id="chopIn" aria-label="Приблизить CHOP">＋</button><button id="chopAll">ВСЯ ВОЛНА</button></div>
     <input type="range" id="chopPan" min="0" max="1000" value="0" aria-label="Прокрутка CHOP" disabled>
     <div class="row"><button id="chopAdd">＋ МАРКЕР</button><button id="chopRemove">− УБРАТЬ ПОСЛЕДНИЙ</button></div>
     <div class="row"><button id="chopClear">СБРОСИТЬ МАРКЕРЫ</button><button id="chopApply" class="big">РАЗЛОЖИТЬ НА ПЭДЫ</button></div>
     <div class="row"><button id="undoChop">↶ ОТМЕНА</button><button id="expBtn">⬇ WAV</button><button id="delBtn">✕ УДАЛИТЬ</button></div>
-    <p class="hint">Маркеры задают границы нарезки внутри START–END. Максимум 7 внутренних маркеров = 8 частей. При раскладке части по порядку займут текущий и следующие пэды этого банка. Исходный сэмпл на текущем пэде заменится первой частью; «ОТМЕНА» вернёт всё обратно.</p>
+    <p class="hint">Маркеры задают границы нарезки внутри START–END. Максимум 7 внутренних маркеров = 8 частей. При раскладке части по порядку займут текущий и следующие пэды этого банка. Исходный звук на текущем пэде заменится первой частью; «ОТМЕНА» вернёт всё обратно.</p>
   </section>
 
   <!-- ПАТТЕРН -->
   <section class="panel tab" id="tab-ptn">
-    <div class="row"><div><div class="lbl" style="margin-top:0">Паттерн</div><select id="ptnSel"></select></div><div><div class="lbl" style="margin-top:0">Квантайз</div><select id="qSel"><option value="0">OFF</option><option value="48">1/8</option><option value="24" selected>1/16</option><option value="12">1/32</option></select></div></div>
+    <div class="row"><div><div class="lbl" style="margin-top:0">Паттерн</div><select id="ptnSel"></select></div><div><div class="lbl" style="margin-top:0">Квантизация</div><select id="qSel"><option value="0">OFF</option><option value="48">1/8</option><option value="24" selected>1/16</option><option value="12">1/32</option></select></div></div>
     <div class="row"><button id="mDn">− такт</button><span class="val" id="mVal">2 такта</span><button id="mUp">+ такт</button></div>
-    <div class="row"><button id="metBtn">МЕТРОНОМ</button><button id="pClear">CLEAR PTN</button></div>
+    <div class="row"><button id="metBtn">МЕТРОНОМ</button><button id="pClear">ОЧИСТИТЬ ПАТТЕРН</button></div>
     <label class="rl">SWING <b id="swVal" style="color:#b3121a">50%</b><input type="range" id="swing" min="50" max="75" value="50"></label>
-    <div class="lbl">Таймлайн (8 пэдов)</div>
+    <label class="rl">ЗАДЕРЖКА НАУШНИКОВ <b id="latVal" style="color:#b3121a">авто</b><input type="range" id="latMs" min="0" max="400" step="10" value="0"></label>
+    <p class="hint">Bluetooth-наушники добавляют задержку 100–300 мс. Она возникает в самих наушниках, программно убрать её нельзя. Здесь можно подогнать запись ударов (REC) и подсветку под то, что вы слышите: «авто» берёт значение из браузера, при необходимости подберите вручную. Игру по пэдам вживую это не ускоряет — для неё лучше проводные наушники.</p>
+    <div class="lbl">Таймлайн: строка = пэд</div>
+    <div class="row"><button id="tlOnly">ТОЛЬКО ВЫБРАННЫЙ ПЭД: ВЫКЛ</button></div>
     <canvas id="tl"></canvas>
     <div class="info" id="ptnSelInfo" style="margin-top:8px">Нажмите на удар в таймлайне, чтобы выбрать его</div>
     <div class="row" style="margin-top:8px"><button id="evDel" class="big" style="min-height:46px">✕ УДАЛИТЬ ВЫБРАННЫЙ</button><button id="evUndo" style="min-height:46px">↶ ОТМЕНА</button></div>
-    <div class="row"><button id="evLeft">◀ СДВИНУТЬ</button><button id="evRight">СДВИНУТЬ ▶</button><button id="evPadDel">✕ ВСЕ ЭТОГО ПЭДА</button></div>
-    <p class="hint">Ошиблись при записи? Нажмите на нужный удар (строка = пэд 1–8, цвет = банк): он подсветится и прозвучит. Дальше можно удалить именно его, сдвинуть на шаг квантайза или убрать все удары этого пэда. «ОТМЕНА» возвращает последнее изменение, в том числе только что записанный удар — работает и во время записи.</p>
+    <div class="row"><button id="evPrev">◀ ПРЕДЫДУЩИЙ УДАР</button><button id="evNext">СЛЕДУЮЩИЙ УДАР ▶</button></div>
+    <div class="row"><button id="evLeft">◀ СДВИНУТЬ</button><button id="evRight">СДВИНУТЬ ▶</button><button id="evPadDel">✕ ВСЕ УДАРЫ ПЭДА</button></div>
+    <p class="hint">Ошиблись при записи? Нажмите на нужный удар (у каждого пэда своя строка, цвет = банк; в KEYS у каждой ноты своя строка): он подсветится и прозвучит. Дальше можно удалить именно его, сдвинуть на шаг квантизации или убрать все удары этого пэда. «ОТМЕНА» возвращает последнее изменение, в том числе только что записанный удар — работает и во время записи.</p>
     <div class="row" style="margin-top:8px"><button id="pRec" class="rec">● REC</button><button id="pPlay">▶ PLAY</button><button id="pStop">■ STOP</button></div>
     <div class="row"><button id="midiBtn">MIDI IN: ВЫКЛ</button></div>
-    <p class="hint">REC пишет нажатия пэдов в реальном времени в цикл (без пошагового ввода, как у оригинала). Включён демо-паттерн A1: нажмите PLAY. MIDI: ноты 36–43 = пэды 1–8 (работает не во всех браузерах).</p>
+    <p class="hint">REC пишет нажатия пэдов в реальном времени в цикл (пошагового ввода нет). Включён демо-паттерн A1: нажмите PLAY. MIDI: ноты 36–43 = пэды 1–8 (работает не во всех браузерах).</p>
   </section>
 
   <!-- БИБЛИОТЕКА ФАЙЛОВ -->
@@ -355,11 +361,11 @@ footer{color:#5a5750}
     <canvas id="libWave"></canvas>
     <div class="info" id="libStatus">Нажмите на файл в списке — он сразу зазвучит</div>
     <div class="row" style="margin-top:8px"><button id="libPrev">⏮</button><button id="libPlay">▶</button><button id="libNext">⏭</button></div>
-    <div class="row"><button id="libAuto" class="on">АВТО-ПЛЕЙ</button><button id="libLoop">LOOP</button><button id="libFx">ЧЕРЕЗ FX</button></div>
+    <div class="row"><button id="libAuto" class="on">АВТОПЛЕЙ</button><button id="libLoop">LOOP</button><button id="libFx">ЧЕРЕЗ FX</button></div>
     <div class="row"><button id="libWaveBtn" class="on">ВОЛНА (для файлов до 6 МБ)</button></div>
     <div class="row"><button id="libLoad" class="big">⬇ ЗАГРУЗИТЬ В ПЭД</button></div>
     <div class="row"><button id="libLoadNext">⬇ В ПЭД И К СЛЕДУЮЩЕМУ ФАЙЛУ</button></div>
-    <p class="hint"><b>Папка.</b> На компьютере (Chrome/Edge) приложение запоминает выбранную папку — в следующий раз нажмите «Последняя папка». На Android-Chrome браузеры не дают приложению запоминать папки и часто не умеют выбирать папку целиком: тогда нажмите «Выбрать файлы» и отметьте сразу много файлов — они появятся списком. Приложение читает файлы только пока открыто, ничего не копирует. Параллельно можно искать по имени. Загрузка идёт с текущим качеством и MONO/STEREO из вкладки СЭМПЛ; длина сэмпла — до 5 минут (лимит 31 с как у оригинала включается на вкладке СЭМПЛ). Нажатие на волну начинает проигрывание с этого места.</p>
+    <p class="hint"><b>Папка.</b> На компьютере (Chrome/Edge) приложение запоминает выбранную папку — в следующий раз нажмите «Последняя папка». На Android-Chrome браузеры не дают приложению запоминать папки и часто не умеют выбирать папку целиком: тогда нажмите «Выбрать файлы» и отметьте сразу много файлов — они появятся списком. Приложение читает файлы только пока открыто, ничего не копирует. Параллельно можно искать по имени. Загрузка идёт с текущим качеством и MONO/STEREO из вкладки SAMPLE; длина звука — до 5 минут (лимит 31 с включается на вкладке SAMPLE). Нажатие на волну начинает проигрывание с этого места.</p>
   </section>
 
   <!-- ПЕСНЯ -->
@@ -387,7 +393,7 @@ footer{color:#5a5750}
     <div class="row"><button id="projNew">🗑 НОВЫЙ ПРОЕКТ</button></div>
     <div class="lbl">Состояние</div>
     <div class="info" id="projInfo">—</div>
-    <p class="hint">В файл <b>*.sp303.json</b> сохраняется всё: записанные и импортированные сэмплы целиком, маркеры START/END, GATE/LOOP/REVERSE, уровни, TIME MODIFY, 32 паттерна, эффекты с положением ручек, темп, громкость и настройки сэмплирования. Демо-сэмплы хранятся ссылкой, поэтому файл небольшой. Не сохраняется: HOLD, EXT SOURCE и идущая запись. Файл попадёт в «Загрузки» телефона; его можно отправить в облако или мессенджер.</p>
+    <p class="hint">В файл <b>*.spektr303.json</b> сохраняется всё: записанные и импортированные звукы целиком, маркеры START/END, GATE/LOOP/REVERSE, уровни, TIME MODIFY, 32 паттерна, эффекты с положением ручек, темп, громкость и настройки записи. Демо-звукы хранятся ссылкой, поэтому файл небольшой. Не сохраняется: HOLD, EXT SOURCE и идущая запись. Файл попадёт в «Загрузки» телефона; его можно отправить в облако или мессенджер.</p>
   </section>
 
   <!-- ОСЦИЛЛОГРАФ -->
@@ -401,7 +407,7 @@ footer{color:#5a5750}
     <p class="hint">ВОЛНА — осциллограф с триггером по нарастающему фронту, показывает пик, частоту и время на деление. XY — фигуры Лиссажу (левый канал по X, правый по Y; у моно-звука по Y подаётся копия со сдвигом 0.25 мс). СПЕКТР — анализатор частот в логарифмической шкале. Показывает итоговый выход вместе с эффектами. «СТОП» замораживает картинку.</p>
   </section>
 
-  <footer>Клавиши ПК: 1–8 — пэды. Демо-сэмплы синтезируются. Не продукт Roland/BOSS.</footer>
+  <footer>Клавиши ПК: 1–8 — пэды.</footer>
 </div>
 
 <script>
@@ -412,7 +418,7 @@ const GR={STD:{rate:44100,mem:1},LONG:{rate:22050,mem:.5},LOFI:{rate:11025,mem:.
 const rnd=()=>Math.random()*2-1,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lin=(a,lo,hi)=>lo+(hi-lo)*a,expm=(a,lo,hi)=>lo*Math.pow(hi/lo,a);
 
-const S={bank:0,pad:0,bpm:92,vol:.8,hold:false,ext:false,sel:0,assign:false,swing:.5,mfxIdx:0,
+const S={bank:0,pad:0,bpm:92,vol:.8,hold:false,ext:false,sel:0,assign:false,swing:.5,latMs:0,tlOnly:false,mfxIdx:0,
  grade:'STD',stereo:true,auto:false,src:'ext',samples:new Array(32).fill(null),
  patterns:Array.from({length:32},()=>({measures:2,events:[]})),ptn:0,quant:24,metro:false,tab:'fx',soloSlot:null,song:{steps:[{ptn:0,rep:2}],loop:true}};
 const K={slot:-1,scale:'chr',oct:0,tr:0,root:0},keyDownSet=new Map();
@@ -450,6 +456,8 @@ function initAudio(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC){flash('Err','Web Audio не поддерживается');return false;}
   ctx=new AC({latencyHint:'interactive'});
+  /* тихий шум держит Bluetooth-канал «разбуженным», чтобы первый удар не задерживался */
+  try{const kb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),kd=kb.getChannelData(0);for(let i=0;i<kd.length;i++)kd[i]=Math.random()*2-1;const ks=ctx.createBufferSource();ks.buffer=kb;ks.loop=true;const kg=ctx.createGain();kg.gain.value=.00003;ks.connect(kg);kg.connect(ctx.destination);ks.start();}catch(e){}
   dry=G();mix=G();master=G(S.vol);FXS.forEach((f,n)=>{f.i=G();f.o=G();f.i.connect(f.o);if(n<8)f.o.connect(mix);});
   const comp=ctx.createDynamicsCompressor();analyser=ctx.createAnalyser();analyser.fftSize=256;
   dry.connect(mix);mix.connect(FXS[8].i);FXS[8].o.connect(master);master.connect(comp);comp.connect(ctx.destination);master.connect(analyser);initScope(comp);
@@ -544,7 +552,7 @@ function fxSlotsUI(){
   $$('#fxSlots button').forEach((b,n)=>{const f=FXS[n];b.innerHTML=(n<8?'BUS '+(n+1):'MASTER')+'<small>'+(f.id?EFX[f.id].n:'—')+'</small>';b.classList.toggle('on',!!f.id);b.classList.toggle('sel',n===S.sel);});
   const n=S.sel,a=$('#asgBtn');$('#fxSelLbl').textContent='Эффект для: '+(n<8?'BUS '+(n+1):'MASTER (на весь звук)')+' — '+(FXS[n].id?EFX[FXS[n].id].n:'нет эффекта');syncKnobs();
   a.disabled=n>7;a.classList.toggle('on',S.assign&&n<8);
-  a.textContent=n>7?'ASSIGN недоступен для MASTER':S.assign?'ТАПАЙТЕ ПЭДЫ → BUS '+(n+1)+' (ещё раз — снять)':'ДОБАВИТЬ ПЭДЫ НА BUS '+(n+1);
+  a.textContent=n>7?'Назначение недоступно для MASTER':S.assign?'ТАПАЙТЕ ПЭДЫ → BUS '+(n+1)+' (ещё раз — снять)':'ДОБАВИТЬ ПЭДЫ НА BUS '+(n+1);
 }
 
 /* ================= Воспроизведение ================= */
@@ -642,7 +650,7 @@ function padDown(i){
     active.slice().forEach(v=>{if(v.slot!==slot){stopVoice(v,.015);const k=active.indexOf(v);if(k>=0)active.splice(k,1);}});
     refresh();
   }
-  if(!s){flash('Ent','Пэд пуст: запишите сэмпл или импортируйте файл');refresh();return;}
+  if(!s){flash('Ent','Пэд пуст: запишите звук или импортируйте файл');refresh();return;}
   if(S.assign&&S.sel<8){toggleBus(s,S.sel+1);flash(null,s.name+' → '+(s.buses.length?'BUS '+s.buses.join('+'):'DRY'));}
   let live=S.soloSlot===null||S.soloSlot===slot;
   if(live&&seq.rec&&seq.play)live=recordHit(slot);
@@ -680,7 +688,7 @@ async function ensureExt(){
   extSource=ctx.createMediaStreamSource(extStream);extNode=G(1);extSource.connect(extNode);return extNode;
 }
 
-/* ================= Демо-сэмплы ================= */
+/* ================= Демо-звукы ================= */
 function mono(len,f){const sr=ctx.sampleRate,n=Math.floor(len*sr),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=f(i/sr);return b;}
 const hpn=()=>{let p=0;return()=>{const n=rnd(),v=n-p;p=n;return v;};};
 const DEMO=[
@@ -727,7 +735,7 @@ async function sampleToggle(){
   if(!initAudio())return;
   if(rec.state!=='idle'){finishRec();return;}
   const slot=curSlot(),left=remainingSec(slot);
-  if(left<=.05){flash('FUL','Память банков A/B заполнена: удалите сэмпл или выберите банк C/D',3500);return;}
+  if(left<=.05){flash('FUL','Память банков A/B заполнена: удалите звук или выберите банк C/D',3500);return;}
   let node;
   if(S.src==='ext'){node=await ensureExt();if(!node)return;}else node=mix;
   const recSource=S.src,proc=ctx.createScriptProcessor(4096,recSource==='ext'?1:2,recSource==='ext'?1:2),mute=G(0);
@@ -760,7 +768,7 @@ async function importFile(file){
 function importBuf(ab,fname){
   try{const L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L;
     const slot=curSlot(),max=Math.min(ab.length,Math.floor(remainingSec(slot)*ab.sampleRate));
-    if(max<=0){flash('FUL','Нет места: выключите лимит 31 с на вкладке СЭМПЛ или удалите сэмплы',4000);return;}
+    if(max<=0){flash('FUL','Нет места: выключите лимит 31 с на вкладке SAMPLE или удалите звукы',4000);return;}
     storeSample(L.slice(0,max),R.slice(0,max),ab.sampleRate,fname.replace(/\.[^.]+$/,'').slice(0,12),slot);
     if(max<ab.length)flash(null,'Обрезано до '+Math.round(max/ab.sampleRate)+' с из '+Math.round(ab.duration)+' с (лимит памяти)',5000);
     return true;
@@ -796,9 +804,10 @@ function schedule(){
   seq.timer=setTimeout(schedule,25);
 }
 const curTickF=()=>seq.lastTick+(ctx.currentTime-seq.lastTime)/tickSec();
+function outLat(){if(S.latMs>0)return S.latMs/1000;return ctx?Math.min(.6,Math.max(0,ctx.outputLatency||0)):0;}
 function pendKey(slot,semi){return semi===undefined?slot:slot+'k'+semi;}
 function recordHit(slot,semi){
-  const len=ptnLen();let tk=Math.round(curTickF());
+  const len=ptnLen();let tk=Math.round(curTickF()-outLat()/tickSec());
   if(S.quant)tk=Math.round(tk/S.quant)*S.quant;
   tk=((tk%len)+len)%len;
   pushUndo();const ev={tick:tk,slot,dur:0};if(semi!==undefined)ev.semi=semi;ptn().events.push(ev);seq.pend[pendKey(slot,semi)]={ev,t0:ctx.currentTime};rebuildMap();
@@ -875,11 +884,11 @@ let chopUndo=null;
 function chopView(s){if(!s.chopView)s.chopView={z:1,o:0};const v=s.chopView,d=s.end-s.start;v.z=clamp(v.z||1,1,64);const span=d/v.z;v.o=clamp(v.o||0,0,Math.max(0,d-span));return v;}
 function chopMarks(s){if(!Array.isArray(s.chopMarks))s.chopMarks=[];s.chopMarks=s.chopMarks.filter(t=>Number.isFinite(t)&&t>s.start+.002&&t<s.end-.002).sort((a,b)=>a-b).slice(0,7);return s.chopMarks;}
 function drawChopWave(){
- const cv=$('#chopWave'),s=curSample(),w=cv.clientWidth,h=112;if(!cv||!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.floor(w*dpr)||cv.height!==h*dpr){cv.width=Math.floor(w*dpr);cv.height=h*dpr;}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.fillStyle='#0b1a12';g.fillRect(0,0,w,h);if(!s){g.fillStyle='#789080';g.font='12px sans-serif';g.textAlign='center';g.fillText('Выбери сэмпл',w/2,h/2);return;}const v=chopView(s),dur=s.end-s.start,span=dur/v.z,a=s.start+v.o,b=a+span,d=s.buf.getChannelData(0),sr=s.buf.sampleRate,marks=chopMarks(s),x=t=>(t-a)/span*w;g.fillStyle='#173624';g.fillRect(0,0,w,h);g.fillStyle='#58e89b';const mid=h/2;for(let px=0;px<w;px++){const i0=Math.max(0,Math.floor((a+px/w*span)*sr)),i1=Math.min(d.length,Math.max(i0+1,Math.floor((a+(px+1)/w*span)*sr)));let mn=1,mx=-1;for(let i=i0;i<i1;i+=Math.max(1,Math.floor((i1-i0)/30))){mn=Math.min(mn,d[i]);mx=Math.max(mx,d[i]);}g.fillRect(px,mid-mx*mid*.85,1,Math.max(1,(mx-mn)*mid*.85));}g.font='bold 10px sans-serif';g.textAlign='center';marks.forEach((t,i)=>{const xx=x(t);if(xx>=0&&xx<=w){g.fillStyle='#ffb347';g.fillRect(xx-1,0,2,h);g.fillText(String(i+1),xx,12);}});g.fillStyle='#d9ffe8';g.textAlign='left';g.fillText('START',4,h-4);g.textAlign='right';g.fillText('END',w-4,h-4);g.fillStyle='#9fb7a8';g.textAlign='left';g.fillText((marks.length+1)+' частей',6,25);$('#chopZoom').textContent=(v.z<10?v.z.toFixed(1):Math.round(v.z))+'×';const pan=$('#chopPan');pan.disabled=v.z<=1.001;pan.value=dur-span>0?Math.round(v.o/(dur-span)*1000):0;
+ const cv=$('#chopWave'),s=curSample(),w=cv.clientWidth,h=112;if(!cv||!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.floor(w*dpr)||cv.height!==h*dpr){cv.width=Math.floor(w*dpr);cv.height=h*dpr;}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.fillStyle='#0b1a12';g.fillRect(0,0,w,h);if(!s){g.fillStyle='#789080';g.font='12px sans-serif';g.textAlign='center';g.fillText('Выберите звук',w/2,h/2);return;}const v=chopView(s),dur=s.end-s.start,span=dur/v.z,a=s.start+v.o,b=a+span,d=s.buf.getChannelData(0),sr=s.buf.sampleRate,marks=chopMarks(s),x=t=>(t-a)/span*w;g.fillStyle='#173624';g.fillRect(0,0,w,h);g.fillStyle='#58e89b';const mid=h/2;for(let px=0;px<w;px++){const i0=Math.max(0,Math.floor((a+px/w*span)*sr)),i1=Math.min(d.length,Math.max(i0+1,Math.floor((a+(px+1)/w*span)*sr)));let mn=1,mx=-1;for(let i=i0;i<i1;i+=Math.max(1,Math.floor((i1-i0)/30))){mn=Math.min(mn,d[i]);mx=Math.max(mx,d[i]);}g.fillRect(px,mid-mx*mid*.85,1,Math.max(1,(mx-mn)*mid*.85));}g.font='bold 10px sans-serif';g.textAlign='center';marks.forEach((t,i)=>{const xx=x(t);if(xx>=0&&xx<=w){g.fillStyle='#ffb347';g.fillRect(xx-1,0,2,h);g.fillText(String(i+1),xx,12);}});g.fillStyle='#d9ffe8';g.textAlign='left';g.fillText('START',4,h-4);g.textAlign='right';g.fillText('END',w-4,h-4);g.fillStyle='#9fb7a8';g.textAlign='left';g.fillText((marks.length+1)+' частей',6,25);$('#chopZoom').textContent=(v.z<10?v.z.toFixed(1):Math.round(v.z))+'×';const pan=$('#chopPan');pan.disabled=v.z<=1.001;pan.value=dur-span>0?Math.round(v.o/(dur-span)*1000):0;
 }
-function applyChop(){const s0=curSample();if(!s0){flash('Ent','Пэд пуст');return;}const base=Object.assign({},s0),bounds=[base.start,...chopMarks(s0),base.end],cnt=bounds.length-1;if(cnt<2){flash('Err','Поставь хотя бы один маркер');return;}const first=S.pad;if(first+cnt>8){flash('Err','Не хватает соседних пэдов до конца банка');return;}const slots=[],prev=[];for(let k=0;k<cnt;k++){const slot=S.bank*8+first+k;slots.push(slot);prev.push(S.samples[slot]);S.samples[slot]=Object.assign({},base,{name:base.name.slice(0,8)+' '+(k+1),start:bounds[k],end:bounds[k+1],view:null,cache:null,peaks:null,chopMarks:[],tm:{mode:'off',bpm:90}});}chopUndo={slots,prev};S.pad=first;refresh();flash('Cho','Готово: '+cnt+' частей → пэды '+(first+1)+'–'+(first+cnt),3000);}
+function applyChop(){const s0=curSample();if(!s0){flash('Ent','Пэд пуст');return;}const base=Object.assign({},s0),bounds=[base.start,...chopMarks(s0),base.end],cnt=bounds.length-1;if(cnt<2){flash('Err','Поставьте хотя бы один маркер');return;}const first=S.pad;if(first+cnt>8){flash('Err','Не хватает соседних пэдов до конца банка');return;}const slots=[],prev=[];for(let k=0;k<cnt;k++){const slot=S.bank*8+first+k;slots.push(slot);prev.push(S.samples[slot]);S.samples[slot]=Object.assign({},base,{name:base.name.slice(0,8)+' '+(k+1),start:bounds[k],end:bounds[k+1],view:null,cache:null,peaks:null,chopMarks:[],tm:{mode:'off',bpm:90}});}chopUndo={slots,prev};S.pad=first;refresh();flash('Cho','Готово: '+cnt+' частей → пэды '+(first+1)+'–'+(first+cnt),3000);}
 function cropCurrentSample(){
- const s=curSample();if(!s){flash('Ent','Пэд пуст');return;}const sr=s.buf.sampleRate,a=Math.max(0,Math.floor(s.start*sr)),b=Math.min(s.buf.length,Math.floor(s.end*sr));if(b-a<2){flash('Err','Выделенный участок слишком короткий');return;}const out=ctx.createBuffer(s.buf.numberOfChannels,b-a,sr);for(let ch=0;ch<s.buf.numberOfChannels;ch++)out.copyToChannel(s.buf.getChannelData(ch).slice(a,b),ch);s.buf=out;s.start=0;s.end=out.duration;s.cache=null;s.view={z:1,o:0,sel:'s'};s.chopView={z:1,o:0};s.chopMarks=[];s.peaks=null;s.pitchDetectBase=null;s.rootPitch=null;refresh();flash('End','Обрезано: новый сэмпл на этом же пэде · '+out.duration.toFixed(2)+' с',3000);
+ const s=curSample();if(!s){flash('Ent','Пэд пуст');return;}const sr=s.buf.sampleRate,a=Math.max(0,Math.floor(s.start*sr)),b=Math.min(s.buf.length,Math.floor(s.end*sr));if(b-a<2){flash('Err','Выделенный участок слишком короткий');return;}const out=ctx.createBuffer(s.buf.numberOfChannels,b-a,sr);for(let ch=0;ch<s.buf.numberOfChannels;ch++)out.copyToChannel(s.buf.getChannelData(ch).slice(a,b),ch);s.buf=out;s.start=0;s.end=out.duration;s.cache=null;s.view={z:1,o:0,sel:'s'};s.chopView={z:1,o:0};s.chopMarks=[];s.peaks=null;s.pitchDetectBase=null;s.rootPitch=null;refresh();flash('End','Обрезано: новый звук на этом же пэде · '+out.duration.toFixed(2)+' с',3000);
 }
 function exportWav(){
   const s=curSample();if(!s)return;const b=renderPitched(s),nch=b.numberOfChannels,len=b.length,sr=b.sampleRate,ab=new ArrayBuffer(44+len*nch*2),v=new DataView(ab);
@@ -1000,19 +1009,31 @@ function drawWave(){
 })();
 
 /* ================= Таймлайн паттерна ================= */
+const tlKey=e=>e.slot*1000+(e.semi!==undefined?e.semi+100:0);
+let tlRows=[];
+const tlRh=n=>n<=8?24:n<=14?20:16;
+function tlBuild(){
+  const m=new Map();
+  ptn().events.forEach(e=>{if(S.tlOnly&&e.slot!==curSlot())return;const k=tlKey(e);if(!m.has(k))m.set(k,{k,slot:e.slot,semi:e.semi});});
+  tlRows=[...m.values()].sort((a,b)=>a.k-b.k);
+}
+const tlRowOf=e=>{const k=tlKey(e);return tlRows.findIndex(r=>r.k===k);};
 function drawTl(){
-  const cv=$('#tl'),w=cv.clientWidth,h=168;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);
-  if(cv.width!==Math.floor(w*dpr)){cv.width=Math.floor(w*dpr);cv.height=h*dpr;}
+  const cv=$('#tl'),w=cv.clientWidth;if(!w)return;
+  tlBuild();const n=Math.max(1,tlRows.length),rh=tlRh(n),h=Math.max(96,n*rh),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr);}
+  cv.style.height=h+'px';
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#0b1a12';g.fillRect(0,0,w,h);
-  const len=ptnLen(),rh=h/8;
-  for(let r=0;r<8;r++){g.fillStyle=r%2?'#0e2217':'#0b1a12';g.fillRect(0,r*rh,w,rh);}
+  const len=ptnLen();
+  for(let r=0;r*rh<h;r++){g.fillStyle=r%2?'#0e2217':'#0b1a12';g.fillRect(0,r*rh,w,rh);}
   g.strokeStyle='#1d3a2a';g.lineWidth=1;for(let t=0;t<len;t+=TPQ){const x=t/len*w;g.globalAlpha=t%(4*TPQ)===0?1:.45;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
   g.globalAlpha=1;const cols=['#ff8a1f','#ffd070','#8fbdff','#9cecb4'];
-  g.fillStyle='#3f6b52';g.font='9px sans-serif';g.textAlign='left';for(let r=0;r<8;r++)g.fillText(String(r+1),2,r*rh+rh/2+3);
-  ptn().events.forEach(e=>{const x=e.tick/len*w,ww=Math.max(6,(e.dur||8)/len*w),y=(e.slot&7)*rh+2;
+  if(!tlRows.length){g.fillStyle='#3f6b52';g.font='11px sans-serif';g.textAlign='center';g.fillText(S.tlOnly?'У выбранного пэда нет ударов':'Пока нет ударов — запишите паттерн (REC)',w/2,h/2+4);g.textAlign='left';}
+  tlRows.forEach((r,i)=>{g.fillStyle='#6fa987';g.font='9px sans-serif';g.textAlign='left';g.fillText(slotName(r.slot)+(r.semi!==undefined?' '+(r.semi>0?'+':'')+r.semi:''),2,i*rh+rh/2+3);});
+  ptn().events.forEach(e=>{const r=tlRowOf(e);if(r<0)return;const x=e.tick/len*w,ww=Math.max(6,(e.dur||8)/len*w),y=r*rh+2;
     g.fillStyle=cols[e.slot>>3];g.fillRect(x,y,ww,rh-4);
     if(e===ptnSel){g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x-1,y-1,ww+2,rh-2);}});
-  if(seq.play&&ctx){const t=((curTickF()%len)+len)%len;g.fillStyle='#fff';g.fillRect(t/len*w-1,0,2,h);}
+  if(seq.play&&ctx){const t=(((curTickF()-outLat()/tickSec())%len)+len)%len;g.fillStyle='#fff';g.fillRect(t/len*w-1,0,2,h);}
 }
 
 /* ================= Ручки ================= */
@@ -1020,10 +1041,13 @@ function makeKnob(host,label,onInput){
   host.classList.add('knobw');
   host.innerHTML='<div class="kn" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100"><div class="kd"></div></div><div class="kl"></div><div class="kv"></div>';
   const kn=host.querySelector('.kn'),kd=host.querySelector('.kd'),kl=host.querySelector('.kl'),kv=host.querySelector('.kv');
-  let v=.5,sy=0,sv=0,drag=false;
+  let v=.5,sy=0,sx=0,sv=0,drag=false,tch=false,eng=false;
   const paint=()=>{kd.style.transform='rotate('+(-135+270*v)+'deg)';kn.setAttribute('aria-valuenow',Math.round(v*100));kn.setAttribute('aria-label',kl.textContent);};
-  kn.addEventListener('pointerdown',e=>{e.preventDefault();kn.setPointerCapture(e.pointerId);drag=true;sy=e.clientY;sv=v;});
-  kn.addEventListener('pointermove',e=>{if(!drag)return;const nv=clamp(sv+(sy-e.clientY)/150,0,1);if(nv!==v){v=nv;paint();onInput(v);}});
+  kn.addEventListener('pointerdown',e=>{e.preventDefault();kn.setPointerCapture(e.pointerId);drag=true;eng=false;sy=e.clientY;sx=e.clientX;tch=e.pointerType==='touch';sv=v;});
+  kn.addEventListener('pointermove',e=>{if(!drag)return;let nv;
+    if(tch){if(!eng){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>14&&Math.abs(dx)>2.2*Math.abs(dy)){eng=true;sx=e.clientX;sv=v;}else return;}nv=clamp(sv+(e.clientX-sx)/140,0,1);}
+    else nv=clamp(sv+(sy-e.clientY)/150,0,1);
+    if(nv!==v){v=nv;paint();onInput(v);}});
   const end=()=>{drag=false;};kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end);
   kn.addEventListener('keydown',e=>{const d=(e.key==='ArrowUp'||e.key==='ArrowRight')?.02:(e.key==='ArrowDown'||e.key==='ArrowLeft')?-.02:0;if(d){e.preventDefault();v=clamp(v+d,0,1);paint();onInput(v);}});
   kl.textContent=label;paint();
@@ -1046,14 +1070,14 @@ function refreshEdit(){
   const s=curSample();
   $('#edTitle').textContent=s?'Пэд '+slotName(curSlot())+' · '+s.name+(s.stereo?' · STEREO':' · MONO')+' · '+({STD:'STD',LONG:'LONG',LOFI:'LO-FI'})[s.grade]:'Пэд '+slotName(curSlot())+' пуст';
   $('#edTimes').textContent=s?'S '+s.start.toFixed(3)+' · E '+s.end.toFixed(3)+' · '+(s.end-s.start).toFixed(2)+' с':'—';
-  if(s&&s.pitchDetectBase)renderDetectedPitch(s);else $('#pitchInfo').textContent=s&&Number.isFinite(s.rootPitch)?'Сохранённая корневая нота: '+NOTE_N[((s.rootPitch%12)+12)%12]+' · KEYS использует эту ноту.':'Нажмите, чтобы определить основную ноту сэмпла';
+  if(s&&s.pitchDetectBase)renderDetectedPitch(s);else $('#pitchInfo').textContent=s&&Number.isFinite(s.rootPitch)?'Сохранённая корневая нота: '+NOTE_N[((s.rootPitch%12)+12)%12]+' · KEYS использует эту ноту.':'Нажмите, чтобы определить основную ноту звука';
   ['gate','loop','reverse'].forEach(k=>{$('#'+({gate:'gateBtn',loop:'loopBtn',reverse:'revBtn'})[k]).classList.toggle('on',!!(s&&s[k]));});
   $$('#busSeg button').forEach(b=>{const n=+b.dataset.bus,bs=(s&&s.buses)||[];b.classList.toggle('on',!!s&&(n===0?bs.length===0:bs.includes(n)));});$$('#chokeSeg button').forEach(b=>b.classList.toggle('on',!!s&&(s.choke|0)===+b.dataset.ch));
   $('#lvl').value=s?Math.round(s.level*100):100;
   const pt=s?(s.pitch||0)+(s.fine||0)/100:0;
   $('#ptSemi').value=s?(s.pitch||0):0;$('#ptFine').value=s?(s.fine||0):0;
   $('#ptVal').textContent=(pt>0?'+':'')+pt.toFixed(2)+' st';
-  $('#ptKeep').textContent=s&&s.pkeep===false?'ДЛИНА: КАК НА ЛЕНТЕ':'ДЛИНА: НЕ МЕНЯТЬ';
+  $('#ptKeep').textContent=s&&s.pkeep===false?'ДЛИНА: КАК НА ЛЕНТЕ':'ДЛИНА: СОХРАНЯТЬ';
   $('#ptKeep').classList.toggle('on',!s||s.pkeep!==false);
   $('#bpmInfo').textContent=s?'BPM '+sampleBpm(s).toFixed(1):'—';
   $$('#tmSeg button').forEach(b=>b.classList.toggle('on',!!s&&s.tm.mode===b.dataset.m));
@@ -1066,7 +1090,7 @@ function refresh(){
   $$('.bank').forEach((b,i)=>b.classList.toggle('on',i===S.bank));
   if(S.tab==='keys'){const ks=keySample();$$('.pad[data-i]').forEach((el,i)=>{const m=keySemi(i);el.classList.toggle('empty',!ks);el.classList.toggle('sel',false);el.classList.toggle('root',((m%12)+12)%12===0);el.querySelector('.pnm').textContent=ks?keyLabel(m):'—';el.querySelector('.pf').textContent=ks?fmtSt(m)+' st':'';});}
   else $$('.pad[data-i]').forEach((el,i)=>{el.classList.remove('root');const s=S.samples[S.bank*8+i];el.classList.toggle('empty',!s);el.classList.toggle('sel',i===S.pad);el.querySelector('.pnm').textContent=s?s.name:'—';el.querySelector('.pf').textContent=s?(((s.buses&&s.buses.length)?'B'+s.buses.join('')+' ':'')+(s.gate?'G ':'')+(s.loop?'L ':'')+(s.reverse?'R':'')):'';});
-  const s=curSample();$('#l1').textContent=S.tab==='keys'?'KEYS · '+(keySample()?slotName(K.slot)+' '+keySample().name:'нет сэмпла'):slotName(curSlot())+' · '+(s?s.name:'пусто');if(S.tab==='keys')keysUI();
+  const s=curSample();$('#l1').textContent=S.tab==='keys'?'KEYS · '+(keySample()?slotName(K.slot)+' '+keySample().name:'нет звука'):slotName(curSlot())+' · '+(s?s.name:'пусто');if(S.tab==='keys')keysUI();
   $('#holdPad').classList.toggle('on',S.hold);$('#extPad').classList.toggle('on',S.ext);
   $('#soloBtn').classList.toggle('on',S.soloSlot!==null);
   $('#soloBtn').textContent=S.soloSlot===null?'SOLO: ВЫКЛ':'SOLO: '+slotName(S.soloSlot)+' · ВЫКЛЮЧИТЬ';
@@ -1105,8 +1129,15 @@ function build(){
   for(let i=0;i<8;i++)h+='<button class="pad" data-i="'+i+'"><span class="pled"></span><span class="pn">'+(i+1)+'</span><span><span class="pnm"></span><span class="pf"></span></span></button>';
   h+='<button class="pad wide" id="holdPad">HOLD</button><button class="pad wide" id="extPad">EXT SOURCE</button>';pads.innerHTML=h;
   $$('.pad[data-i]').forEach(el=>{const i=+el.dataset.i;
-    el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(x){}padDown(i);});
-    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>padUp(i)));
+    /* палец: удар через ~50 мс, если палец не поехал (иначе это прокрутка); мышь: сразу */
+    let tm=0,fired=false,pend=false,sx=0,sy=0,pid=-1;
+    const fire=()=>{pend=false;fired=true;padDown(i);};
+    const rel=()=>{if(pend){clearTimeout(tm);fire();}if(fired){fired=false;padUp(i);}};
+    el.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;sx=e.clientX;sy=e.clientY;if(e.pointerType==='touch'){pend=true;tm=setTimeout(fire,50);}else{try{el.setPointerCapture(e.pointerId);}catch(x){}fire();}});
+    el.addEventListener('pointermove',e=>{if(pend&&e.pointerId===pid&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(tm);pend=false;}});
+    el.addEventListener('pointerup',e=>{if(e.pointerId===pid)rel();});
+    el.addEventListener('pointercancel',()=>{if(pend){clearTimeout(tm);pend=false;}if(fired){fired=false;padUp(i);}});
+    el.addEventListener('lostpointercapture',()=>{if(fired){fired=false;padUp(i);}});
     el.addEventListener('contextmenu',e=>e.preventDefault());});
   onTap($('#holdPad'),()=>{initAudio();setHold(!S.hold);});
   onTap($('#extPad'),()=>{setExt(!S.ext);});
@@ -1122,7 +1153,7 @@ function build(){
   $('#fxBtns').innerHTML=DIRECT.map(id=>'<button data-fx="'+id+'">'+EFX[id].n+'</button>').join('')+'<button data-fx="mfx">MFX</button>';
   $('#fxSlots').innerHTML=Array.from({length:9},(_,n)=>n).map(n=>'<button data-s="'+n+'"></button>').join('');
   $$('#fxSlots button').forEach(b=>b.addEventListener('click',()=>{initAudio();S.sel=+b.dataset.s;if(S.sel>7)S.assign=false;syncKnobs();refresh();}));
-  $('#asgBtn').addEventListener('click',()=>{if(S.sel>7)return;S.assign=!S.assign;flash(null,S.assign?'ASSIGN: тапайте пэды — они пойдут на BUS '+(S.sel+1):'ASSIGN выкл');refresh();});
+  $('#asgBtn').addEventListener('click',()=>{if(S.sel>7)return;S.assign=!S.assign;flash(null,S.assign?'Тапайте пэды — они пойдут на BUS '+(S.sel+1):'Назначение выключено');refresh();});
   $$('#fxBtns button').forEach(b=>{
     const id=()=>b.dataset.fx==='mfx'?MFX[S.mfxIdx]:b.dataset.fx;let held=-1,tm=0,sx=0,sy=0,pid=-1,mv=false;
     const stop=()=>{clearTimeout(tm);if(held>=0){const n=held;held=-1;if(FXS[n].id===id()&&ctx)setEffect(null,n);}};
@@ -1145,7 +1176,7 @@ function build(){
   $$('#srcSeg button').forEach(b=>b.addEventListener('click',()=>{S.src=b.dataset.s;refresh();}));
   $('#stereoBtn').addEventListener('click',()=>{S.stereo=!S.stereo;refresh();});
   $('#autoBtn').addEventListener('click',()=>{S.auto=!S.auto;refresh();});
-  $('#limBtn').addEventListener('click',()=>{LIM.on=!LIM.on;refresh();flash(null,LIM.on?'Лимит памяти 31 с включён (как у оригинала)':'Лимит выключен: до 5 минут на сэмпл');});
+  $('#limBtn').addEventListener('click',()=>{LIM.on=!LIM.on;refresh();flash(null,LIM.on?'Лимит памяти 31 с включён':'Лимит выключен: до 5 минут на звук');});
   $('#smpBtn').addEventListener('click',sampleToggle);
   $('#fileIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value='';});
   // редактор
@@ -1155,7 +1186,7 @@ function build(){
   $('#audBtn').addEventListener('click',()=>{if(!initAudio())return;trigger(curSlot());});
   $('#pitchDetect').addEventListener('click',()=>{
     const smp=curSample();
-    if(!smp){$('#pitchInfo').textContent='Сначала загрузите или запишите сэмпл.';return;}
+    if(!smp){$('#pitchInfo').textContent='Сначала загрузите или запишите звук.';return;}
     const result=detectPitch(smp);
     if(!result){$('#pitchInfo').textContent='Не удалось уверенно определить ноту. Попробуйте выделить более длинный участок с устойчивым тоном.';return;}
     smp.pitchDetectBase={freq:result.freq,midiFloat:result.midi+result.cents/100};
@@ -1186,7 +1217,7 @@ function build(){
   $('#undoChop').addEventListener('click',()=>{if(!chopUndo){flash('Err','Нечего отменять');return;}chopUndo.slots.forEach((sl,k)=>S.samples[sl]=chopUndo.prev[k]||null);chopUndo=null;refresh();flash('Und','Нарезка отменена');});
   $('#cropBtn').addEventListener('click',cropCurrentSample);
   $('#expBtn').addEventListener('click',exportWav);
-  $('#delBtn').addEventListener('click',()=>{killSlot(curSlot(),.02);if(S.soloSlot===curSlot())S.soloSlot=null;S.samples[curSlot()]=null;refresh();flash('dEL','Сэмпл удалён');});
+  $('#delBtn').addEventListener('click',()=>{killSlot(curSlot(),.02);if(S.soloSlot===curSlot())S.soloSlot=null;S.samples[curSlot()]=null;refresh();flash('dEL','Звук удалён');});
   // паттерн
   $('#ptnSel').innerHTML=Array.from({length:32},(_,i)=>'<option value="'+i+'">'+BANKS[i>>3]+((i&7)+1)+(i>=16?' (карта)':'')+'</option>').join('');
   $('#ptnSel').addEventListener('change',e=>{if(song.play){e.target.value=String(S.ptn);flash(null,'Идёт песня — остановите её, чтобы сменить паттерн');return;}const was=seq.play;S.ptn=+e.target.value;seq.pend={};rebuildMap();seq.tick=0;seq.lastTick=0;refresh();drawTl();if(was)flash(null,'Паттерн '+slotLabel());});
@@ -1223,7 +1254,7 @@ async function toggleMidi(){
 const PFMT='sp-pocket-303',PVER=1;
 let projLast='',newArm=0;
 const projName=()=>($('#projName').value||'').trim().slice(0,40)||'Мой проект';
-const projFile=()=>projName().replace(/[^\w\-а-яё]+/gi,'_')+'.sp303.json';
+const projFile=()=>projName().replace(/[^\w\-а-яё]+/gi,'_')+'.spektr303.json';
 function b64enc(i16){const u=new Uint8Array(i16.buffer,i16.byteOffset,i16.byteLength);let s='';for(let p=0;p<u.length;p+=8192)s+=String.fromCharCode.apply(null,u.subarray(p,p+8192));return btoa(s);}
 function b64dec(str){const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Int16Array(u.buffer,0,u.length>>1);}
 function packBuf(b){const ch=[];for(let c=0;c<b.numberOfChannels;c++){const f=b.getChannelData(c),o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=clamp(f[i],-1,1);o[i]=v<0?v*32768:v*32767;}ch.push(b64enc(o));}return{sr:b.sampleRate,ch};}
@@ -1272,7 +1303,7 @@ async function loadProject(file){
   if(!initAudio())return;
   let d;
   try{d=JSON.parse(await file.text());}catch(e){flash('Err','Это не файл проекта: JSON не читается',3500);return;}
-  if(!d||d.format!==PFMT||!Array.isArray(d.samples)||!Array.isArray(d.patterns)){flash('Err','Файл не от SP-Pocket 303',3500);return;}
+  if(!d||d.format!==PFMT||!Array.isArray(d.samples)||!Array.isArray(d.patterns)){flash('Err','Это не файл проекта СПЕКТР-303',3500);return;}
   if(d.version>PVER){flash('Err','Проект создан более новой версией приложения',3500);return;}
   let samples,patterns;
   try{
@@ -1324,13 +1355,13 @@ function newProject(){
   S.bank=0;S.pad=0;S.ptn=0;S.bpm=92;S.vol=.8;S.grade='STD';S.stereo=true;S.auto=false;S.src='ext';S.quant=24;S.metro=false;S.swing=.5;S.mfxIdx=0;
   fxResetVals();
   S.song={steps:[{ptn:0,rep:2}],loop:true};makeDemo();$('#projName').value='Мой проект';$('#bpmv').textContent=S.bpm;
-  for(let n=0;n<5;n++)setEffect(null,n);projLast='Создан новый проект с демо-сэмплами';applyUi();flash('nEw','Новый проект',2000);
+  for(let n=0;n<5;n++)setEffect(null,n);projLast='Создан новый проект с демо-звуками';applyUi();flash('nEw','Новый проект',2000);
 }
 function projStats(){
   const seen=new Set();let n=0,demo=0,bytes=0;
   S.samples.forEach(s=>{if(!s)return;n++;if(s.demo)demo++;else if(!seen.has(s.buf)){seen.add(s.buf);bytes+=s.buf.length*s.buf.numberOfChannels*2*4/3;}});
   const pt=S.patterns.filter(p=>p.events.length).length;
-  $('#projInfo').textContent='Сэмплов: '+n+' (демо '+demo+', свои '+(n-demo)+')\nПаттернов с записью: '+pt+'\nТемп: '+S.bpm+' BPM\nРазмер файла ≈ '+(bytes/1048576+.02).toFixed(2)+' МБ'+(projLast?'\n'+projLast:'');
+  $('#projInfo').textContent='Звуков: '+n+' (демо '+demo+', свои '+(n-demo)+')\nПаттернов с записью: '+pt+'\nТемп: '+S.bpm+' BPM\nРазмер файла ≈ '+(bytes/1048576+.02).toFixed(2)+' МБ'+(projLast?'\n'+projLast:'');
 }
 function bindProject(){
   $('#projSave').addEventListener('click',saveProject);
@@ -1361,12 +1392,16 @@ function ptnInfo(){
 function ptnChanged(){rebuildMap();ptnInfo();drawTl();}
 (function bindEdit(){
   const cv=$('#tl');
+  const pick=n=>{ptnSel=n;ptnInfo();drawTl();if(initAudio())trigger(n.slot,0,n.semi!==undefined?{semi:n.semi}:undefined);};
+  const stepSel=d=>{const e=ptnSel;if(!e){flash(null,'Сначала выберите удар на таймлайне');return;}const r=tlRowOf(e),list=ptn().events.filter(x=>tlRowOf(x)===r).sort((a,b)=>a.tick-b.tick),k=list.indexOf(e),n=list[k+d];if(n)pick(n);};
+  $('#evPrev').addEventListener('click',()=>stepSel(-1));$('#evNext').addEventListener('click',()=>stepSel(1));
+  $('#tlOnly').addEventListener('click',()=>{S.tlOnly=!S.tlOnly;if(S.tlOnly&&ptnSel&&ptnSel.slot!==curSlot())ptnSel=null;$('#tlOnly').textContent='ТОЛЬКО ВЫБРАННЫЙ ПЭД: '+(S.tlOnly?'ВКЛ':'ВЫКЛ');$('#tlOnly').classList.toggle('on',S.tlOnly);ptnInfo();drawTl();});
   cv.addEventListener('pointerdown',ev=>{
     ev.preventDefault();const r=cv.getBoundingClientRect(),w=cv.clientWidth,h=cv.clientHeight,len=ptnLen();
-    const x=ev.clientX-r.left,row=clamp(Math.floor((ev.clientY-r.top)/h*8),0,7);
+    const x=ev.clientX-r.left,row=Math.floor((ev.clientY-r.top)/tlRh(Math.max(1,tlRows.length)));
     let best=null,bd=18;
     ptn().events.forEach(e=>{
-      if((e.slot&7)!==row)return;
+      if(tlRowOf(e)!==row)return;
       const x0=e.tick/len*w,x1=x0+Math.max(6,(e.dur||8)/len*w),d=x<x0?x0-x:x>x1?x-x1:0;
       if(d<bd||(d===bd&&best&&e.tick>best.tick)){bd=d;best=e;}
     });
@@ -1772,7 +1807,7 @@ function drawScope(){
 function keyOn(id,semi){
   if(!initAudio()||keyDownSet.has(id))return;
   const s=keySample();
-  if(!s){flash('Ent','KEYS: нет сэмпла — выберите его стрелками ◀ ▶ или запишите/импортируйте');return;}
+  if(!s){flash('Ent','KEYS: нет звука — выберите его стрелками ◀ ▶ или запишите/импортируйте');return;}
   keyDownSet.set(id,semi);
   let live=true;
   if(seq.rec&&seq.play)live=recordHit(K.slot,semi);
@@ -1794,13 +1829,13 @@ function keysEnter(){
 }
 function keysUI(){
   const s=keySample(),lo=keySemi(0),hi=keySemi(7);
-  $('#kyName').textContent=s?slotName(K.slot)+' · '+s.name:'нет сэмпла';
+  $('#kyName').textContent=s?slotName(K.slot)+' · '+s.name:'нет звука';
   $$('#kyScale button').forEach(b=>b.classList.toggle('on',b.dataset.sc===K.scale));
   $('#kyOct').textContent=fmtSt(K.oct);$('#kyTr').textContent=fmtSt(K.tr)+' st';$('#kyRoot').value=String(K.root);
-  $('#kyInfo').textContent='Пэды: '+keyLabel(lo)+' … '+keyLabel(hi)+'\nОт оригинала: '+fmtSt(lo)+' … '+fmtSt(hi)+' полутонов';
+  $('#kyInfo').textContent='Пэды: '+keyLabel(lo)+' … '+keyLabel(hi)+'\nОт исходной высоты: '+fmtSt(lo)+' … '+fmtSt(hi)+' полутонов';
 }
 (function bindKeys(){
-  const step=d=>{const idx=[];S.samples.forEach((s,i)=>{if(s)idx.push(i);});if(!idx.length){flash('Ent','Нет сэмплов');return;}
+  const step=d=>{const idx=[];S.samples.forEach((s,i)=>{if(s)idx.push(i);});if(!idx.length){flash('Ent','Нет звуков');return;}
     keysReleaseAll();let p=idx.indexOf(K.slot);if(p<0)p=d>0?-1:0;p=(p+d+idx.length)%idx.length;K.slot=idx[p];S.bank=K.slot>>3;S.pad=K.slot&7;K.root=Number.isFinite(S.samples[K.slot].rootPitch)?((S.samples[K.slot].rootPitch%12)+12)%12:0;refresh();};
   $('#kyPrev').addEventListener('click',()=>step(-1));$('#kyNext').addEventListener('click',()=>step(1));
   $$('#kyScale button').forEach(b=>b.addEventListener('click',()=>{K.scale=b.dataset.sc;refresh();}));
@@ -1820,7 +1855,7 @@ function sampleEnv(s){
   s.env=e;s.envKey=key;return e;
 }
 function lastVoice(slot,note){for(let k=active.length-1;k>=0;k--){const v=active[k];if(v.slot===slot&&(note===undefined||v.note===note))return v;}return null;}
-function voiceFrac(v){const b=v.src.buffer;if(!b||!ctx)return 0;const el=ctx.currentTime-v.t;if(el<0)return 0;let f=el*v.src.playbackRate.value/b.duration;if(v.src.loop)f%=1;return Math.min(1,f);}
+function voiceFrac(v){const b=v.src.buffer;if(!b||!ctx)return 0;const el=ctx.currentTime-outLat()-v.t;if(el<0)return 0;let f=el*v.src.playbackRate.value/b.duration;if(v.src.loop)f%=1;return Math.min(1,f);}
 function drawLcd(){
   const cv=$('#lcdWave'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr);}
@@ -1833,11 +1868,27 @@ function drawLcd(){
 let lastStep=-1,lastBeat=-1;
 function drawSteps(){
   const el=$('#steps');let st=-1,bt=-1;
-  if(seq.play&&ctx){const tk=Math.max(0,curTickF());st=Math.floor((tk%384)/24);bt=Math.floor(tk/96);}
+  if(seq.play&&ctx){const tk=Math.max(0,curTickF()-outLat()/tickSec());st=Math.floor((tk%384)/24);bt=Math.floor(tk/96);}
   if(st!==lastStep){lastStep=st;[...el.children].forEach((c,k)=>c.classList.toggle('on',k===st));}
   if(bt!==lastBeat){lastBeat=bt;if(bt>=0){const tv=$('.tempo .tv');tv.classList.add('bt');setTimeout(()=>tv.classList.remove('bt'),90);}}
 }
+/* ползунки на сенсорном экране: реагируют на тап и на явное горизонтальное движение, но не на прокрутку */
+(function guardRanges(){
+  let cur=null;
+  const find=e=>{for(const r of $$('input[type=range]')){if(!r.offsetParent)continue;const b=r.getBoundingClientRect();if(e.clientX>=b.left-8&&e.clientX<=b.right+8&&e.clientY>=b.top-14&&e.clientY<=b.bottom+14)return r;}return null;};
+  const setFrom=(r,x)=>{const b=r.getBoundingClientRect(),mn=+r.min||0,mx=+r.max||100,st=+r.step||1;let v=mn+clamp((x-b.left)/b.width,0,1)*(mx-mn);v=clamp(Math.round(v/st)*st,mn,mx);r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}));};
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const r=find(e);cur=r?{r,sx:e.clientX,sy:e.clientY,id:e.pointerId,on:false,mv:false}:null;},true);
+  document.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;const dx=e.clientX-cur.sx,dy=e.clientY-cur.sy;
+    if(!cur.on){if(Math.abs(dx)>12&&Math.abs(dx)>2.2*Math.abs(dy))cur.on=true;else{if(Math.hypot(dx,dy)>8)cur.mv=true;return;}}
+    setFrom(cur.r,e.clientX);},true);
+  document.addEventListener('pointerup',e=>{if(!cur||e.pointerId!==cur.id)return;if(!cur.on&&!cur.mv)setFrom(cur.r,e.clientX);if(cur.on||!cur.mv)cur.r.dispatchEvent(new Event('change',{bubbles:true}));cur=null;},true);
+  document.addEventListener('pointercancel',()=>{cur=null;},true);
+})();
 (function bindMore(){
+  const latUI=()=>{const a=ctx?Math.round((ctx.outputLatency||0)*1000):0;$('#latVal').textContent=S.latMs>0?S.latMs+' мс':'авто'+(a?' · ≈'+a+' мс':'');};
+  try{S.latMs=Math.max(0,Math.min(400,+localStorage.getItem('spektr-lat')||0));}catch(e){}
+  $('#latMs').value=S.latMs;latUI();
+  $('#latMs').addEventListener('input',e=>{S.latMs=+e.target.value;try{localStorage.setItem('spektr-lat',S.latMs);}catch(x){}latUI();});
   $$('#chokeSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){s.choke=+b.dataset.ch;refresh();}}));
   $('#swing').addEventListener('input',e=>{S.swing=clamp(+e.target.value/100,.5,.75);$('#swVal').textContent=Math.round(S.swing*100)+'%';});
 })();
