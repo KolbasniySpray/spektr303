@@ -130,6 +130,10 @@ input[type=text]{width:100%;font:600 14px system-ui,sans-serif;color:var(--ink);
 .ptn-page>div{grid-template-columns:38px minmax(0,1fr) 38px}
 .ptn-page button{font-size:20px;padding:0;min-height:38px}
 .ptn-page select{min-height:38px;text-align:center}
+.ptn-zoom{display:flex;align-items:center;gap:4px;margin:4px 0 8px;padding:5px;background:var(--panel2,#17191d);border-radius:9px}
+.ptn-zoom span{font-size:9px;color:var(--dim);margin:0 6px 0 3px;letter-spacing:.08em}
+.ptn-zoom button{flex:1;min-height:32px;padding:4px;font-size:11px}
+.ptn-zoom button.on{background:var(--acc);border-color:var(--acc);color:#111}
 .ptn-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}
 .ptn-modes button{min-height:37px;font-size:10px;letter-spacing:.04em}
 .ptn-modes button.on{background:var(--acc);border-color:var(--acc);color:#111}
@@ -505,6 +509,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
       <div class="ptn-bank"><span>БАНК ПЭДОВ</span><div id="ptnBanks"><button data-pbank="0" class="on">A</button><button data-pbank="1">B</button><button data-pbank="2">C</button><button data-pbank="3">D</button></div></div>
       <div class="ptn-page"><span>СТРАНИЦА</span><div><button id="gridPrev" aria-label="Предыдущая страница">‹</button><select id="gridPage" aria-label="Страница паттерна"></select><button id="gridNext" aria-label="Следующая страница">›</button></div></div>
     </div>
+    <div class="ptn-zoom" id="ptnZoom"><span>МАСШТАБ СЕТКИ</span><button type="button" data-zoom="1" class="on">1× · 16</button><button type="button" data-zoom="2">2× · 32</button><button type="button" data-zoom="4">4× · 64</button></div>
     <div class="ptn-modes" id="ptnModes">
       <button data-mode="step" class="on">STEP</button><button data-mode="velocity">VELOCITY</button><button data-mode="probability">PROB</button><button data-mode="micro">MICRO</button>
     </div>
@@ -1801,7 +1806,7 @@ function build(){
   bindStepGrid();
   $('#ptnSteps').addEventListener('change',e=>{
     const next=clamp(Math.round(+e.target.value)||32,8,64);if(next===(ptn().steps||ptn().measures*16))return;
-    pushUndo('длина паттерна');ptn().steps=next;ptn().measures=next/16;ptn().events=ptn().events.filter(ev=>ev.tick<next*24);
+    pushUndo('длина паттерна');ptn().steps=next;ptn().measures=next/16;
     seq.tick%=ptnLen();rebuildMap();gridRefresh();refresh();drawStepGrid();songInfo();
   });
   $('#metBtn').addEventListener('click',()=>{S.metro=!S.metro;refresh();});
@@ -1910,7 +1915,7 @@ async function loadProject(file){
     patterns=Array.from({length:32},(_,i)=>{
       const p=d.patterns[i]||{},legacyMeasures=clamp(Math.round(+p.measures)||2,1,99),steps=clamp(Math.round(+p.steps)||legacyMeasures*16,8,1584),m=steps/16,len=steps*24;
       const ev=(Array.isArray(p.events)?p.events:[]).slice(0,20000).filter(e=>Array.isArray(e)&&Number.isFinite(+e[0])&&Number.isInteger(+e[1])&&e[1]>=0&&e[1]<32)
-        .map(e=>{const o={tick:clamp(Math.round(+e[0]),0,len-1),slot:+e[1],dur:Math.max(0,Math.round(+e[2])||0)};if(e.length>3&&e[3]!==null&&Number.isFinite(+e[3]))o.semi=clamp(Math.round(+e[3]),-48,48);if(e.length>4&&Number.isFinite(+e[4]))o.velocity=clamp(+e[4],0,1);if(e.length>5&&Number.isFinite(+e[5]))o.probability=clamp(+e[5],0,100);if(e.length>6&&Number.isFinite(+e[6]))o.micro=clamp(Math.round(+e[6]),-12,12);return o;});
+        .map(e=>{const o={tick:clamp(Math.round(+e[0]),0,64*24-1),slot:+e[1],dur:Math.max(0,Math.round(+e[2])||0)};if(e.length>3&&e[3]!==null&&Number.isFinite(+e[3]))o.semi=clamp(Math.round(+e[3]),-48,48);if(e.length>4&&Number.isFinite(+e[4]))o.velocity=clamp(+e[4],0,1);if(e.length>5&&Number.isFinite(+e[5]))o.probability=clamp(+e[5],0,100);if(e.length>6&&Number.isFinite(+e[6]))o.micro=clamp(Math.round(+e[6]),-12,12);return o;});
       return{measures:m,steps,events:ev};
     });
   }catch(e){flash('Err','Файл повреждён или неполный',3500);return;}
@@ -1959,8 +1964,9 @@ function bindProject(){
 
 /* ================= Правка ударов паттерна ================= */
 
-let gridMode='step';
+let gridMode='step',gridZoom=1;
 const GRID_PAGE=16;
+const gridCellTicks=()=>24/gridZoom;
 const ptnMuted=new Set();
 let ptnSoloSlot=null,ptnBarClipboard=null,gridDrag=null;
 function gridRefresh(){
@@ -1983,7 +1989,7 @@ function drawStepGrid(){
   const cv=$('#stepGrid');if(!cv)return;const w=cv.clientWidth,h=248;if(!w)return;
   const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr);}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.fillStyle='#111418';g.fillRect(0,0,w,h);
-  const left=Math.max(54,Math.min(86,w*.22)),top=8,bottom=22,rows=8,rh=(h-top-bottom)/rows,total=ptn().steps||ptn().measures*16,page=(+$('#gridPage').value||0),base=page*GRID_PAGE,cols=Math.max(1,Math.min(GRID_PAGE,total-base)),cw=(w-left-5)/cols;
+  const left=Math.max(54,Math.min(86,w*.22)),top=8,bottom=22,rows=8,rh=(h-top-bottom)/rows,total=ptn().steps||ptn().measures*16,page=(+$('#gridPage').value||0),base=page*GRID_PAGE,baseTick=base*24,cols=Math.max(1,Math.min(GRID_PAGE*gridZoom,(total-base)*gridZoom)),cw=(w-left-5)/cols,cellTicks=gridCellTicks();
   let hits=0;
   for(let r=0;r<rows;r++){
     const slot=S.bank*8+r,sm=S.samples[slot];
@@ -1993,9 +1999,9 @@ function drawStepGrid(){
     g.fillStyle=ptnSoloSlot===slot?'#f0c35a':'#777b82';g.fillText('S',22,top+r*rh+rh/2+3);
     g.fillStyle=sm?'#e7e5df':'#777b82';g.font='600 10px Arial,sans-serif';g.textAlign='right';g.fillText(nm,left-8,top+r*rh+rh/2);
     for(let st=0;st<cols;st++){
-      const abs=base+st,x=left+st*cw,y=top+r*rh,tk=abs*24;
+      const tk=baseTick+st*cellTicks,x=left+st*cw,y=top+r*rh;
       const ev=ptn().events.find(e=>e.tick===tk&&e.slot===slot);if(ev)hits++;
-      g.fillStyle=abs%4===0?'#30343b':'#24282e';g.fillRect(x+1,y+2,Math.max(2,cw-2),rh-4);
+      g.fillStyle=tk%96===0?'#30343b':tk%24===0?'#292d34':'#24282e';g.fillRect(x+1,y+2,Math.max(2,cw-2),rh-4);
       if(ev){
         const v=Number.isFinite(ev.velocity)?ev.velocity:1,pr=Number.isFinite(ev.probability)?ev.probability:100,m=Number.isFinite(ev.micro)?ev.micro:0;
         if(gridMode==='velocity'){
@@ -2016,13 +2022,14 @@ function drawStepGrid(){
     }
   }
   g.fillStyle='#b9b8b2';g.font='9px Arial';g.textAlign='center';g.textBaseline='alphabetic';
-  for(let st=0;st<cols;st++){const abs=base+st;if(abs%4===0)g.fillText(String(abs+1),left+st*cw+cw/2,h-5);}
-  if(seq.play&&!seq.countIn&&ctx){const current=Math.floor((((curTickF()%(total*24))+(total*24))%(total*24))/24);if(current>=base&&current<base+cols){const x=left+(current-base)*cw+cw/2;g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x-4,top,8,h-top-bottom);g.fillStyle='#fff';g.fillRect(x-1,top,2,h-top-bottom);g.beginPath();g.moveTo(x-5,top);g.lineTo(x+5,top);g.lineTo(x,top+7);g.closePath();g.fill();}}
+  for(let st=0;st<cols;st++){const tk=baseTick+st*cellTicks;if(tk%96===0)g.fillText(String(Math.floor(tk/24)+1),left+st*cw+cw/2,h-5);}
+  if(seq.play&&!seq.countIn&&ctx){const current=(((curTickF()%(total*24))+(total*24))%(total*24));if(current>=baseTick&&current<baseTick+cols*cellTicks){const x=left+(current-baseTick)/cellTicks*cw+cw/2;g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x-4,top,8,h-top-bottom);g.fillStyle='#fff';g.fillRect(x-1,top,2,h-top-bottom);g.beginPath();g.moveTo(x-5,top);g.lineTo(x+5,top);g.lineTo(x,top+7);g.closePath();g.fill();}}
   $('#gridStats').textContent=hits+' удар'+(hits%10===1&&hits%100!==11?'':'ов');
 }
 function bindStepGrid(){
   gridRefresh();drawStepGrid();
   $('#gridPage').addEventListener('change',()=>{gridRefresh();drawStepGrid();});
+  $$('#ptnZoom button').forEach(b=>b.addEventListener('click',()=>{gridZoom=+b.dataset.zoom||1;$$('#ptnZoom button').forEach(x=>x.classList.toggle('on',x===b));drawStepGrid();}));
   $('#gridPrev').addEventListener('click',()=>{$('#gridPage').value=String(Math.max(0,(+$('#gridPage').value||0)-1));gridRefresh();drawStepGrid();});
   $('#gridNext').addEventListener('click',()=>{$('#gridPage').value=String(Math.min($('#gridPage').options.length-1,(+$('#gridPage').value||0)+1));gridRefresh();drawStepGrid();});
   $$('#ptnBanks button').forEach(b=>b.addEventListener('click',()=>{S.bank=+b.dataset.pbank;refresh();gridRefresh();drawStepGrid();}));
@@ -2030,13 +2037,13 @@ function bindStepGrid(){
   $('#copyPattern').addEventListener('click',()=>{const dst=+$('#copyTarget').value;if(dst===S.ptn){flash('Err','Выберите другой паттерн для копии');return;}pushUndo('копирование паттерна');S.patterns[dst]={measures:ptn().measures,steps:ptn().steps||ptn().measures*16,events:ptn().events.map(e=>({...e}))};flash('CPY','Паттерн '+slotLabel()+' скопирован в '+ptnLab(dst));songInfo();gridRefresh();});
   const cv=$('#stepGrid');
   const cellAt=(e)=>{
-    const r=cv.getBoundingClientRect(),w=cv.clientWidth,h=cv.clientHeight,left=Math.max(54,Math.min(86,w*.22)),top=8,rh=(h-top-22)/8,total=ptn().steps||ptn().measures*16,page=(+$('#gridPage').value||0),base=page*GRID_PAGE,cols=Math.max(1,Math.min(GRID_PAGE,total-base)),cw=(w-left-5)/cols;
+    const r=cv.getBoundingClientRect(),w=cv.clientWidth,h=cv.clientHeight,left=Math.max(54,Math.min(86,w*.22)),top=8,rh=(h-top-22)/8,total=ptn().steps||ptn().measures*16,page=(+$('#gridPage').value||0),base=page*GRID_PAGE,baseTick=base*24,cols=Math.max(1,Math.min(GRID_PAGE*gridZoom,(total-base)*gridZoom)),cw=(w-left-5)/cols,cellTicks=gridCellTicks();
     const y=e.clientY-r.top,x=e.clientX-r.left,row=Math.floor((y-top)/rh),st=Math.floor((x-left)/cw);
     if(row<0||row>=8||y>=h-22)return {row:-1,st:-1,x,y,left,top,rh,cw,base,cols};
-    return {row,st,x,y,left,top,rh,cw,base,cols};
+    return {row,st,x,y,left,top,rh,cw,base,baseTick,cellTicks,cols};
   };
   const editCell=(row,st,paint)=>{
-    const tick=(gridDrag.base+st)*24,slot=S.bank*8+row,existing=ptn().events.find(x=>x.tick===tick&&x.slot===slot);
+    const tick=gridDrag.baseTick+st*gridCellTicks(),slot=S.bank*8+row,existing=ptn().events.find(x=>x.tick===tick&&x.slot===slot);
     if(gridMode==='step'){
       if(paint===undefined){if(existing)ptn().events=ptn().events.filter(x=>x!==existing);else ptn().events.push({tick,slot,dur:0,velocity:1,probability:100,micro:0});}
       else if(paint&&!existing)ptn().events.push({tick,slot,dur:0,velocity:1,probability:100,micro:0});
@@ -2052,8 +2059,8 @@ function bindStepGrid(){
     if(c.row<0||c.st<0||c.st>=c.cols)return;
     e.preventDefault();cv.setPointerCapture(e.pointerId);
     pushUndo('редактирование сетки');
-    const tick=(c.base+c.st)*24,slot=S.bank*8+c.row,has=ptn().events.some(x=>x.tick===tick&&x.slot===slot);
-    gridDrag={base:c.base,paint:gridMode==='step'?!has:null,last:c.row+':'+c.st,changed:true};
+    const tick=c.baseTick+c.st*c.cellTicks,slot=S.bank*8+c.row,has=ptn().events.some(x=>x.tick===tick&&x.slot===slot);
+    gridDrag={baseTick:c.baseTick,paint:gridMode==='step'?!has:null,last:c.row+':'+c.st,changed:true};
     editCell(c.row,c.st,gridDrag.paint);ptnChanged();
   });
   cv.addEventListener('pointermove',e=>{
