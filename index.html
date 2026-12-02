@@ -328,7 +328,8 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
 .wave-zoomline button{min-height:36px;font-size:11px}
 .wave-zoomline .val{font-size:12px}
 .wave-readout{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:3px 2px 0;color:#9e1119;font:700 11px ui-monospace,monospace}
-.wave-readout span:last-child{font:700 8px system-ui,sans-serif;letter-spacing:.08em;color:#77736b;text-align:right}
+.wave-readout span:first-child{flex:1 0 auto;white-space:nowrap}
+.wave-readout span:last-child{font:700 8px system-ui,sans-serif;letter-spacing:.08em;color:#77736b;text-align:right;flex:0 1 74px}
 #wvPan,#chopPan{height:24px;margin-top:3px;touch-action:pan-x}
 .wave-fine-controls{background:#e2dfd7;border:1px solid #b4b0a5;border-radius:10px;padding:8px;margin-bottom:10px}
 .fine-title{font-size:9px;font-weight:900;letter-spacing:.1em;color:#8f1118;margin:0 2px 7px}.fine-title small{font-size:9px;color:#77736b;font-weight:500;letter-spacing:0;margin-left:4px}
@@ -337,6 +338,8 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
 #wvMk{font-weight:900;color:#8f1118;border-color:#c5a1a1}
 .editor-main-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:7px;margin-bottom:12px}
 .editor-main-actions .big{min-height:48px;font-size:12px}
+.trim-btn{grid-column:1/-1;min-height:46px;font-size:12px;font-weight:900;letter-spacing:.04em;color:#7b5100;border:1px solid #c9ae78;background:linear-gradient(#fff0c8,#e6d3a7)}
+.trim-btn:active{background:linear-gradient(#e6d3a7,#fff0c8)}
 .editor-main-actions #audBtn{min-height:48px;font-size:11px}
 .chop-card{padding:10px;margin-top:8px}
 .chop-tip{font-size:10px;line-height:1.4;color:#68665f;margin:0 2px 8px}
@@ -347,6 +350,19 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
 #chopAuto{color:#7b5100;border-color:#c9ae78;background:linear-gradient(#fff0c8,#e6d3a7)}
 .chop-apply{min-height:48px;font-size:13px;margin-top:4px}
 #chopRemove:disabled,#chopAuto:disabled{opacity:.4}
+.chop-auto{margin:8px 0;border:1px solid #c9ae78;border-radius:10px;background:#fff8e6;padding:4px 8px 8px}
+.chop-auto summary{font-size:11px;font-weight:700;color:#7b5100;cursor:pointer;padding:6px 0}
+#chopSegs{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;max-height:204px;padding-bottom:2px;overflow-y:auto;margin:4px 0 8px}
+#chopSegs button{min-height:42px;padding:2px;font-size:13px;line-height:1.1}
+#chopSegs button small{display:block;font-size:9px;min-height:10px}
+#chopSegs button.act{outline:3px solid #ff9a1f;background:linear-gradient(#ffe2b0,#ffb347)}
+#chopSegs button.asg{border-color:#3e8f5f}
+#chopMap{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:4px 0 8px}
+#chopMap button{min-height:38px;padding:0;font-size:10px;position:relative}
+#chopMap button.occ{background:#d9ddd5}
+#chopMap button.src{opacity:.35}
+#chopMap button b{position:absolute;top:1px;right:3px;font-size:9px;color:#b34700}
+
 @media(max-width:390px){.editor-wave-card,.chop-card{padding:7px}.wave-zoomline{grid-template-columns:36px 1fr 36px 1fr 1fr;gap:4px}.wave-zoomline button{font-size:9px;padding:4px 2px}.fine-buttons{gap:3px}.fine-buttons button{font-size:9px;min-height:40px}.editor-main-actions{grid-template-columns:1fr}.editor-main-actions #audBtn{min-height:42px}#wave{height:170px}}
 
 </style>
@@ -462,7 +478,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
       <div class="fine-title">ТОЧНОЕ ПЕРЕМЕЩЕНИЕ <small>двигает выбранный маркер</small></div>
       <div class="fine-buttons"><button id="wvN10L" type="button">−10 мс</button><button id="wvL" type="button">−1 мс</button><button id="wvMk" type="button">START / END</button><button id="wvR" type="button">+1 мс</button><button id="wvN10R" type="button">+10 мс</button></div>
     </div>
-    <div class="editor-main-actions"><button id="cropBtn" class="big">✂ ОБРЕЗАТЬ ПО ВЫДЕЛЕНИЮ</button><button id="audBtn">▶ ПРОСЛУШАТЬ ВЫДЕЛЕНИЕ</button></div>
+    <div class="editor-main-actions"><button id="trimBtn" class="trim-btn" type="button">✦ ОБРЕЗАТЬ ТИШИНУ ПО КРАЯМ</button><button id="cropBtn" class="big">✂ ОБРЕЗАТЬ ПО ВЫДЕЛЕНИЮ</button><button id="audBtn">▶ ПРОСЛУШАТЬ ВЫДЕЛЕНИЕ</button></div>
     <div class="row"><button id="pitchDetect" class="big">♪ ОПРЕДЕЛИТЬ НОТУ</button></div>
     <div class="info" id="pitchInfo">Нажмите, чтобы определить основную ноту звука</div>
     <div class="lbl">Режим пэда</div>
@@ -473,7 +489,9 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="lbl">Шины эффектов для пэда — можно несколько сразу</div>
     <div class="seg3 bus-grid" id="busSeg"><button data-bus="0">DRY</button><button data-bus="1">1</button><button data-bus="2">2</button><button data-bus="3">3</button><button data-bus="4">4</button><button data-bus="5">5</button><button data-bus="6">6</button><button data-bus="7">7</button><button data-bus="8">8</button></div>
     <div class="lbl">Choke-группа (пэды одной группы глушат друг друга)</div>
-    <div class="seg3" id="chokeSeg"><button data-ch="0">—</button><button data-ch="1">1</button><button data-ch="2">2</button><button data-ch="3">3</button><button data-ch="4">4</button></div>
+    <div class="seg3" id="chokeSeg"><button data-ch="0">—</button><button data-ch="1">A</button><button data-ch="2">B</button><button data-ch="3">C</button><button data-ch="4">D</button></div>
+    <div class="row"><button id="cutSelfBtn">CUT ITSELF: ВКЛ</button></div>
+    <p class="hint">CUT ITSELF — повторное нажатие этого пэда обрывает его собственный хвост. Выключите, чтобы хвосты накладывались друг на друга (пэды из других групп всё равно глушатся по choke).</p>
     <div class="row"><label style="font-size:11px;color:var(--dim)">УРОВЕНЬ<input type="range" id="lvl" min="0" max="100" value="100"></label></div>
     <div class="lbl">ТОНАЛЬНОСТЬ (PITCH) — отдельно для каждого пэда</div>
     <div class="row"><span class="val" id="ptVal">0.00 st</span><button id="ptKeep">ДЛИНА: СОХРАНЯТЬ</button></div>
@@ -486,17 +504,28 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="seg3" id="tmSeg"><button data-m="off">OFF</button><button data-m="ptn">PTN</button><button data-m="bpm">BPM</button></div>
     <div class="row"><button id="tmDn">−</button><span class="val" id="tmVal">—</span><button id="tmUp">+</button></div>
     <div class="chop-card">
-      <div class="chop-heading"><div><div class="lbl">CHOP · НАРЕЗКА НА ПЭДЫ</div><div class="editor-sub">ДО 8 ЧАСТЕЙ · ПЕРЕТАСКИВАЙТЕ МАРКЕРЫ</div></div><span class="editor-live" id="chopCount">1 ЧАСТЬ</span></div>
+      <div class="chop-heading"><div><div class="lbl">CHOP · НАРЕЗКА НА ПЭДЫ</div><div class="editor-sub">МАРКЕРОВ СКОЛЬКО УГОДНО · ПЕРЕТАСКИВАЙТЕ</div></div><span class="editor-live" id="chopCount">1 ЧАСТЬ</span></div>
       <div class="chop-tip">Коснитесь волны, чтобы добавить разделитель. Перетаскивайте ручки маркеров. Выбранный маркер можно удалить отдельно.</div>
       <canvas id="chopWave" aria-label="Ручные маркеры нарезки"></canvas>
       <div class="wvz chop-zoom"><button id="chopOut" aria-label="Отдалить CHOP">−</button><span class="val" id="chopZoom">1×</span><button id="chopIn" aria-label="Приблизить CHOP">＋</button><button id="chopAll">ВСЯ ВОЛНА</button></div>
       <input type="range" id="chopPan" min="0" max="1000" value="0" aria-label="Прокрутка CHOP" disabled>
-      <div class="chop-tools"><button id="chopAdd">＋ МАРКЕР</button><button id="chopRemove">− УДАЛИТЬ ВЫБРАННЫЙ</button><button id="chopAuto">✦ АВТО</button><button id="chopClear">СБРОСИТЬ</button></div>
-      <button id="chopApply" class="big chop-apply">РАЗЛОЖИТЬ НА ПЭДЫ</button>
+      <div class="chop-tools"><button id="chopAdd">＋ МАРКЕР</button><button id="chopRemove">− УДАЛИТЬ ВЫБРАННЫЙ</button><button id="chopClear" style="grid-column:1/-1">СБРОСИТЬ ВСЕ МАРКЕРЫ</button></div>
+      <details class="chop-auto"><summary>✦ АВТО-МАРКЕРЫ · ритм, шаг, чувствительность</summary>
+        <button id="chopAuto" class="big">✦ РАССТАВИТЬ МАРКЕРЫ АВТОМАТИЧЕСКИ</button>
+        <div class="row"><button id="chopRhythm" class="on">РИТМ: ВКЛ</button></div>
+        <div class="lbl">ШАГ СЕТКИ В РИТМЕ</div>
+        <div class="seg3" id="chopStep" style="grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))"><button data-l="0" class="on">АВТО</button><button data-l="0.25">1/1</button><button data-l="0.5">1/2</button><button data-l="1">1/4</button><button data-l="2">1/8</button><button data-l="4">1/16</button><button data-l="8">1/32</button></div>
+        <label class="rl">ЧУВСТВИТЕЛЬНОСТЬ (меньше — крупные доли, больше — мелкие и все удары)<input type="range" id="chopSens" min="0" max="100" value="55"></label>
+      </details>
+      <div class="lbl">1 · ЧАСТИ — ТАП: ВЫБРАТЬ И ПРОСЛУШАТЬ</div>
+      <div id="chopSegs"></div>
+      <div class="lbl">2 · ПЭДЫ — ТАП: ПОЛОЖИТЬ ВЫБРАННУЮ ЧАСТЬ СЮДА</div>
+      <div id="chopMap"></div>
+      <button id="chopApply" class="chop-apply">АВТО-РАСКЛАДКА ОСТАВШИХСЯ → ПУСТЫЕ ПЭДЫ</button>
     </div>
     <div class="row"><button id="undoChop">↶ ОТМЕНА</button><label class="rl">ФОРМАТ ЭКСПОРТА<select id="exportFormat"><option value="mp3" selected>MP3 · 320 kbps</option><option value="wav">WAV · без сжатия</option></select></label></div>
     <div class="row"><button id="expBtn" class="big">⬇ ЭКСПОРТ СЭМПЛА · MP3</button><button id="delBtn">✕ УДАЛИТЬ</button></div>
-    <p class="hint">Маркеры задают границы нарезки внутри START–END. Максимум 7 внутренних маркеров = 8 частей. При раскладке части по порядку займут текущий и следующие пэды этого банка. Исходный звук на текущем пэде заменится первой частью; «ОТМЕНА» вернёт всё обратно.</p>
+    <p class="hint">Маркеры делят выделение START–END на части — их можно ставить сколько угодно. Выберите часть, затем тапните пэд на карте: часть сразу ляжет туда, а исходный сэмпл останется на месте. «АВТО-РАСКЛАДКА» занимает только пустые пэды. «ОТМЕНА» возвращает последнее назначение.</p>
   </section>
 
   <!-- ПАТТЕРН -->
@@ -1117,7 +1146,7 @@ function stopVoice(v,fade,at){const t=Math.max(at||0,ctx.currentTime);try{v.g.ga
 function killSlot(slot,fade,at,note){for(let k=active.length-1;k>=0;k--)if(active[k].slot===slot&&(note===undefined||active[k].note===note)){stopVoice(active[k],fade,at);active.splice(k,1);}}
 function trigger(slot,when,opts){
   opts=opts||{};const s=S.samples[slot];if(!ctx||!s)return null;
-  const t=Math.max(when||0,ctx.currentTime);killSlot(slot,.01,t,opts.semi);
+  const t=Math.max(when||0,ctx.currentTime);if(s.cutSelf!==false)killSlot(slot,.01,t,opts.semi);
   if(s.choke)for(let k=active.length-1;k>=0;k--){const o=active[k],so=S.samples[o.slot];if(o.slot!==slot&&so&&so.choke===s.choke){stopVoice(o,.01,t);active.splice(k,1);}}
   const src=ctx.createBufferSource();src.buffer=playable(s);src.playbackRate.value=pitchRate(s)*(opts.semi?Math.pow(2,opts.semi/12):1);src.loop=s.loop;
   const g=G(s.level*clamp(Number.isFinite(+opts.velocity)?+opts.velocity:1,0,1)),nodes=[];
@@ -1201,7 +1230,7 @@ const DEMO=[
  ['Lead',.8,()=>t=>(Math.sin(TAU*440*t+4*Math.sin(TAU*5*t))+.5*Math.sin(TAU*880*t))*.25*Math.exp(-2.5*t)],
  ['Riser',1.4,()=>{let p=0;return t=>{p=p*.97+rnd()*.03;return p*6*Math.pow(t/1.4,2);};}]
 ];
-function mkSample(buf,name,extra){return Object.assign({buf,name,start:0,end:buf.duration,gate:false,loop:false,reverse:false,level:1,buses:[1],choke:0,tm:{mode:'off',bpm:90},bpmMul:1,pitch:0,fine:0,pkeep:true,rootPitch:null,cache:null,peaks:null,demo:false,grade:'STD',stereo:buf.numberOfChannels>1,outputMode:'stereo'},extra||{});}
+function mkSample(buf,name,extra){return Object.assign({buf,name,start:0,end:buf.duration,gate:false,loop:false,reverse:false,level:1,buses:[1],choke:0,cutSelf:true,tm:{mode:'off',bpm:90},bpmMul:1,pitch:0,fine:0,pkeep:true,rootPitch:null,cache:null,peaks:null,demo:false,grade:'STD',stereo:buf.numberOfChannels>1,outputMode:'stereo'},extra||{});}
 function makeDemo(){
   DEMO.forEach(([name,len,fac],i)=>{S.samples[i]=mkSample(mono(len,fac()),name,{demo:true,demoIdx:i});});
   S.samples[13].gate=true;S.samples[13].loop=true;S.samples[15].gate=true;S.samples[2].choke=1;S.samples[6].choke=1;
@@ -1374,32 +1403,191 @@ function renderDetectedPitch(s){
 
 /* ================= Редактор ================= */
 function toggleSampleFlag(k){const s=curSample();if(!s)return;pushUndo(({gate:'GATE',loop:'LOOP',reverse:'REVERSE'})[k]||'режим пэда');s[k]=!s[k];s.cache=null;refresh();}
-function detectOnsets(s,max){
-  const d=s.buf.getChannelData(0),sr=s.buf.sampleRate,hop=Math.floor(sr*.01),a=Math.floor(s.start*sr),b=Math.min(d.length,Math.floor(s.end*sr)),e=[];
-  for(let p=a;p+hop<=b;p+=hop){let sum=0;for(let i=p;i<p+hop;i++)sum+=d[i]*d[i];e.push(Math.sqrt(sum/hop));}
-  const fl=e.map((v,k)=>k?Math.max(0,v-e[k-1]):0);let mx=0;fl.forEach(v=>mx=Math.max(mx,v));
-  const c=[];for(let k=1;k<fl.length;k++)if(fl[k]>mx*.25&&fl[k]>=fl[k-1]&&fl[k]>=(fl[k+1]||0))c.push([k,fl[k]]);
-  c.sort((x,y)=>y[1]-x[1]);const pick=[];
-  for(const [k] of c){if(pick.length>=max)break;if(k<5)continue;if(pick.every(p=>Math.abs(p-k)>=8))pick.push(k);}
-  pick.sort((x,y)=>x-y);return pick.map(k=>s.start+k*hop/sr);
+let chopNov=null;
+function chopNovelty(s){
+  const buf=s.buf,sr=buf.sampleRate,nc=buf.numberOfChannels,a=Math.max(0,Math.floor(s.start*sr)),b=Math.min(buf.length,Math.floor(s.end*sr));
+  if(chopNov&&chopNov.buf===buf&&chopNov.a===a&&chopNov.b===b)return chopNov;
+  const len=b-a;let N=1024;while(N<sr*.02)N*=2;const hop=N>>2;
+  if(len<N*2)return chopNov={buf,a,b,sr,N,hop,f:new Float32Array(0),mono:null};
+  const mono=new Float32Array(len);for(let c=0;c<nc;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[a+i]/nc;}
+  const win=new Float32Array(N),rev=new Uint32Array(N),cosT=new Float32Array(N/2),sinT=new Float32Array(N/2),bits=Math.log2(N);
+  for(let i=0;i<N;i++){win[i]=.5-.5*Math.cos(TAU*i/N);let r=0;for(let q=0;q<bits;q++)if(i&(1<<q))r|=1<<(bits-1-q);rev[i]=r;}
+  for(let i=0;i<N/2;i++){cosT[i]=Math.cos(TAU*i/N);sinT[i]=-Math.sin(TAU*i/N);}
+  const re=new Float32Array(N),im=new Float32Array(N),lo0=hz=>Math.floor(hz*N/sr);
+  const fft=()=>{for(let i=0;i<N;i++){const j=rev[i];if(j>i){let x=re[i];re[i]=re[j];re[j]=x;x=im[i];im[i]=im[j];im[j]=x;}}
+    for(let size=2;size<=N;size<<=1){const half=size>>1,step=N/size;for(let i=0;i<N;i+=size)for(let j=0,k=0;j<half;j++,k+=step){const wr=cosT[k],wi=sinT[k],u=i+j,v=u+half,tr=re[v]*wr-im[v]*wi,ti=re[v]*wi+im[v]*wr;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;}}};
+  const F=Math.floor((len-N)/hop)+1,f=new Float32Array(F),fb=[new Float32Array(F),new Float32Array(F),new Float32Array(F)],bLo=Math.max(lo0(30),2),bMid=lo0(250),bHi=lo0(2500),lo=Math.max(1,Math.floor(30*N/sr)),hi=Math.min(N/2-2,Math.floor(12000*N/sr));
+  let prev=new Float32Array(N/2+1),cur=new Float32Array(N/2+1);
+  for(let k=0;k<F;k++){
+    const o=k*hop;for(let i=0;i<N;i++){re[i]=mono[o+i]*win[i];im[i]=0;}fft();
+    for(let q=lo-1;q<=hi+1;q++)cur[q]=Math.log1p(Math.sqrt(re[q]*re[q]+im[q]*im[q])*4/N*500);
+    if(k>0){for(let q=lo;q<=hi;q++){const d=cur[q]-Math.max(prev[q-1],prev[q],prev[q+1]);if(d>0)fb[q<bMid?0:q<bHi?1:2][k]+=d;}}
+    const x=prev;prev=cur;cur=x;
+  }
+  const pb=fb.map(x=>{const s2=Float32Array.from(x).sort();return s2[Math.min(F-1,Math.floor(F*.98))]||0;}),pm=Math.max(...pb,1e-9);
+  for(let k=0;k<F;k++){let v=0;for(let q=0;q<3;q++){const d=Math.max(pb[q],.15*pm);v+=fb[q][k]/d;}f[k]=v/3;}
+  return chopNov={buf,a,b,sr,N,hop,f,mono};
 }
-let chopUndo=null;
+function chopPick(s,max,sens){
+  const nov=chopNovelty(s),f=nov.f,F=f.length;if(F<4||!nov.mono)return[];
+  sens=clamp(Number.isFinite(sens)?sens:.55,0,1);
+  const sr=nov.sr,hop=nov.hop,N=nov.N,mono=nov.mono,len=mono.length,a1=1-sens;
+  const sorted=Float32Array.from(f).sort(),p=sorted[Math.min(F-1,Math.floor(F*.98))];if(!(p>1e-6))return[];
+  const pre=new Float64Array(F+1);for(let k=0;k<F;k++)pre[k+1]=pre[k]+f[k]/p;
+  const W=Math.max(2,Math.round(.12*sr/hop)),P=Math.max(1,Math.round(.03*sr/hop)),gap=Math.max(2,Math.round((.12-.085*sens)*sr/hop));
+  const cand=[];
+  for(let k=1;k<F;k++){
+    const v=f[k]/p,k0=Math.max(0,k-W),k1=Math.min(F,k+W+1),lm=(pre[k1]-pre[k0])/(k1-k0);
+    if(v<=lm*(1+1.5*a1)+.04+.5*a1*a1)continue;
+    let ok=true;for(let q=Math.max(0,k-P);q<=Math.min(F-1,k+P);q++){if(q<k&&f[q]>f[k]||q>k&&f[q]>=f[k]){ok=false;break;}}
+    if(ok)cand.push([k,f[k]]);
+  }
+  cand.sort((x,y)=>y[1]-x[1]);const pick=[];
+  for(const c of cand){if(pick.length>=max)break;if(pick.every(q=>Math.abs(q-c[0])>=gap))pick.push(c[0]);}
+  const m1=Math.max(1,Math.round(sr*.001)),out=[];
+  pick.sort((x,y)=>x-y).forEach(k=>{
+    const lo=Math.max(m1,k*hop-(N>>1)),hi=Math.min(len-m1-1,k*hop+N+hop);if(hi-lo<8)return;
+    const env=new Float32Array(hi-lo+1);let sum=0;for(let i=lo-m1;i<=lo+m1;i++)sum+=Math.abs(mono[i]);
+    for(let i=lo;i<=hi;i++){env[i-lo]=sum/(2*m1+1);const add=i+m1+1,sub=i-m1;if(add<len)sum+=Math.abs(mono[add]);if(sub>=0)sum-=Math.abs(mono[sub]);}
+    let pk=0;for(let i=1;i<env.length;i++)if(env[i]>env[pk])pk=i;
+    let i=pk;while(i>0&&env[i-1]<=env[i]*1.02&&env[i]>env[pk]*.04)i--;
+    let idx=lo+i-Math.round(sr*.001);const z0=Math.max(1,idx-m1*2),z1=Math.min(len-2,idx+m1*2);let best=-1,bd=1e9;
+    for(let q=z0;q<=z1;q++)if(mono[q]<=0&&mono[q+1]>0&&Math.abs(q-idx)<bd){bd=Math.abs(q-idx);best=q;}
+    if(best>=0)idx=best;
+    const tm=(nov.a+idx)/sr;if(tm>s.start+.01&&tm<s.end-.01)out.push({t:tm,v:f[k]/p,k,idx});
+  });
+  const res=[];out.sort((x,y)=>x.t-y.t).forEach(o=>{const l=res[res.length-1];if(!l||o.t-l.t>.03)res.push(o);else if(o.v>l.v)res[res.length-1]=o;});
+  return res;
+}
+function detectOnsets(s,max,sens){return chopPick(s,max,sens).map(o=>o.t);}
+/* Tempo + beat grid from the novelty curve; loop-length-aware */
+function chopGrid(nov){
+  const f=nov.f,F=f.length,fs=nov.sr/nov.hop,D=(nov.b-nov.a)/nov.sr;if(F<16)return null;
+  const sorted=Float32Array.from(f).sort(),p=sorted[Math.min(F-1,Math.floor(F*.98))];if(!(p>1e-6))return null;
+  const fn=new Float32Array(F);for(let k=0;k<F;k++)fn[k]=Math.min(1.5,f[k]/p);
+  const score=(bpm,ph)=>{const per=60/bpm*fs;let sum=0,c=0;for(let x=ph;x<F-1;x+=per){const i=Math.round(x);if(i<0)continue;let m=fn[i];if(i>0&&fn[i-1]>m)m=fn[i-1];if(i+1<F&&fn[i+1]>m)m=fn[i+1];sum+=m;c++;}return c>=2?sum/c:0;};
+  let anchor=0;for(let k=2;k<F;k++)if(fn[k]>.5){anchor=k;break;}
+  const cands=[];for(let b=60;b<=190;b+=.5)cands.push([b,1,false]);
+  if(D>1)for(let B=2;B<=256;B++){const b=60*B/D;if(b>=60&&b<=190)cands.push([b,1.25,true]);}
+  let best=null;
+  cands.forEach(([bpm,bonus,loop])=>{
+    const per=60/bpm*fs,w=Math.exp(-.5*Math.pow(Math.log2(bpm/115)/.7,2)),lag=nov.N*.75/nov.hop,p0=((per-lag)%per+per)%per,phs=[p0,anchor%per];
+    for(let q=1;q<7;q++)phs.push(per*q/7);
+    phs.forEach((ph,qi)=>{const sc=score(bpm,ph)*w*bonus*(loop&&qi===0?1.08:1);if(!best||sc>best.sc)best={sc,bpm,ph,loop};});
+  });
+  if(!best)return null;
+  if(!best.loop){const pw=bpm=>Math.exp(-.5*Math.pow(Math.log2(bpm/115)/.7,2));let bs=score(best.bpm,best.ph)*pw(best.bpm),bb=best.bpm,bp=best.ph;const b0=best.bpm,p0=best.ph;for(let bpm=b0-.6;bpm<=b0+.6;bpm+=.05)for(let d=-1;d<=1;d+=.25){const sc=score(bpm,p0+d)*pw(bpm);if(sc>bs){bs=sc;bb=bpm;bp=p0+d;}}best={...best,bpm:bb,ph:bp};}
+  return {bpm:best.bpm,ph:best.ph,loop:best.loop};
+}
+function chopRhythm(s,sens,fixedL){
+  const nov=chopNovelty(s);if(!nov.mono)return null;sens=clamp(Number.isFinite(sens)?sens:.55,0,1);
+  const raw=chopPick(s,255,clamp(sens*.6+.4,0,1));if(raw.length<2)return null;
+  const g=chopGrid(nov);if(!g)return null;
+  const sr=nov.sr,hop=nov.hop,period=60/g.bpm;
+  const strong=raw.filter(o=>o.v>=.35),base=strong.length>=3?strong:raw;
+  const dl=base.map(o=>o.idx-o.k*hop).sort((x,y)=>x-y),med=dl[dl.length>>1];
+  const t0=(nov.a+g.ph*hop+med)/sr;
+  const grid=L=>{const st=period/L,out=[];for(let m=Math.ceil((s.start-t0)/st);;m++){const tm=t0+m*st;if(tm>=s.end)break;out.push(tm);}return out;};
+  const nearest=(arr,x)=>{let b=1e9;arr.forEach(y=>{b=Math.min(b,Math.abs(y-x));});return b;};
+  const cov=L=>{const gr=grid(L),tol=Math.min(.04,period/L*.3);return base.filter(o=>nearest(gr,o.t)<=tol).length/base.length;};
+  let L=cov(1)>=.8?1:cov(2)>=.8?2:4;
+  if(fixedL)L=fixedL;else if(sens<.33)L=1;else if(sens>.66)L=Math.max(L,2);
+  const st=period/L,tol=Math.min(.04,st*.3),marks=[];
+  grid(L).forEach(gt=>{
+    if(gt<=s.start+.01||gt>=s.end-.01)return;
+    let b=null;raw.forEach(o=>{if(Math.abs(o.t-gt)<=tol&&(!b||o.v>b.v))b=o;});
+    if(b)marks.push(b.t);else if(L<=1||fixedL)marks.push(gt);
+  });
+  if(sens>.9&&!fixedL)raw.forEach(o=>marks.push(o.t));
+  marks.sort((x,y)=>x-y);const res=[];marks.forEach(x=>{if(x>s.start+.01&&x<s.end-.01&&(!res.length||x-res[res.length-1]>.03))res.push(x);});
+  return {marks:res,bpm:g.bpm,level:L,loop:g.loop};
+}
+let chopUndo=null,chopAct=0;
 function chopView(s){if(!s.chopView)s.chopView={z:1,o:0};const v=s.chopView,d=s.end-s.start;v.z=clamp(v.z||1,1,64);const span=d/v.z;v.o=clamp(v.o||0,0,Math.max(0,d-span));return v;}
-function chopMarks(s){if(!Array.isArray(s.chopMarks))s.chopMarks=[];s.chopMarks=s.chopMarks.filter(t=>Number.isFinite(t)&&t>s.start+.002&&t<s.end-.002).sort((a,b)=>a-b).slice(0,7);return s.chopMarks;}
+function chopMarks(s){if(!Array.isArray(s.chopMarks))s.chopMarks=[];s.chopMarks=s.chopMarks.filter(t=>Number.isFinite(t)&&t>s.start+.002&&t<s.end-.002).sort((a,b)=>a-b);return s.chopMarks;}
 function drawChopWave(){
  const cv=$('#chopWave'),s=curSample(),w=cv.clientWidth,h=cv.clientHeight||154;if(!cv||!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr);}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.fillStyle='#101713';g.fillRect(0,0,w,h);if(!s){g.fillStyle='#a0a99f';g.font='12px sans-serif';g.textAlign='center';g.fillText('ВЫБЕРИТЕ СЭМПЛ',w/2,h/2);$('#chopCount').textContent='—';$('#chopRemove').disabled=true;$('#chopAuto').disabled=true;return;}
  const v=chopView(s),dur=s.end-s.start,span=dur/v.z,a=s.start+v.o,b=a+span,marks=chopMarks(s),selected=Number.isInteger(s.chopSelected)?s.chopSelected:-1,x=t=>(t-a)/span*w,channels=s.buf.numberOfChannels,sr=s.buf.sampleRate,rh=h-18;
  // segment shading and stereo waveform
- const bounds=[s.start,...marks,s.end];for(let k=0;k<bounds.length-1;k++){const x0=x(bounds[k]),x1=x(bounds[k+1]);if(x1>=0&&x0<=w){g.fillStyle=k%2?'#20372b':'#294735';g.globalAlpha=.55;g.fillRect(clamp(x0,0,w),0,Math.max(0,clamp(x1,0,w)-clamp(x0,0,w)),rh);}}g.globalAlpha=1;
+ const bounds=[s.start,...marks,s.end];for(let k=0;k<bounds.length-1;k++){const x0=x(bounds[k]),x1=x(bounds[k+1]);if(x1>=0&&x0<=w){g.fillStyle=k===chopAct?'#4f9a70':(k%2?'#20372b':'#294735');g.globalAlpha=k===chopAct?.75:.55;g.fillRect(clamp(x0,0,w),0,Math.max(0,clamp(x1,0,w)-clamp(x0,0,w)),rh);}}g.globalAlpha=1;
  const lanes=channels>1?2:1,laneH=rh/lanes;for(let ch=0;ch<lanes;ch++){const d=s.buf.getChannelData(ch),mid=ch*laneH+laneH/2,amp=laneH*.42;g.fillStyle=ch===0?'#62e7a0':'#72b7ff';for(let px=0;px<w;px++){const i0=Math.max(0,Math.floor((a+px/w*span)*sr)),i1=Math.min(d.length,Math.max(i0+1,Math.floor((a+(px+1)/w*span)*sr)));if(i0>=d.length)break;let mn=1,mx=-1;const stride=Math.max(1,Math.floor((i1-i0)/36));for(let i=i0;i<i1;i+=stride){mn=Math.min(mn,d[i]);mx=Math.max(mx,d[i]);}g.fillRect(px,mid-mx*amp,1,Math.max(1,(mx-mn)*amp));}g.strokeStyle='#ffffff25';g.beginPath();g.moveTo(0,mid+.5);g.lineTo(w,mid+.5);g.stroke();}
  // draggable, numbered marker handles
  g.font='900 9px system-ui';g.textAlign='center';marks.forEach((t,i)=>{const xx=x(t),sel=i===selected;if(xx< -15||xx>w+15)return;g.strokeStyle=sel?'#fff':'#ffc15a';g.lineWidth=sel?3:2;g.beginPath();g.moveTo(xx,0);g.lineTo(xx,rh);g.stroke();const px=clamp(xx,12,w-12);g.fillStyle=sel?'#fff':'#ffb347';g.beginPath();g.moveTo(px-9,0);g.lineTo(px+9,0);g.lineTo(px,14);g.closePath();g.fill();g.fillStyle='#17130d';g.fillText(String(i+1),px,10);g.fillStyle=sel?'#fff':'#ffcf7a';g.beginPath();g.arc(xx,rh-5,sel?5:3,0,TAU);g.fill();});
  g.fillStyle='#151a17';g.fillRect(0,rh,w,h-rh);g.fillStyle='#a8b8ac';g.font='9px ui-monospace,monospace';g.textAlign='left';g.fillText('START',4,h-5);g.textAlign='right';g.fillText('END',w-4,h-5);
- $('#chopCount').textContent=(marks.length+1)+' '+(marks.length+1===1?'ЧАСТЬ':'ЧАСТИ');$('#chopRemove').disabled=selected<0||selected>=marks.length;$('#chopAuto').disabled=false;$('#chopZoom').textContent=(v.z<10?v.z.toFixed(1):Math.round(v.z))+'×';const pan=$('#chopPan');pan.disabled=v.z<=1.001;pan.value=dur-span>0?Math.round(v.o/(dur-span)*1000):0;
+ {const c=marks.length+1,m10=c%10,m100=c%100;$('#chopCount').textContent=c+' '+(m10===1&&m100!==11?'ЧАСТЬ':(m10>=2&&m10<=4&&(m100<12||m100>14))?'ЧАСТИ':'ЧАСТЕЙ');}renderChopSegs(s);$('#chopRemove').disabled=selected<0||selected>=marks.length;$('#chopAuto').disabled=false;$('#chopZoom').textContent=(v.z<10?v.z.toFixed(1):Math.round(v.z))+'×';const pan=$('#chopPan');pan.disabled=v.z<=1.001;pan.value=dur-span>0?Math.round(v.o/(dur-span)*1000):0;
 }
-function applyChop(){const s0=curSample();if(!s0){flash('Ent','Пэд пуст');return;}const base=Object.assign({},s0),bounds=[base.start,...chopMarks(s0),base.end],cnt=bounds.length-1;if(cnt<2){flash('Err','Поставьте хотя бы один маркер');return;}const first=S.pad;if(first+cnt>8){flash('Err','Не хватает соседних пэдов до конца банка');return;}pushUndo('нарезка CHOP');const slots=[],prev=[];for(let k=0;k<cnt;k++){const slot=S.bank*8+first+k;slots.push(slot);prev.push(S.samples[slot]);S.samples[slot]=Object.assign({},base,{name:base.name.slice(0,8)+' '+(k+1),start:bounds[k],end:bounds[k+1],view:null,cache:null,peaks:null,chopMarks:[],tm:{mode:'off',bpm:90}});}chopUndo={slots,prev};S.pad=first;refresh();flash('Cho','Готово: '+cnt+' частей → пэды '+(first+1)+'–'+(first+cnt),3000);}
+function chopT(s){const cnt=(Array.isArray(s.chopMarks)?s.chopMarks.length:0)+1;if(!Array.isArray(s.chopTargets))s.chopTargets=[];while(s.chopTargets.length<cnt)s.chopTargets.push(-1);s.chopTargets.length=cnt;return s.chopTargets;}
+let chopPrev=null;
+function chopPreview(k){
+  const s=curSample();if(!s||!initAudio())return;const b=[s.start,...chopMarks(s),s.end];if(k<0||k>=b.length-1)return;
+  if(chopPrev){stopVoice(chopPrev,.01);chopPrev=null;}
+  const tmp=Object.assign({},s,{start:b[k],end:b[k+1],cache:null,loop:false,gate:false,tm:{mode:'off',bpm:90},buses:[]});
+  const src=ctx.createBufferSource();src.buffer=playable(tmp);src.playbackRate.value=pitchRate(tmp);
+  const g=G(s.level);src.connect(g);routeSends(g,tmp);const v={src,g};chopPrev=v;src.start();
+  src.onended=()=>{if(chopPrev===v)chopPrev=null;try{g.disconnect();}catch(e){}};
+}
+function renderChopSegs(s){
+  const box=$('#chopSegs'),map=$('#chopMap');if(!box||!map)return;
+  if(!s){box.innerHTML='';map.innerHTML='';return;}
+  const b=[s.start,...chopMarks(s),s.end],T=chopT(s),n=b.length-1,src=curSlot();
+  if(chopAct>=n)chopAct=n-1;if(chopAct<0)chopAct=0;
+  let h='';for(let k=0;k<n;k++){const as=T[k]>=0;h+='<button data-k="'+k+'" class="'+(k===chopAct?'act':'')+(as?' asg':'')+'">'+(k+1)+'<small>'+(as?'→'+slotName(T[k]):'')+'</small></button>';}
+  box.innerHTML=h;
+  let m='';for(let sl=0;sl<32;sl++){const o=S.samples[sl],k=T.indexOf(sl);m+='<button data-sl="'+sl+'" class="'+(sl===src?'src':o?'occ':'')+'"'+(sl===src?' disabled':'')+'>'+slotName(sl)+(k>=0?'<b>'+(k+1)+'</b>':'')+'</button>';}
+  map.innerHTML=m;
+}
+function chopMake(s,k,b){return Object.assign({},s,{name:String(s.name).slice(0,8)+' '+(k+1),start:b[k],end:b[k+1],view:null,cache:null,peaks:null,chopMarks:[],chopTargets:[],chopSelected:-1,chopView:null,chopAuto:false,tm:{mode:'off',bpm:90},buses:(s.buses||[]).slice()});}
+/* manual: put the selected part onto the tapped pad right away */
+function chopAssign(sl){
+  const s=curSample();if(!s)return;
+  if(sl===curSlot()){flash('Err','Это исходный пэд — выберите другой');return;}
+  const b=[s.start,...chopMarks(s),s.end],n=b.length-1;if(n<2){flash('Err','Сначала поставьте хотя бы один маркер');return;}
+  const k=Math.min(chopAct,n-1);pushUndo('назначение части CHOP');
+  const T=chopT(s),prev=S.samples[sl];T.forEach((v,i)=>{if(v===sl&&i!==k)T[i]=-1;});T[k]=sl;
+  S.samples[sl]=chopMake(s,k,b);chopUndo={slots:[sl],prev:[prev]};
+  for(let q=1;q<=n;q++){const i=(k+q)%n;if(T[i]<0){chopAct=i;break;}}
+  refresh();flash(slotName(sl),'Часть '+(k+1)+' → пэд '+slotName(sl)+(prev?' (заменён)':''),2200);
+  if(initAudio())trigger(sl);
+}
+/* optional: drop every still-unassigned part onto empty pads, never overwriting */
+function chopAutoLayout(){
+  const s=curSample();if(!s)return;const src=curSlot(),b=[s.start,...chopMarks(s),s.end],n=b.length-1;
+  if(n<2){flash('Err','Сначала поставьте хотя бы один маркер');return;}
+  const T=chopT(s),todo=[];for(let k=0;k<n;k++)if(T[k]<0)todo.push(k);
+  if(!todo.length){flash('Cho','Все части уже назначены');return;}
+  const free=[];for(let q=1;q<32;q++){const sl=(src+q)%32;if(!S.samples[sl]&&!T.includes(sl))free.push(sl);}
+  if(!free.length){flash('Err','Нет пустых пэдов — назначайте вручную поверх занятых');return;}
+  pushUndo('авто-раскладка CHOP');const slots=[],prev=[];let cnt=0;
+  todo.forEach((k,i)=>{if(i>=free.length)return;const sl=free[i];slots.push(sl);prev.push(S.samples[sl]);T[k]=sl;S.samples[sl]=chopMake(s,k,b);cnt++;});
+  chopUndo={slots,prev};refresh();
+  flash('Cho','Разложено '+cnt+' из '+todo.length+(cnt<todo.length?' · не хватило пустых пэдов':''),3500);
+}
+function trimSilence(){
+  const s=curSample();if(!s){flash('Ent','Пэд пуст');return;}
+  const buf=s.buf,sr=buf.sampleRate,nc=buf.numberOfChannels,a0=Math.max(0,Math.floor(s.start*sr)),b0=Math.min(buf.length,Math.floor(s.end*sr));
+  if(b0-a0<64){flash('Err','Выделенный участок слишком короткий');return;}
+  const ch=[];for(let c=0;c<nc;c++)ch.push(buf.getChannelData(c));
+  const amp=i=>{let m=0;for(let c=0;c<nc;c++){const v=Math.abs(ch[c][i]);if(v>m)m=v;}return m;};
+  const mix=i=>{let m=0;for(let c=0;c<nc;c++)m+=ch[c][i];return m;};
+  let peak=0;for(let i=a0;i<b0;i++){const v=amp(i);if(v>peak)peak=v;}
+  if(peak<1e-4){flash('Err','Сэмпл почти беззвучный — нечего обрезать');return;}
+  const thS=Math.max(peak*Math.pow(10,-45/20),3e-4),thE=Math.max(peak*Math.pow(10,-55/20),2e-4),w=Math.max(1,Math.round(sr*.0005));
+  let first=-1,sum=0;for(let i=a0;i<b0;i++){sum+=amp(i);if(i-w>=a0)sum-=amp(i-w);if(i>=a0+w-1&&sum/w>thS){first=i-w+1;break;}}
+  let last=-1;sum=0;for(let i=b0-1;i>=a0;i--){sum+=amp(i);if(i+w<b0)sum-=amp(i+w);if(i<=b0-w&&sum/w>thE){last=i+w;break;}}
+  if(first<0||last<0||last-first<64){flash('Err','Не нашёл звука выше порога тишины');return;}
+  first=Math.max(a0,first-Math.round(sr*.003));last=Math.min(b0,last+Math.round(sr*.015));
+  const zr=Math.round(sr*.002);
+  for(let j=first;j>Math.max(a0,first-zr);j--)if(mix(j)<=0&&mix(j+1)>0){first=j;break;}
+  for(let j=last;j<Math.min(b0-1,last+zr);j++)if(mix(j)>=0&&mix(j+1)<0){last=j;break;}
+  const cutS=(first-a0)/sr,cutE=(b0-last)/sr,fmt=x=>x>=1?x.toFixed(2)+' с':Math.round(x*1000)+' мс';
+  if(cutS<.002&&cutE<.002){flash('Trm','Тишины нет — край уже ровный');return;}
+  pushUndo('обрезать тишину');
+  cropRange(s,first,last);
+  flash('Trm','Тишина обрезана: −'+fmt(cutS)+' в начале, −'+fmt(cutE)+' в конце · «↶ UNDO» вернёт',3500);
+}
+function cropRange(s,a,b){const sr=s.buf.sampleRate,out=ctx.createBuffer(s.buf.numberOfChannels,b-a,sr);for(let ch=0;ch<s.buf.numberOfChannels;ch++)out.copyToChannel(s.buf.getChannelData(ch).slice(a,b),ch);s.buf=out;s.start=0;s.end=out.duration;s.cache=null;s.view={z:1,o:0,sel:'s'};s.chopView={z:1,o:0};s.chopMarks=[];s.chopTargets=[];s.chopAuto=false;s.peaks=null;s.pitchDetectBase=null;s.rootPitch=null;refresh();return out;}
 function cropCurrentSample(){
- const s=curSample();if(!s){flash('Ent','Пэд пуст');return;}const sr=s.buf.sampleRate,a=Math.max(0,Math.floor(s.start*sr)),b=Math.min(s.buf.length,Math.floor(s.end*sr));if(b-a<2){flash('Err','Выделенный участок слишком короткий');return;}pushUndo('обрезка сэмпла');const out=ctx.createBuffer(s.buf.numberOfChannels,b-a,sr);for(let ch=0;ch<s.buf.numberOfChannels;ch++)out.copyToChannel(s.buf.getChannelData(ch).slice(a,b),ch);s.buf=out;s.start=0;s.end=out.duration;s.cache=null;s.view={z:1,o:0,sel:'s'};s.chopView={z:1,o:0};s.chopMarks=[];s.peaks=null;s.pitchDetectBase=null;s.rootPitch=null;refresh();flash('End','Обрезано: новый звук на этом же пэде · '+out.duration.toFixed(2)+' с',3000);
+ const s=curSample();if(!s){flash('Ent','Пэд пуст');return;}const sr=s.buf.sampleRate,a=Math.max(0,Math.floor(s.start*sr)),b=Math.min(s.buf.length,Math.floor(s.end*sr));if(b-a<2){flash('Err','Выделенный участок слишком короткий');return;}pushUndo('обрезка сэмпла');const out=cropRange(s,a,b);flash('End','Обрезано: новый звук на этом же пэде · '+out.duration.toFixed(2)+' с',3000);
 }
 let exportFormat='mp3';
 function setExportFormat(v){exportFormat=v==='wav'?'wav':'mp3';['#exportFormat','#songExportFormat'].forEach(sel=>{const el=$(sel);if(el)el.value=exportFormat;});try{localStorage.setItem('spektr303-export-format',exportFormat);}catch(e){}const b=$('#expBtn');if(b)b.textContent='⬇ ЭКСПОРТ СЭМПЛА · '+exportFormat.toUpperCase();const sb=$('#sgWav');if(sb&&!song.export)sb.textContent='⬇ ЭКСПОРТ ПЕСНИ В '+exportFormat.toUpperCase();}
@@ -1470,7 +1658,7 @@ function drawWave(){
   }
   // preview playhead
   if(wvPreview&&wvPreview.sample===s&&ctx){const t=(ctx.currentTime-wvPreview.startedAt)*wvPreview.rate+wvPreview.offset,px=(t-t0)/span*w;if(px>=0&&px<=w){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(px,0);g.lineTo(px,rh);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(px,7,3,0,TAU);g.fill();}}
-  const marker=(time,label,which)=>{const x=(time-t0)/span*w,active=v.sel===which,visible=x>=-8&&x<=w+8;g.globalAlpha=1;g.strokeStyle=active?'#fff':'#ff6268';g.lineWidth=active?2.5:1.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,rh);g.stroke();if(visible){g.fillStyle=active?'#fff':'#d3121b';const px=clamp(x,10,w-10);g.beginPath();g.moveTo(px-9,0);g.lineTo(px+9,0);g.lineTo(px,12);g.closePath();g.fill();g.fillStyle=active?'#151515':'#fff';g.font='900 8px system-ui';g.textAlign='center';g.fillText(label,px,9);}else{g.fillStyle=active?'#fff':'#ff6268';g.font='bold 9px system-ui';g.textAlign=x<0?'left':'right';g.fillText((x<0?'◀ ':'')+label+(x>w?' ▶':''),x<0?3:w-3,active?12:24);}};
+  const marker=(time,label,which)=>{const x=(time-t0)/span*w,active=v.sel===which,visible=x>=-8&&x<=w+8;g.globalAlpha=1;g.strokeStyle=active?'#fff':'#ff6268';g.lineWidth=active?2.5:1.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,rh);g.stroke();if(visible){g.font='900 8px system-ui';const tw=g.measureText(label).width+10,bx=clamp(which==='s'?x:x-tw,1,w-tw-1);g.fillStyle=active?'#fff':'#d3121b';g.beginPath();g.rect(bx,0,tw,13);g.fill();g.fillStyle=active?'#151515':'#fff';g.textAlign='center';g.fillText(label,bx+tw/2,9.5);}else{g.fillStyle=active?'#fff':'#ff6268';g.font='bold 9px system-ui';g.textAlign=x<0?'left':'right';g.fillText((x<0?'◀ ':'')+label+(x>w?' ▶':''),x<0?3:w-3,active?12:24);}};
   marker(s.start,'START','s');marker(s.end,'END','e');
   g.globalAlpha=1;g.fillStyle='#151a17';g.fillRect(0,rh,w,h-rh);g.strokeStyle='#4b6355';g.beginPath();g.moveTo(0,rh+.5);g.lineTo(w,rh+.5);g.stroke();
   g.fillStyle='#a8b8ac';g.font='9px ui-monospace,monospace';g.textAlign='left';g.fillText(t0.toFixed(2)+'s',4,h-5);g.textAlign='right';g.fillText(Math.min(dur,t0+span).toFixed(2)+'s',w-4,h-5);
@@ -1574,7 +1762,7 @@ function refreshEdit(){
   $('#edTimes').textContent=s?'S '+s.start.toFixed(3)+' · E '+s.end.toFixed(3)+' · '+(s.end-s.start).toFixed(2)+' с':'—';
   if(s&&s.pitchDetectBase)renderDetectedPitch(s);else $('#pitchInfo').textContent=s&&Number.isFinite(s.rootPitch)?'Сохранённая корневая нота: '+NOTE_N[((s.rootPitch%12)+12)%12]+' · KEYS использует эту ноту.':'Нажмите, чтобы определить основную ноту звука';
   ['gate','loop','reverse'].forEach(k=>{$('#'+({gate:'gateBtn',loop:'loopBtn',reverse:'revBtn'})[k]).classList.toggle('on',!!(s&&s[k]));});
-  $$('#busSeg button').forEach(b=>{const n=+b.dataset.bus,bs=(s&&s.buses)||[];b.classList.toggle('on',!!s&&(n===0?bs.length===0:bs.includes(n)));});$$('#chokeSeg button').forEach(b=>b.classList.toggle('on',!!s&&(s.choke|0)===+b.dataset.ch));
+  $$('#busSeg button').forEach(b=>{const n=+b.dataset.bus,bs=(s&&s.buses)||[];b.classList.toggle('on',!!s&&(n===0?bs.length===0:bs.includes(n)));});$$('#chokeSeg button').forEach(b=>b.classList.toggle('on',!!s&&(s.choke|0)===+b.dataset.ch));$('#cutSelfBtn').textContent='CUT ITSELF: '+(s&&s.cutSelf===false?'ВЫКЛ':'ВКЛ');$('#cutSelfBtn').classList.toggle('on',!s||s.cutSelf!==false);
   $$('#outModeSeg button').forEach(b=>{b.classList.toggle('on',!!s&&(s.outputMode||'stereo')===b.dataset.out);b.disabled=!s;});
   $('#lvl').value=s?Math.round(s.level*100):100;
   const pt=s?(s.pitch||0)+(s.fine||0)/100:0;
@@ -1621,7 +1809,7 @@ const undoHistory=[];
 function cloneSampleForUndo(s){
   if(!s)return null;
   const o=Object.assign({},s);
-  ['buses','chopMarks'].forEach(k=>{if(Array.isArray(s[k]))o[k]=s[k].slice();});
+  ['buses','chopMarks','chopTargets'].forEach(k=>{if(Array.isArray(s[k]))o[k]=s[k].slice();});
   ['tm','view','chopView','pitchDetectBase'].forEach(k=>{if(s[k]&&typeof s[k]==='object')o[k]=Object.assign({},s[k]);});
   o.cache=null;return o;
 }
@@ -1683,7 +1871,7 @@ function enhanceUX(){
   addHelp('#gradeSeg','STANDARD — максимальное качество. LONG — экономит память. LO-FI — характерное снижение частоты дискретизации.');
   addHelp('#srcSeg','EXT IN записывает внешний источник через микрофон/вход. RESAMPLE записывает звук самого СПЕКТР-303 вместе с эффектами.');
   addHelp('#busSeg','DRY — без эффектов. BUS 1–8 отправляют звук на соответствующие шины. Можно включить несколько шин одновременно.');
-  addHelp('#chokeSeg','Пэды с одинаковой группой CHOKE обрывают звучание друг друга. Ноль — функция отключена.');
+  addHelp('#chokeSeg','Пэды с одинаковой группой CHOKE (A–D) обрывают звучание друг друга. «—» — функция отключена.');
   addHelp('#tmSeg','OFF — исходная длительность. PTN — подгонка под темп паттерна. BPM — подгонка под заданный темп.');
   $$('.pad[data-i]').forEach((el,i)=>{const s=S.samples[S.bank*8+i];if(s){const p=el.querySelector('.pf');if(p&&!p.textContent.trim())p.textContent='ГОТОВ';}});
   $('#globalUndo').addEventListener('click',undoLast);
@@ -1776,26 +1964,43 @@ function build(){
   });
   $('#bpmHalf').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('TIME MODIFY ÷2');s.bpmMul=(s.bpmMul||1)/2;refresh();}});
   $('#bpmDbl').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('TIME MODIFY ×2');s.bpmMul=(s.bpmMul||1)*2;refresh();}});
-  $$('#tmSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){pushUndo('режим TIME MODIFY');s.tm.mode=b.dataset.m;if(s.tm.mode==='bpm'&&!s.tm.bpm)s.tm.bpm=Math.round(S.bpm);refresh();}}));
+  $$('#tmSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){pushUndo('режим TIME MODIFY');s.tm.mode=b.dataset.m;if(s.tm.mode==='bpm')s.tm.bpm=clamp(Math.round(S.bpm),40,200);refresh();}}));
   $('#tmDn').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('темп TIME MODIFY');s.tm.bpm=clamp(s.tm.bpm-1,40,200);refresh();}});
   $('#tmUp').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('темп TIME MODIFY');s.tm.bpm=clamp(s.tm.bpm+1,40,200);refresh();}});
   const chopCanvas=$('#chopWave');let chopDrag=false,chopPointer=null;
   const chopX=e=>clamp((e.clientX-chopCanvas.getBoundingClientRect().left)/chopCanvas.clientWidth,0,1);
   const chopTime=(sm,e)=>{const v=chopView(sm);return sm.start+v.o+chopX(e)*(sm.end-sm.start)/v.z;};
-  chopCanvas.addEventListener('pointerdown',e=>{const sm=curSample();if(!sm)return;e.preventDefault();const marks=chopMarks(sm),t=chopTime(sm,e);let idx=-1,dist=.045*(sm.end-sm.start)/chopView(sm).z;marks.forEach((m,i)=>{if(Math.abs(m-t)<dist){dist=Math.abs(m-t);idx=i;}});if(idx<0){if(marks.length>=7){flash('Err','Максимум 8 частей');return;}pushUndo('добавление маркера CHOP');marks.push(t);marks.sort((a,b)=>a-b);idx=marks.findIndex(m=>m===t);}else pushUndo('перемещение маркера CHOP');sm.chopSelected=idx;chopDrag=true;chopPointer=idx;try{chopCanvas.setPointerCapture(e.pointerId);}catch(x){}drawChopWave();});
+  chopCanvas.addEventListener('pointerdown',e=>{const sm=curSample();if(!sm)return;e.preventDefault();sm.chopAuto=false;const marks=chopMarks(sm),t=chopTime(sm,e);let idx=-1,dist=.045*(sm.end-sm.start)/chopView(sm).z;marks.forEach((m,i)=>{if(Math.abs(m-t)<dist){dist=Math.abs(m-t);idx=i;}});if(idx<0){pushUndo('добавление маркера CHOP');chopT(sm);marks.push(t);marks.sort((a,b)=>a-b);idx=marks.findIndex(m=>m===t);sm.chopTargets.splice(idx+1,0,-1);}else pushUndo('перемещение маркера CHOP');sm.chopSelected=idx;chopDrag=true;chopPointer=idx;try{chopCanvas.setPointerCapture(e.pointerId);}catch(x){}drawChopWave();});
   chopCanvas.addEventListener('pointermove',e=>{const sm=curSample();if(!sm||!chopDrag)return;const marks=chopMarks(sm),i=chopPointer;if(i<0||i>=marks.length)return;const lo=i?marks[i-1]+.002:sm.start+.002,hi=i<marks.length-1?marks[i+1]-.002:sm.end-.002;marks[i]=clamp(chopTime(sm,e),lo,hi);drawChopWave();});
   const chopEnd=()=>{chopDrag=false;chopPointer=null;};chopCanvas.addEventListener('pointerup',chopEnd);chopCanvas.addEventListener('pointercancel',chopEnd);
   const chopZoom=f=>{const sm=curSample();if(!sm)return;const v=chopView(sm),dur=sm.end-sm.start,center=v.o+dur/v.z/2;v.z=clamp(v.z*f,1,64);v.o=clamp(center-dur/v.z/2,0,dur-dur/v.z);drawChopWave();};
   $('#chopIn').addEventListener('click',()=>chopZoom(2));$('#chopOut').addEventListener('click',()=>chopZoom(.5));$('#chopAll').addEventListener('click',()=>{const sm=curSample();if(sm){sm.chopView={z:1,o:0};drawChopWave();}});
   $('#chopPan').addEventListener('input',e=>{const sm=curSample();if(!sm)return;const v=chopView(sm),dur=sm.end-sm.start;v.o=(+e.target.value/1000)*(dur-dur/v.z);drawChopWave();});
   chopCanvas.addEventListener('wheel',e=>{const sm=curSample();if(!sm)return;e.preventDefault();const v=chopView(sm),dur=sm.end-sm.start,x=chopX(e),tc=v.o+x*dur/v.z;v.z=clamp(v.z*(e.deltaY<0?1.25:.8),1,64);v.o=clamp(tc-x*dur/v.z,0,dur-dur/v.z);drawChopWave();},{passive:false});
-  $('#chopAdd').addEventListener('click',()=>{const sm=curSample();if(!sm)return;pushUndo('добавление маркера CHOP');const m=chopMarks(sm);if(m.length>=7){flash('Err','Максимум 8 частей');return;}const gaps=[sm.start,...m,sm.end];let best=0,big=0;for(let i=0;i<gaps.length-1;i++)if(gaps[i+1]-gaps[i]>big){big=gaps[i+1]-gaps[i];best=i;}const t=(gaps[best]+gaps[best+1])/2;m.push(t);m.sort((a,b)=>a-b);sm.chopSelected=m.findIndex(x=>x===t);drawChopWave();});
-  $('#chopRemove').addEventListener('click',()=>{const sm=curSample(),m=sm&&chopMarks(sm),i=sm&&Number.isInteger(sm.chopSelected)?sm.chopSelected:-1;if(sm&&i>=0&&i<m.length){pushUndo('удаление маркера CHOP');m.splice(i,1);sm.chopSelected=Math.min(i,m.length-1);drawChopWave();}});
-  $('#chopAuto').addEventListener('click',()=>{const sm=curSample();if(!sm)return;const found=detectOnsets(sm,7);if(!found.length){flash('Err','Не удалось найти выраженные атаки. Добавьте маркеры вручную.');return;}pushUndo('автоматические маркеры CHOP');sm.chopMarks=found;sm.chopSelected=0;drawChopWave();flash('Cho','Найдено маркеров: '+found.length+' · проверьте границы перед раскладкой');});
-  $('#chopClear').addEventListener('click',()=>{const sm=curSample();if(sm&&chopMarks(sm).length){pushUndo('сброс маркеров CHOP');sm.chopMarks=[];sm.chopSelected=-1;drawChopWave();}});
-  $('#chopApply').addEventListener('click',applyChop);
-  $('#undoChop').addEventListener('click',()=>{if(!chopUndo){flash('Err','Нечего отменять');return;}chopUndo.slots.forEach((sl,k)=>S.samples[sl]=chopUndo.prev[k]||null);chopUndo=null;refresh();flash('Und','Нарезка отменена');});
+  $('#chopAdd').addEventListener('click',()=>{const sm=curSample();if(!sm)return;pushUndo('добавление маркера CHOP');sm.chopAuto=false;const m=chopMarks(sm);chopT(sm);const gaps=[sm.start,...m,sm.end];let best=0,big=0;for(let i=0;i<gaps.length-1;i++)if(gaps[i+1]-gaps[i]>big){big=gaps[i+1]-gaps[i];best=i;}const t=(gaps[best]+gaps[best+1])/2;m.push(t);m.sort((a,b)=>a-b);sm.chopSelected=m.findIndex(x=>x===t);sm.chopTargets.splice(sm.chopSelected+1,0,-1);drawChopWave();});
+  $('#chopRemove').addEventListener('click',()=>{const sm=curSample(),m=sm&&chopMarks(sm),i=sm&&Number.isInteger(sm.chopSelected)?sm.chopSelected:-1;if(sm&&i>=0&&i<m.length){pushUndo('удаление маркера CHOP');sm.chopAuto=false;chopT(sm);m.splice(i,1);sm.chopTargets.splice(i+1,1);sm.chopSelected=Math.min(i,m.length-1);drawChopWave();}});
+  let chopRhythmOn=true,chopStepL=0;
+  const chopLive=sm=>{if(sm.chopAuto||!chopMarks(sm).length){if(!sm.chopAuto)pushUndo('автоматические маркеры CHOP');chopRunAuto(sm,false);}else flash('Cho','Маркеры расставлены вручную — нажмите АВТО',2500);};
+  const chopRunAuto=(sm,push)=>{
+    const sens=(+$('#chopSens').value||0)/100;let found=null,info='';
+    if(chopRhythmOn){const r=chopRhythm(sm,sens,chopStepL);if(r&&r.marks.length){found=r.marks;info=' · ≈'+r.bpm.toFixed(1)+' BPM · шаг 1/'+Math.round(4*r.level);}}
+    if(!found)found=detectOnsets(sm,63,sens);
+    if(!found.length){flash('Err','Не нашёл выраженных атак — поднимите чувствительность или ставьте вручную.');return;}
+    if(push)pushUndo('автоматические маркеры CHOP');
+    sm.chopMarks=found;sm.chopTargets=[];sm.chopSelected=0;sm.chopAuto=true;drawChopWave();
+    flash('Cho','Маркеров: '+found.length+info,3000);
+  };
+  $('#chopAuto').addEventListener('click',()=>{const sm=curSample();if(sm)chopRunAuto(sm,true);});
+  $('#chopRhythm').addEventListener('click',()=>{chopRhythmOn=!chopRhythmOn;$('#chopRhythm').textContent='РИТМ: '+(chopRhythmOn?'ВКЛ':'ВЫКЛ');$('#chopRhythm').classList.toggle('on',chopRhythmOn);const sm=curSample();if(sm&&sm.chopAuto)chopRunAuto(sm,false);});
+  $('#chopSens').addEventListener('input',()=>{const sm=curSample();if(sm)chopLive(sm);});
+  $$('#chopStep button').forEach(b=>b.addEventListener('click',()=>{chopStepL=+b.dataset.l;$$('#chopStep button').forEach(x=>x.classList.toggle('on',x===b));if(chopStepL&&!chopRhythmOn){chopRhythmOn=true;$('#chopRhythm').textContent='РИТМ: ВКЛ';$('#chopRhythm').classList.add('on');}const sm=curSample();if(sm)chopLive(sm);}));
+  $('#chopClear').addEventListener('click',()=>{const sm=curSample();if(sm&&chopMarks(sm).length){pushUndo('сброс маркеров CHOP');sm.chopMarks=[];sm.chopTargets=[];sm.chopSelected=-1;sm.chopAuto=false;chopAct=0;drawChopWave();}});
+  $('#chopApply').addEventListener('click',chopAutoLayout);
+  $('#chopSegs').addEventListener('click',e=>{const bt=e.target.closest('[data-k]');if(!bt)return;chopAct=+bt.dataset.k;drawChopWave();chopPreview(chopAct);});
+  $('#chopMap').addEventListener('click',e=>{const bt=e.target.closest('[data-sl]');if(bt&&!bt.disabled){initAudio();chopAssign(+bt.dataset.sl);}});
+  $('#undoChop').addEventListener('click',()=>{if(!chopUndo){flash('Err','Нечего отменять');return;}chopUndo.slots.forEach((sl,k)=>S.samples[sl]=chopUndo.prev[k]||null);{const cs=curSample();if(cs){const T=chopT(cs);T.forEach((v,i)=>{if(chopUndo.slots.includes(v))T[i]=-1;});}}chopUndo=null;refresh();flash('Und','Назначение отменено');});
   $('#cropBtn').addEventListener('click',cropCurrentSample);
+  $('#trimBtn').addEventListener('click',trimSilence);
   $('#expBtn').addEventListener('click',exportSample);
   $('#exportFormat').addEventListener('change',e=>setExportFormat(e.target.value));
   $('#delBtn').addEventListener('click',()=>{if(!curSample()){flash('Ent','Пэд уже пуст');return;}pushUndo('удаление сэмпла');killSlot(curSlot(),.02);if(S.soloSlot===curSlot())S.soloSlot=null;S.samples[curSlot()]=null;refresh();flash('dEL','Звук удалён');});
@@ -1847,7 +2052,7 @@ function buildProject(){
   const bufs=[],ids=new Map();
   const samples=S.samples.map(s=>{
     if(!s)return null;
-    const o={name:s.name,start:s.start,end:s.end,gate:s.gate,loop:s.loop,reverse:s.reverse,outputMode:s.outputMode==='mono'?'mono':'stereo',level:s.level,fx:(s.buses||[]).length>0,buses:s.buses||[],bus:(s.buses||[])[0]||0,choke:s.choke||0,tm:{mode:s.tm.mode,bpm:s.tm.bpm},bpmMul:s.bpmMul||1,grade:s.grade,pitch:s.pitch||0,fine:s.fine||0,pkeep:s.pkeep!==false,rootPitch:Number.isFinite(s.rootPitch)?s.rootPitch:null,pitchDetectBase:s.pitchDetectBase||null};
+    const o={name:s.name,start:s.start,end:s.end,gate:s.gate,loop:s.loop,reverse:s.reverse,outputMode:s.outputMode==='mono'?'mono':'stereo',level:s.level,fx:(s.buses||[]).length>0,buses:s.buses||[],bus:(s.buses||[])[0]||0,choke:s.choke||0,cutSelf:s.cutSelf!==false,tm:{mode:s.tm.mode,bpm:s.tm.bpm},bpmMul:s.bpmMul||1,grade:s.grade,pitch:s.pitch||0,fine:s.fine||0,pkeep:s.pkeep!==false,rootPitch:Number.isFinite(s.rootPitch)?s.rootPitch:null,pitchDetectBase:s.pitchDetectBase||null};
     if(s.demo&&s.demoIdx!=null)o.demo=s.demoIdx;
     else{if(!ids.has(s.buf)){ids.set(s.buf,bufs.length);bufs.push(packBuf(s.buf));}o.buf=ids.get(s.buf);}
     return o;
@@ -1907,7 +2112,7 @@ async function loadProject(file){
       if(!buf)return;
       const dur=buf.duration,st=clamp(+o.start||0,0,dur-.01),en=clamp(+o.end||dur,st+.01,dur),tm=o.tm||{};
       samples[i]=mkSample(buf,String(o.name||'SMP').slice(0,16),{demo,demoIdx:demo?o.demo:undefined,start:st,end:en,gate:!!o.gate,loop:!!o.loop,reverse:!!o.reverse,
-        level:Number.isFinite(+o.level)?clamp(+o.level,0,1):1,outputMode:o.outputMode==='mono'?'mono':'stereo',buses:loadBuses(o),choke:clamp(Math.round(+o.choke)||0,0,4),
+        level:Number.isFinite(+o.level)?clamp(+o.level,0,1):1,outputMode:o.outputMode==='mono'?'mono':'stereo',buses:loadBuses(o),choke:clamp(Math.round(+o.choke)||0,0,4),cutSelf:o.cutSelf!==false,
         tm:{mode:['off','ptn','bpm'].includes(tm.mode)?tm.mode:'off',bpm:clamp(Math.round(+tm.bpm)||90,40,200)},
         bpmMul:(Number.isFinite(+o.bpmMul)&&+o.bpmMul>0)?+o.bpmMul:1,grade:GR[o.grade]?o.grade:'STD',
         pitch:clamp(Math.round(+o.pitch)||0,-12,12),fine:clamp(Math.round(+o.fine)||0,-50,50),pkeep:o.pkeep!==false,rootPitch:o.rootPitch!==null&&o.rootPitch!==undefined&&Number.isFinite(+o.rootPitch)?+o.rootPitch:null,pitchDetectBase:o.pitchDetectBase&&Number.isFinite(+o.pitchDetectBase.freq)&&Number.isFinite(+o.pitchDetectBase.midiFloat)?{freq:+o.pitchDetectBase.freq,midiFloat:+o.pitchDetectBase.midiFloat}:null});
@@ -2540,6 +2745,7 @@ function drawSteps(){
 })();
 (function bindMore(){
   $$('#chokeSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){pushUndo('CHOKE-группа');s.choke=+b.dataset.ch;refresh();}}));
+  $('#cutSelfBtn').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('CUT ITSELF');s.cutSelf=s.cutSelf===false;refresh();}});
   $('#swing').addEventListener('input',e=>{S.swing=clamp(+e.target.value/100,.5,.75);$('#swVal').textContent=Math.round(S.swing*100)+'%';});
 })();
 
