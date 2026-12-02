@@ -300,7 +300,21 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
 #tab-edit details.ux-fold[open]>summary:after{content:'−'}
 #tab-edit details.ux-fold>summary small{font-size:9px;color:#77736b;font-weight:500;letter-spacing:0;margin-left:auto}
 #tab-edit details.ux-fold .lbl:first-child{margin-top:5px}
-.ux-help{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:17px;height:17px;min-height:17px;padding:0;margin-left:5px;border-radius:50%;font:700 10px system-ui;background:#282a2d;color:#fff;border:1px solid #777;box-shadow:none}
+.ux-help{position:relative;display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:21px;height:21px;min-height:21px;min-width:21px;padding:0;margin-left:6px;border-radius:50%;font:700 12px system-ui;background:#282a2d;color:#fff;border:1px solid #888;box-shadow:none;cursor:pointer;flex:none}
+.ux-help::after{content:'';position:absolute;inset:-10px}
+.ux-help[aria-expanded="true"]{background:#fff;color:#1b1b1b;border-color:#fff}
+.lbl>.ux-help{float:right;margin:-1px 0 0 8px}
+.ux-host{position:relative}
+.lbl.ux-lblhost{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lbl.ux-lblhost>.ux-help{float:none;margin:0 0 0 auto}
+.nav-caption,.editor-head .editor-sub,.wave-readout span:last-child{display:none}
+#tab-edit>.lbl{display:none}
+#tab-edit details.ux-fold>summary small{display:none}
+.ux-over{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}
+.ux-helpline{display:flex;justify-content:flex-end;margin:-2px 2px 4px}
+.ux-tip>*{margin:0!important;font-size:inherit!important;line-height:inherit!important;color:inherit!important}
+.ux-tip>*+*{margin-top:6px!important}
+.ux-tip b{color:#fff}
 .ux-tip{display:none;background:#202226;color:#f2eee7;border:1px solid #56585d;border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.4;margin:5px 0 8px}
 .ux-tip.show{display:block}
 .pad .pad-state{position:absolute;left:7px;bottom:6px;width:calc(100% - 14px);height:3px;border-radius:4px;background:#0002;overflow:hidden}
@@ -402,7 +416,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
   <section class="pads" id="pads" aria-label="Пэды"></section>
   <section class="panel">
     <div class="row"><button id="soloBtn" class="big">SOLO: ВЫКЛ</button></div>
-    <p class="hint">SOLO изолирует выбранный пэд в паттерне: ритм продолжает играть, остальные звуки временно заглушаются. Выберите пэд и включите SOLO.</p>
+    <p class="hint" data-help-for="#soloBtn">SOLO изолирует выбранный пэд в паттерне: ритм продолжает играть, остальные звуки временно заглушаются. Выберите пэд и включите SOLO.</p>
   </section>
 
   <details class="quickstart"><summary>БЫСТРЫЙ СТАРТ · КАК НАЧАТЬ</summary><div class="quicksteps"><span><b>1</b> Выберите банк и пэд.</span><span><b>2</b> Откройте SOUND → SAMPLE или ФАЙЛЫ и загрузите звук.</span><span><b>3</b> Нажмите пэд, чтобы послушать; в EDIT настройте START / END.</span><span><b>4</b> В PLAY выберите эффект, в SEQUENCE запишите ритм через REC.</span></div></details>
@@ -421,7 +435,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
 
   <!-- ЭФФЕКТЫ -->
   <section class="panel tab on" id="tab-fx">
-    <div class="lbl">8 шин эффектов + MASTER — на каждой свой эффект</div>
+    <div class="lbl">Эффекты · 8 шин + MASTER</div>
     <div class="fxs" id="fxSlots"></div>
     <div class="row"><button id="asgBtn">НАЗНАЧИТЬ ПЭДЫ</button></div>
     <div class="lbl" id="fxSelLbl">Эффект</div>
@@ -430,12 +444,12 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="mfxs"><button id="mfxPrev">◀</button><div class="mfxn" id="mfxName">REVERB</div><button id="mfxNext">▶</button></div>
     <div class="row"><button id="grabBtn">EFFECT GRAB</button><button id="fxOff">FX OFF</button></div>
     <div class="k3"><div id="k1"></div><div id="k2"></div><div id="k3"></div></div>
-    <p class="hint">8 шин (BUS 1–8) работают одновременно: у каждой свой эффект и свои ручки. Нажмите шину, затем выберите ей эффект. Пэд можно отправить сразу на несколько шин: кнопка «ДОБАВИТЬ ПЭДЫ НА BUS» (тап по пэду добавляет или снимает) или вкладка РЕДАКТОР. MASTER — эффект на весь итоговый звук. GRAB: эффект звучит только пока держите кнопку. EXT SOURCE идёт через BUS 1.</p>
+    <p class="hint" data-help-for="#fxSlots">8 шин (BUS 1–8) работают одновременно: у каждой свой эффект и свои ручки. Нажмите шину, затем выберите ей эффект. Пэд можно отправить сразу на несколько шин: кнопка «ДОБАВИТЬ ПЭДЫ НА BUS» (тап по пэду добавляет или снимает) или вкладка РЕДАКТОР. MASTER — эффект на весь итоговый звук. GRAB: эффект звучит только пока держите кнопку. EXT SOURCE идёт через BUS 1.</p>
   </section>
 
   <!-- KEYS -->
   <section class="panel tab" id="tab-keys">
-    <div class="lbl">KEYS — один звук на пэдах в разных тональностях</div>
+    <div class="lbl">KEYS</div>
     <div class="mfxs"><button id="kyPrev">◀</button><div class="mfxn" id="kyName">—</div><button id="kyNext">▶</button></div>
     <div class="lbl">Лад (раскладка 8 пэдов)</div>
     <div class="seg3" id="kyScale"><button data-sc="chr">ХРОМА</button><button data-sc="maj">МАЖОР</button><button data-sc="min">МИНОР</button><button data-sc="pent">ПЕНТА</button></div>
@@ -443,10 +457,10 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="row"><button id="kyOctDn">−</button><span class="val" id="kyOct">0</span><button id="kyOctUp">+</button></div>
     <div class="lbl">Транспонирование</div>
     <div class="row"><button id="kyTrDn">−</button><span class="val" id="kyTr">0 st</span><button id="kyTrUp">+</button></div>
-    <div class="lbl">Тон звука (для названий нот на пэдах)</div>
+    <div class="lbl">Тон звука</div>
     <select id="kyRoot"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select>
     <div class="info" id="kyInfo" style="margin-top:8px">—</div>
-    <p class="hint">Пока открыта вкладка KEYS, 8 пэдов играют выбранный звук в разной высоте. Розовые пэды — исходная высота и её октавы. Стрелки ◀ ▶ выбирают звук (при входе берётся выбранный пэд). Высота меняется как на ленте: выше — короче, ниже — длиннее. GATE и LOOP работают для каждой ноты отдельно, REC пишет ноты в паттерн вместе с высотой. По MIDI в этой вкладке любая нота играет звук: C4 (60) — исходная высота. Клавиши 1–8 тоже работают.</p>
+    <p class="hint" data-help-for="#kyScale">Пока открыта вкладка KEYS, 8 пэдов играют выбранный звук в разной высоте. Розовые пэды — исходная высота и её октавы. Стрелки ◀ ▶ выбирают звук (при входе берётся выбранный пэд). Высота меняется как на ленте: выше — короче, ниже — длиннее. GATE и LOOP работают для каждой ноты отдельно, REC пишет ноты в паттерн вместе с высотой. По MIDI в этой вкладке любая нота играет звук: C4 (60) — исходная высота. Клавиши 1–8 тоже работают.</p>
   </section>
 
   <!-- СЭМПЛИРОВАНИЕ -->
@@ -460,7 +474,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="seg3" id="srcSeg"><button data-s="ext">EXT IN (микрофон)</button><button data-s="res">RESAMPLE (пэды+FX)</button></div>
     <button id="smpBtn" class="big rec">● SAMPLING</button>
     <div class="row" style="margin-top:8px"><label class="btn file">📂 Импорт аудиофайла<input type="file" id="fileIn" accept="audio/*"></label></div>
-    <p class="hint">AUTO START: запись начнётся, когда придёт сигнал. RESAMPLE записывает то, что играют пэды и паттерн (с эффектом) в выбранный пэд. Лимит памяти 31 с (суммарно в банках A/B) по умолчанию выключен — его можно включить кнопкой выше. Без лимита один звук может быть до 5 минут, более длинные файлы обрезаются.</p>
+    <p class="hint" data-help-for="#srcSeg">AUTO START: запись начнётся, когда придёт сигнал. RESAMPLE записывает то, что играют пэды и паттерн (с эффектом) в выбранный пэд. Лимит памяти 31 с (суммарно в банках A/B) по умолчанию выключен — его можно включить кнопкой выше. Без лимита один звук может быть до 5 минут, более длинные файлы обрезаются.</p>
   </section>
 
   <!-- РЕДАКТОР -->
@@ -480,52 +494,56 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     </div>
     <div class="editor-main-actions"><button id="trimBtn" class="trim-btn" type="button">✦ ОБРЕЗАТЬ ТИШИНУ ПО КРАЯМ</button><button id="cropBtn" class="big">✂ ОБРЕЗАТЬ ПО ВЫДЕЛЕНИЮ</button><button id="audBtn">▶ ПРОСЛУШАТЬ ВЫДЕЛЕНИЕ</button></div>
     <div class="row"><button id="pitchDetect" class="big">♪ ОПРЕДЕЛИТЬ НОТУ</button></div>
-    <div class="info" id="pitchInfo">Нажмите, чтобы определить основную ноту звука</div>
+    <div class="info" id="pitchInfo">Нота не определена</div>
     <div class="lbl">Режим пэда</div>
     <div class="seg3"><button id="gateBtn">GATE</button><button id="loopBtn">LOOP</button><button id="revBtn">REVERSE</button></div>
     <div class="lbl">Выход пэда</div>
     <div class="seg3" id="outModeSeg"><button data-out="stereo">STEREO</button><button data-out="mono">MONO</button></div>
-    <p class="hint">Новый звук записывается и импортируется в стерео. Здесь выбирается, как именно звучит этот пэд: стерео или моно.</p>
-    <div class="lbl">Шины эффектов для пэда — можно несколько сразу</div>
+    <p class="hint" data-help-for="#outModeSeg">Новый звук записывается и импортируется в стерео. Здесь выбирается, как именно звучит этот пэд: стерео или моно.</p>
+    <div class="lbl">Шины эффектов</div>
     <div class="seg3 bus-grid" id="busSeg"><button data-bus="0">DRY</button><button data-bus="1">1</button><button data-bus="2">2</button><button data-bus="3">3</button><button data-bus="4">4</button><button data-bus="5">5</button><button data-bus="6">6</button><button data-bus="7">7</button><button data-bus="8">8</button></div>
-    <div class="lbl">Choke-группа (пэды одной группы глушат друг друга)</div>
+    <div class="lbl">Choke-группа</div>
     <div class="seg3" id="chokeSeg"><button data-ch="0">—</button><button data-ch="1">A</button><button data-ch="2">B</button><button data-ch="3">C</button><button data-ch="4">D</button></div>
     <div class="row"><button id="cutSelfBtn">CUT ITSELF: ВКЛ</button></div>
-    <p class="hint">CUT ITSELF — повторное нажатие этого пэда обрывает его собственный хвост. Выключите, чтобы хвосты накладывались друг на друга (пэды из других групп всё равно глушатся по choke).</p>
+    <p class="hint" data-help-for="#chokeSeg">CUT ITSELF — повторное нажатие этого пэда обрывает его собственный хвост. Выключите, чтобы хвосты накладывались друг на друга (пэды из других групп всё равно глушатся по choke).</p>
     <div class="row"><label style="font-size:11px;color:var(--dim)">УРОВЕНЬ<input type="range" id="lvl" min="0" max="100" value="100"></label></div>
     <div class="lbl">ТОНАЛЬНОСТЬ (PITCH) — отдельно для каждого пэда</div>
     <div class="row"><span class="val" id="ptVal">0.00 st</span><button id="ptKeep">ДЛИНА: СОХРАНЯТЬ</button></div>
     <label class="rl">ПОЛУТОНЫ (−12…+12)<input type="range" id="ptSemi" min="-12" max="12" step="1" value="0"></label>
     <label class="rl">ТОНКО, ЦЕНТЫ (−50…+50)<input type="range" id="ptFine" min="-50" max="50" step="1" value="0"></label>
     <div class="row" style="margin-top:6px"><button data-pt="-12">−12</button><button data-pt="-1">−1</button><button data-pt="0">0</button><button data-pt="1">+1</button><button data-pt="12">+12</button></div>
-    <p class="hint">«ДЛИНА: СОХРАНЯТЬ» — высота меняется, а длина и темп остаются прежними: тональность и TIME MODIFY работают независимо друг от друга. «КАК НА ЛЕНТЕ» — высота и длина связаны (ниже — длиннее, выше — короче), как у обычного сэмплера.</p>
+    <p class="hint" data-help-for="#pitchDetect">Тональность задаётся отдельно для каждого пэда. «ДЛИНА: СОХРАНЯТЬ» — высота меняется, а длина и темп остаются прежними: тональность и TIME MODIFY работают независимо друг от друга. «КАК НА ЛЕНТЕ» — высота и длина связаны (ниже — длиннее, выше — короче), как у обычного сэмплера.</p>
     <div class="lbl">BPM / TIME MODIFY (темп без смены высоты)</div>
     <div class="row"><span class="val" id="bpmInfo">—</span><button id="bpmHalf">÷2</button><button id="bpmDbl">×2</button></div>
     <div class="seg3" id="tmSeg"><button data-m="off">OFF</button><button data-m="ptn">PTN</button><button data-m="bpm">BPM</button></div>
     <div class="row"><button id="tmDn">−</button><span class="val" id="tmVal">—</span><button id="tmUp">+</button></div>
     <div class="chop-card">
-      <div class="chop-heading"><div><div class="lbl">CHOP · НАРЕЗКА НА ПЭДЫ</div><div class="editor-sub">МАРКЕРОВ СКОЛЬКО УГОДНО · ПЕРЕТАСКИВАЙТЕ</div></div><span class="editor-live" id="chopCount">1 ЧАСТЬ</span></div>
-      <div class="chop-tip">Коснитесь волны, чтобы добавить разделитель. Перетаскивайте ручки маркеров. Выбранный маркер можно удалить отдельно.</div>
+      <div class="chop-heading"><div><div class="lbl">CHOP · НАРЕЗКА НА ПЭДЫ</div></div><span class="editor-live" id="chopCount">1 ЧАСТЬ</span></div>
+      <div class="chop-tip" data-help-for=".chop-heading .lbl">Коснитесь волны, чтобы добавить разделитель. Перетаскивайте ручки маркеров. Выбранный маркер можно удалить отдельно.</div>
       <canvas id="chopWave" aria-label="Ручные маркеры нарезки"></canvas>
       <div class="wvz chop-zoom"><button id="chopOut" aria-label="Отдалить CHOP">−</button><span class="val" id="chopZoom">1×</span><button id="chopIn" aria-label="Приблизить CHOP">＋</button><button id="chopAll">ВСЯ ВОЛНА</button></div>
       <input type="range" id="chopPan" min="0" max="1000" value="0" aria-label="Прокрутка CHOP" disabled>
       <div class="chop-tools"><button id="chopAdd">＋ МАРКЕР</button><button id="chopRemove">− УДАЛИТЬ ВЫБРАННЫЙ</button><button id="chopClear" style="grid-column:1/-1">СБРОСИТЬ ВСЕ МАРКЕРЫ</button></div>
-      <details class="chop-auto"><summary>✦ АВТО-МАРКЕРЫ · ритм, шаг, чувствительность</summary>
+      <details class="chop-auto"><summary>✦ АВТО-МАРКЕРЫ</summary>
         <button id="chopAuto" class="big">✦ РАССТАВИТЬ МАРКЕРЫ АВТОМАТИЧЕСКИ</button>
         <div class="row"><button id="chopRhythm" class="on">РИТМ: ВКЛ</button></div>
+        <p class="hint" data-help-for="#chopRhythm">РИТМ: ВКЛ — приложение определяет темп и ставит маркеры по сетке долей, лишние удары вне сетки отбрасываются. ВЫКЛ — маркеры на все найденные удары подряд.</p>
         <div class="lbl">ШАГ СЕТКИ В РИТМЕ</div>
         <div class="seg3" id="chopStep" style="grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))"><button data-l="0" class="on">АВТО</button><button data-l="0.25">1/1</button><button data-l="0.5">1/2</button><button data-l="1">1/4</button><button data-l="2">1/8</button><button data-l="4">1/16</button><button data-l="8">1/32</button></div>
-        <label class="rl">ЧУВСТВИТЕЛЬНОСТЬ (меньше — крупные доли, больше — мелкие и все удары)<input type="range" id="chopSens" min="0" max="100" value="55"></label>
+        <p class="hint" data-help-for="#chopStep">АВТО — шаг подбирается сам по ритму и чувствительности. 1/4 — по долям, 1/8 и 1/16 — мельче. С выбранным шагом маркеры идут на каждый шаг сетки и прижимаются к ближайшей атаке.</p>
+        <div class="lbl">ЧУВСТВИТЕЛЬНОСТЬ</div>
+        <input type="range" id="chopSens" min="0" max="100" value="55" aria-label="Чувствительность автомаркеров">
+        <p class="hint" data-help-for="#chopSens">Меньше — только крупные доли, больше — мелкие и все удары. Ползунок пересчитывает маркеры, пока вы не двигали их руками.</p>
       </details>
-      <div class="lbl">1 · ЧАСТИ — ТАП: ВЫБРАТЬ И ПРОСЛУШАТЬ</div>
+      <div class="lbl">Части</div>
       <div id="chopSegs"></div>
-      <div class="lbl">2 · ПЭДЫ — ТАП: ПОЛОЖИТЬ ВЫБРАННУЮ ЧАСТЬ СЮДА</div>
+      <div class="lbl">Пэды</div>
       <div id="chopMap"></div>
       <button id="chopApply" class="chop-apply">АВТО-РАСКЛАДКА ОСТАВШИХСЯ → ПУСТЫЕ ПЭДЫ</button>
     </div>
     <div class="row"><button id="undoChop">↶ ОТМЕНА</button><label class="rl">ФОРМАТ ЭКСПОРТА<select id="exportFormat"><option value="mp3" selected>MP3 · 320 kbps</option><option value="wav">WAV · без сжатия</option></select></label></div>
     <div class="row"><button id="expBtn" class="big">⬇ ЭКСПОРТ СЭМПЛА · MP3</button><button id="delBtn">✕ УДАЛИТЬ</button></div>
-    <p class="hint">Маркеры делят выделение START–END на части — их можно ставить сколько угодно. Выберите часть, затем тапните пэд на карте: часть сразу ляжет туда, а исходный сэмпл останется на месте. «АВТО-РАСКЛАДКА» занимает только пустые пэды. «ОТМЕНА» возвращает последнее назначение.</p>
+    <p class="hint" data-help-for=".chop-heading .lbl">Маркеры делят выделение START–END на части — их можно ставить сколько угодно. Выберите часть, затем тапните пэд на карте: часть сразу ляжет туда, а исходный сэмпл останется на месте. «АВТО-РАСКЛАДКА» занимает только пустые пэды. «ОТМЕНА» возвращает последнее назначение.</p>
   </section>
 
   <!-- ПАТТЕРН -->
@@ -550,12 +568,12 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <label class="rl">SWING <b id="swVal" style="color:#b3121a">50%</b><input type="range" id="swing" min="50" max="75" value="50"></label>
     <div class="row" style="margin-top:8px"><button id="pRec" class="rec">● REC</button><button id="pPlay">▶ PLAY</button><button id="pStop">■ STOP</button></div>
     <div class="row"><button id="midiBtn">MIDI IN: ВЫКЛ</button></div>
-    <p class="hint">REC пишет нажатия пэдов в реальном времени; перед записью идёт отсчёт в один такт. Сетку выше можно редактировать вручную. MIDI: ноты 36–43 = пэды 1–8 (работает не во всех браузерах).</p>
+    <p class="hint" data-help-for="#pRec">REC пишет нажатия пэдов в реальном времени; перед записью идёт отсчёт в один такт. Сетку выше можно редактировать вручную. MIDI: ноты 36–43 = пэды 1–8 (работает не во всех браузерах).</p>
   </section>
 
   <!-- БИБЛИОТЕКА ФАЙЛОВ -->
   <section class="panel tab" id="tab-lib">
-    <div class="lbl">Прослушка файлов → пэд <b id="libTarget" style="color:var(--acc)">A1</b> (целевой пэд выбирайте нажатием на пэд)</div>
+    <div class="lbl">Прослушка → пэд <b id="libTarget" style="color:var(--acc)">A1</b></div>
     <div class="row"><button id="libDir">📁 ВЫБРАТЬ ПАПКУ</button><label class="btn file">🎵 ВЫБРАТЬ ФАЙЛЫ<input type="file" id="libFiles" accept="audio/*" multiple></label></div>
     <input type="file" id="libDirIn" webkitdirectory multiple style="display:none">
     <div class="row"><button id="libLast" style="display:none"></button></div>
@@ -563,18 +581,18 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="lbl" id="libCount" style="text-transform:none;letter-spacing:0">Файлы не выбраны</div>
     <div id="libList" class="lblist"><div class="lbrow" style="color:var(--dim)">Список пуст</div></div>
     <canvas id="libWave"></canvas>
-    <div class="info" id="libStatus">Нажмите на файл в списке — он сразу зазвучит</div>
+    <div class="info" id="libStatus">Файл не выбран</div>
     <div class="row" style="margin-top:8px"><button id="libPrev">⏮</button><button id="libPlay">▶</button><button id="libNext">⏭</button></div>
     <div class="row"><button id="libAuto" class="on">АВТОПЛЕЙ</button><button id="libLoop">LOOP</button><button id="libFx">ЧЕРЕЗ FX</button></div>
     <div class="row"><button id="libWaveBtn" class="on">ВОЛНА (для файлов до 6 МБ)</button></div>
     <div class="row"><button id="libLoad" class="big">⬇ ЗАГРУЗИТЬ В ПЭД</button></div>
     <div class="row"><button id="libLoadNext">⬇ В ПЭД И К СЛЕДУЮЩЕМУ ФАЙЛУ</button></div>
-    <p class="hint"><b>Папка.</b> На компьютере (Chrome/Edge) приложение запоминает выбранную папку — в следующий раз нажмите «Последняя папка». На Android-Chrome браузеры не дают приложению запоминать папки и часто не умеют выбирать папку целиком: тогда нажмите «Выбрать файлы» и отметьте сразу много файлов — они появятся списком. Приложение читает файлы только пока открыто, ничего не копирует. Параллельно можно искать по имени. Загрузка идёт с текущим качеством и MONO/STEREO из вкладки SAMPLE; длина звука — до 5 минут (лимит 31 с включается на вкладке SAMPLE). Нажатие на волну начинает проигрывание с этого места.</p>
+    <p class="hint" data-help-for="#libDir">Нажмите на файл в списке — он сразу зазвучит. Целевой пэд выбирается нажатием на пэд. <b>Папка.</b> На компьютере (Chrome/Edge) приложение запоминает выбранную папку — в следующий раз нажмите «Последняя папка». На Android-Chrome браузеры не дают приложению запоминать папки и часто не умеют выбирать папку целиком: тогда нажмите «Выбрать файлы» и отметьте сразу много файлов — они появятся списком. Приложение читает файлы только пока открыто, ничего не копирует. Параллельно можно искать по имени. Загрузка идёт с текущим качеством и MONO/STEREO из вкладки SAMPLE; длина звука — до 5 минут (лимит 31 с включается на вкладке SAMPLE). Нажатие на волну начинает проигрывание с этого места.</p>
   </section>
 
   <!-- ПЕСНЯ -->
   <section class="panel tab" id="tab-song">
-    <div class="lbl">Песня: паттерны друг за другом</div>
+    <div class="lbl">Песня</div>
     <div class="row"><button id="sgPlay">▶ PLAY SONG</button><button id="sgStop">■ STOP</button><button id="sgLoop">LOOP</button></div>
     <div id="songList"></div>
     <div class="lbl">Добавить шаг в конец</div>
@@ -584,7 +602,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="row"><button id="sgWav" class="big">⬇ ЭКСПОРТ ПЕСНИ В MP3</button></div>
     <div class="lbl">Итого</div>
     <div class="info" id="sgInfo">—</div>
-    <p class="hint">Песня — это цепочка шагов. Каждый шаг: паттерн и число его повторов. Паттерны записываются на вкладке ПАТТЕРН (REC). PLAY SONG играет шаги по порядку без пауз, LOOP зацикливает всю песню. Во время игры ↑ ↓ ⧉ ✕ останавливают песню; смену паттерна и повторов можно делать на ходу. Экспорт по умолчанию в MP3 320 kbps; WAV можно выбрать переключателем. Песня записывается в реальном времени (до 5 минут) вместе с эффектами и хвостом эха. Цепочка сохраняется в файле проекта.</p>
+    <p class="hint" data-help-for="#tab-song .lbl">Песня — это цепочка шагов. Каждый шаг: паттерн и число его повторов. Паттерны записываются на вкладке ПАТТЕРН (REC). PLAY SONG играет шаги по порядку без пауз, LOOP зацикливает всю песню. Во время игры ↑ ↓ ⧉ ✕ останавливают песню; смену паттерна и повторов можно делать на ходу. Экспорт по умолчанию в MP3 320 kbps; WAV можно выбрать переключателем. Песня записывается в реальном времени (до 5 минут) вместе с эффектами и хвостом эха. Цепочка сохраняется в файле проекта.</p>
   </section>
 
   <!-- ПРОЕКТ -->
@@ -598,7 +616,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="row"><button id="projNew">🗑 НОВЫЙ ПРОЕКТ</button></div>
     <div class="lbl">Состояние</div>
     <div class="info" id="projInfo">—</div>
-    <p class="hint">В файл <b>*.spektr303.json</b> сохраняется всё: записанные и импортированные звукы целиком, маркеры START/END, GATE/LOOP/REVERSE, уровни, TIME MODIFY, 32 паттерна, эффекты с положением ручек, темп, громкость и настройки записи. Демо-звукы хранятся ссылкой, поэтому файл небольшой. Не сохраняется: HOLD, EXT SOURCE и идущая запись. Файл попадёт в «Загрузки» телефона; его можно отправить в облако или мессенджер.</p>
+    <p class="hint" data-help-for="#tab-proj .lbl">В файл <b>*.spektr303.json</b> сохраняется всё: записанные и импортированные звукы целиком, маркеры START/END, GATE/LOOP/REVERSE, уровни, TIME MODIFY, 32 паттерна, эффекты с положением ручек, темп, громкость и настройки записи. Демо-звукы хранятся ссылкой, поэтому файл небольшой. Не сохраняется: HOLD, EXT SOURCE и идущая запись. Файл попадёт в «Загрузки» телефона; его можно отправить в облако или мессенджер.</p>
   </section>
 
   <!-- ОСЦИЛЛОГРАФ -->
@@ -606,7 +624,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <div class="seg3" id="scMode"><button data-m="wave">ВОЛНА</button><button data-m="xy">XY</button><button data-m="spec">СПЕКТР</button></div>
     <canvas id="scope"></canvas>
     <div class="row" style="margin-top:8px"><span class="val" id="scInfo" style="text-align:left;font-size:11px">—</span><button id="scFreeze">⏸ СТОП</button></div>
-    <label class="rl">РАЗВЁРТКА (время на деление)<input type="range" id="scTime" min="0" max="100" value="45"></label>
+    <label class="rl">РАЗВЁРТКА<input type="range" id="scTime" min="0" max="100" value="45"></label>
     <label class="rl">УСИЛЕНИЕ<input type="range" id="scGain" min="0" max="100" value="35"></label>
     <label class="rl">ПОСЛЕСВЕЧЕНИЕ<input type="range" id="scPers" min="0" max="100" value="60"></label>
     <p class="hint">ВОЛНА — осциллограф с триггером по нарастающему фронту, показывает пик, частоту и время на деление. XY — фигуры Лиссажу (левый канал по X, правый по Y; у моно-звука по Y подаётся копия со сдвигом 0.25 мс). СПЕКТР — анализатор частот в логарифмической шкале. Показывает итоговый выход вместе с эффектами. «СТОП» замораживает картинку.</p>
@@ -1760,7 +1778,7 @@ function refreshEdit(){
   const s=curSample();
   $('#edTitle').textContent=s?'Пэд '+slotName(curSlot())+' · '+s.name+(s.stereo?' · STEREO':' · MONO')+' · '+({STD:'STD',LONG:'LONG',LOFI:'LO-FI'})[s.grade]:'Пэд '+slotName(curSlot())+' пуст';
   $('#edTimes').textContent=s?'S '+s.start.toFixed(3)+' · E '+s.end.toFixed(3)+' · '+(s.end-s.start).toFixed(2)+' с':'—';
-  if(s&&s.pitchDetectBase)renderDetectedPitch(s);else $('#pitchInfo').textContent=s&&Number.isFinite(s.rootPitch)?'Сохранённая корневая нота: '+NOTE_N[((s.rootPitch%12)+12)%12]+' · KEYS использует эту ноту.':'Нажмите, чтобы определить основную ноту звука';
+  if(s&&s.pitchDetectBase)renderDetectedPitch(s);else $('#pitchInfo').textContent=s&&Number.isFinite(s.rootPitch)?'Сохранённая корневая нота: '+NOTE_N[((s.rootPitch%12)+12)%12]+' · KEYS использует эту ноту.':'Нота не определена';
   ['gate','loop','reverse'].forEach(k=>{$('#'+({gate:'gateBtn',loop:'loopBtn',reverse:'revBtn'})[k]).classList.toggle('on',!!(s&&s[k]));});
   $$('#busSeg button').forEach(b=>{const n=+b.dataset.bus,bs=(s&&s.buses)||[];b.classList.toggle('on',!!s&&(n===0?bs.length===0:bs.includes(n)));});$$('#chokeSeg button').forEach(b=>b.classList.toggle('on',!!s&&(s.choke|0)===+b.dataset.ch));$('#cutSelfBtn').textContent='CUT ITSELF: '+(s&&s.cutSelf===false?'ВЫКЛ':'ВКЛ');$('#cutSelfBtn').classList.toggle('on',!s||s.cutSelf!==false);
   $$('#outModeSeg button').forEach(b=>{b.classList.toggle('on',!!s&&(s.outputMode||'stereo')===b.dataset.out);b.disabled=!s;});
@@ -1843,16 +1861,53 @@ function wrapEditorRange(parent,startEl,endEl,title,open){
   if(!startEl||!endEl)return;
   const kids=Array.from(parent.children),a=kids.findIndex(x=>x===startEl||x.contains(startEl)),b=kids.findIndex(x=>x===endEl||x.contains(endEl));
   if(a<0||b<a)return;
-  const d=document.createElement('details');d.className='ux-fold';d.open=!!open;
+  const d=document.createElement('details');d.className='ux-fold';d.open=!!open;d.addEventListener('toggle',()=>{if(d.open){try{drawWave();drawChopWave();}catch(e){}}});
   const sum=document.createElement('summary');sum.textContent=title;
-  const hint=document.createElement('small');hint.textContent='нажмите, чтобы '+(open?'свернуть':'раскрыть');sum.appendChild(hint);d.appendChild(sum);
+  d.appendChild(sum);
   parent.insertBefore(d,kids[a]);for(let i=a;i<=b;i++)d.appendChild(kids[i]);
 }
+let uxTipN=0;
+/* Одна кнопка «?» на заголовок; все описания скрыты внутри и раскрываются по нажатию */
+function uxAttach(host,node,after,mode){
+  let btn=host._uxBtn;
+  if(!btn){
+    btn=document.createElement('button');btn.type='button';btn.className='ux-help'+(mode==='over'?' ux-over':'');btn.textContent='?';
+    btn.setAttribute('aria-label','Показать пояснение');btn.setAttribute('aria-expanded','false');
+    const tip=document.createElement('div');tip.className='ux-tip';tip.id='uxtip'+(++uxTipN);btn.setAttribute('aria-controls',tip.id);
+    btn._tip=tip;tip._btn=btn;host._uxBtn=btn;if(mode==='over')host.classList.add('ux-host');
+    if(host.classList&&host.classList.contains('lbl'))host.classList.add('ux-lblhost');
+    host.appendChild(btn);(after||host).insertAdjacentElement('afterend',tip);
+    btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!tip.classList.contains('show');
+      document.querySelectorAll('.ux-tip.show').forEach(x=>{x.classList.remove('show');if(x._btn)x._btn.setAttribute('aria-expanded','false');});
+      if(on){tip.classList.add('show');btn.setAttribute('aria-expanded','true');}});
+  }
+  btn._tip.appendChild(node);
+}
+/* ищем заголовок рядом: красная плашка .lbl выше по тому же блоку */
+function uxHostFor(el,anchor){
+  if(el&&el.classList.contains('lbl'))return{host:el,after:el.closest('.chop-heading')||el};
+  let x=el||anchor;
+  while(x&&x.parentElement&&!x.parentElement.matches('.panel,.tab,details,.chop-card,.wave-fine-controls,.editor-wave-card,body'))x=x.parentElement;
+  let p=x&&x.previousElementSibling,n=0;
+  while(p&&n<14){if(p.matches('details,section,.panel'))break;if(p.classList.contains('lbl'))return{host:p,after:p};p=p.previousElementSibling;n++;}
+  const row=el&&el.closest('.row');
+  if(row&&row.children.length===1)return{host:row,after:row,mode:'over'};
+  const line=document.createElement('div');line.className='ux-helpline';(anchor||el).insertAdjacentElement('beforebegin',line);
+  return{host:line,after:line};
+}
 function addHelp(target,copy){
-  const el=$(target);if(!el)return;const host=el.previousElementSibling&&el.previousElementSibling.classList.contains('lbl')?el.previousElementSibling:el;if(host.querySelector('.ux-help'))return;
-  const b=document.createElement('button');b.type='button';b.className='ux-help';b.textContent='?';b.setAttribute('aria-label','Пояснение');
-  const tip=document.createElement('div');tip.className='ux-tip';tip.textContent=copy;
-  b.addEventListener('click',()=>{tip.classList.toggle('show');});host.appendChild(b);host.appendChild(tip);
+  const el=$(target);if(!el)return;const p=document.createElement('p');p.textContent=copy;
+  const r=uxHostFor(el,el);uxAttach(r.host,p,r.after,r.mode);
+}
+function foldHints(){
+  Array.from(document.querySelectorAll('p.hint,.chop-tip')).forEach(h=>{
+    if(h.closest('.ux-tip')||/^Песня пуста/.test(h.textContent))return;
+    const sel=h.getAttribute('data-help-for'),el=sel?document.querySelector(sel):null,r=uxHostFor(el,h);
+    uxAttach(r.host,h,r.after,r.mode);
+  });
+  const cap=$('.ptn-grid-caption'),gm=$('#gridModeHint'),gt=$('#gridModeTitle');if(cap&&gm&&gt)uxAttach(gt,gm,cap);
+  const fine=$('.fine-title'),fs=fine&&fine.querySelector('small');if(fs)uxAttach(fine,fs,fine);
+  const sub=$('.chop-heading .editor-sub'),cl=$('.chop-heading .lbl');if(sub&&cl)uxAttach(cl,sub,cl.closest('.chop-heading'));
 }
 function enhanceUX(){
   const editor=$('#tab-edit');
@@ -1861,18 +1916,22 @@ function enhanceUX(){
   const chopStart=kids[ci];
   wrapEditorRange(editor,directFor('#wave'),directFor('#audBtn'),'01 · ВОЛНА И ОБРЕЗКА',true);
   wrapEditorRange(editor,directFor('#gateBtn'),directFor('#lvl'),'02 · РЕЖИМ ПЭДА И МАРШРУТИЗАЦИЯ',false);
-  wrapEditorRange(editor,directFor('#ptVal'),directFor('[data-pt]'),'03 · ТОНАЛЬНОСТЬ',false);
+  {const pdRow=directFor('#pitchDetect'),pInfo=$('#pitchInfo'),ptRow=directFor('#ptVal');if(pdRow&&pInfo&&ptRow){editor.insertBefore(pdRow,ptRow);editor.insertBefore(pInfo,ptRow);}}
+  {const ph=Array.from(editor.children).find(x=>x.matches&&x.matches('p.hint')&&/ДЛИНА: СОХРАНЯТЬ/.test(x.textContent));wrapEditorRange(editor,directFor('#pitchDetect'),ph||directFor('[data-pt]'),'03 · ТОНАЛЬНОСТЬ',false);}
   wrapEditorRange(editor,directFor('#bpmInfo'),directFor('#tmUp'),'04 · TIME MODIFY',false);
   const afterGroups=Array.from(editor.children);const chopEnd=directFor('#delBtn');
   wrapEditorRange(editor,chopStart,chopEnd,'05 · CHOP И ЭКСПОРТ',false);
-  addHelp('#fxSlots','BUS 1–8 — независимые цепочки эффектов для назначенных пэдов. MASTER действует на общий выход. Сначала выберите шину, затем эффект.');
+  addHelp('#fxSlots','У каждой шины свой эффект. BUS 1–8 — независимые цепочки эффектов для назначенных пэдов. MASTER действует на общий выход. Сначала выберите шину, затем эффект.');
   addHelp('#fxBtns','Выберите тип эффекта для активной шины. Для MFX листайте список стрелками ниже.');
-  addHelp('#kyScale','Мажор, минор и пентатоника ограничивают ноты пэдов выбранным ладом. Хроматический режим использует все полутона.');
+  addHelp('#kyScale','Один звук играет на всех пэдах в разных тональностях. Мажор, минор и пентатоника ограничивают ноты пэдов выбранным ладом. Хроматический режим использует все полутона.');
   addHelp('#gradeSeg','STANDARD — максимальное качество. LONG — экономит память. LO-FI — характерное снижение частоты дискретизации.');
   addHelp('#srcSeg','EXT IN записывает внешний источник через микрофон/вход. RESAMPLE записывает звук самого СПЕКТР-303 вместе с эффектами.');
   addHelp('#busSeg','DRY — без эффектов. BUS 1–8 отправляют звук на соответствующие шины. Можно включить несколько шин одновременно.');
   addHelp('#chokeSeg','Пэды с одинаковой группой CHOKE (A–D) обрывают звучание друг друга. «—» — функция отключена.');
-  addHelp('#tmSeg','OFF — исходная длительность. PTN — подгонка под темп паттерна. BPM — подгонка под заданный темп.');
+  addHelp('#chopSegs','Тап по части выбирает её на волне и проигрывает. Подпись вида «→B2» показывает, на какой пэд часть уже положена.');
+  addHelp('#chopMap','Тап по пэду кладёт на него выбранную часть сразу. Исходный пэд заблокирован; занятые пэды перезаписываются, «ОТМЕНА» вернёт.');
+  addHelp('#tmSeg','Меняет темп без смены высоты. OFF — исходная длительность. PTN — подгонка под темп паттерна. BPM — подгонка под заданный темп.');
+  foldHints();
   $$('.pad[data-i]').forEach((el,i)=>{const s=S.samples[S.bank*8+i];if(s){const p=el.querySelector('.pf');if(p&&!p.textContent.trim())p.textContent='ГОТОВ';}});
   $('#globalUndo').addEventListener('click',undoLast);
   $$('.group-nav button').forEach(b=>b.addEventListener('click',()=>setNavGroup(b.dataset.group)));
@@ -2427,7 +2486,7 @@ function libSet(list,label){
   lib.all.forEach(x=>{if(x.file)x.size=x.file.size;});
   lib.all.sort((a,b)=>a.path.localeCompare(b.path,undefined,{numeric:true}));
   lib.cur=null;lib.buf=null;lib.peaks=null;lib.tok++;pvStop();libFilter();
-  libStatus(lib.all.length?label+': аудиофайлов '+lib.all.length+'. Нажмите на файл — он сразу зазвучит':'Аудиофайлов не найдено');
+  libStatus(lib.all.length?label+': аудиофайлов '+lib.all.length:'Аудиофайлов не найдено');
 }
 function libFilter(keep){
   if(keep!==true)lib.limit=400;
@@ -2532,7 +2591,7 @@ async function libOpenDir(h){
     if(out.my!==lib.scan)return;
     out.sort((a,b)=>a.path.localeCompare(b.path,undefined,{numeric:true}));
     libFilter();
-    libStatus(out.length?'Папка «'+h.name+'»: аудиофайлов '+out.length+'. Нажмите на файл — он сразу зазвучит':'В папке «'+h.name+'» аудиофайлов не найдено');
+    libStatus(out.length?'Папка «'+h.name+'»: аудиофайлов '+out.length:'В папке «'+h.name+'» аудиофайлов не найдено');
   }catch(e){if(out.my===lib.scan){libFilter();libStatus('Не удалось прочитать папку');}}
 }
 function libOpen(){libBtns();libMark();libRender();}
