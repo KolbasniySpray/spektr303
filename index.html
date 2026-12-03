@@ -220,7 +220,11 @@ body{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env
 .lcd canvas{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none}
 .lcd .l1,.lcd .l2{position:relative}
 .pad[data-i].pl{box-shadow:0 1px 0 #000,0 3px 6px #0008,0 0 calc(var(--lv,0)*28px) calc(var(--lv,0)*7px) var(--bc,#ff5a5a)!important;filter:brightness(calc(.93 + var(--lv,0)*.3))}
-@media (pointer:coarse){input[type=range]{pointer-events:none}}
+@media (pointer:coarse){
+  input[type=range]{pointer-events:none}
+  /* CHOP/редакторские полосы прокрутки должны оставаться доступными на сенсорном экране */
+  #chopPan,#wvPan{pointer-events:auto;touch-action:pan-x}
+}
 html,body{touch-action:pan-y}
 footer{color:#5a5750}
 .top{justify-content:flex-start}
@@ -526,11 +530,14 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
       <div class="chop-tools"><button id="chopAdd">＋ МАРКЕР</button><button id="chopRemove">− УДАЛИТЬ ВЫБРАННЫЙ</button><button id="chopClear" style="grid-column:1/-1">СБРОСИТЬ ВСЕ МАРКЕРЫ</button></div>
       <details class="chop-auto"><summary>✦ АВТО-МАРКЕРЫ</summary>
         <button id="chopAuto" class="big">✦ РАССТАВИТЬ МАРКЕРЫ АВТОМАТИЧЕСКИ</button>
-        <div class="row"><button id="chopRhythm" class="on">РИТМ: ВКЛ</button></div>
-        <p class="hint" data-help-for="#chopRhythm">РИТМ: ВКЛ — приложение определяет темп и ставит маркеры по сетке долей, лишние удары вне сетки отбрасываются. ВЫКЛ — маркеры на все найденные удары подряд.</p>
+        <div class="row"><button id="chopRhythm" class="on">РЕЖИМ: РИТМ</button></div>
+        <p class="hint" data-help-for="#chopRhythm">РИТМ — сетка долей с адаптацией темпа. БЕЗ РИТМА — отдельный режим: маркер на каждую обнаруженную атаку.</p>
         <div class="lbl">ШАГ СЕТКИ В РИТМЕ</div>
         <div class="seg3" id="chopStep" style="grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))"><button data-l="0" class="on">АВТО</button><button data-l="0.25">1/1</button><button data-l="0.5">1/2</button><button data-l="1">1/4</button><button data-l="2">1/8</button><button data-l="4">1/16</button><button data-l="8">1/32</button></div>
-        <p class="hint" data-help-for="#chopStep">АВТО — шаг подбирается сам по ритму и чувствительности. 1/4 — по долям, 1/8 и 1/16 — мельче. С выбранным шагом маркеры идут на каждый шаг сетки и прижимаются к ближайшей атаке.</p>
+        <p class="hint" data-help-for="#chopStep">АВТО — шаг подбирается по атакам. Сетка строится целиком, затем маркеры притягиваются к близким атакам; пустые позиции сохраняются.</p>
+        <div class="lbl">ФАЗА СЕТКИ</div>
+        <input type="range" id="chopPhase" min="-100" max="100" value="0" aria-label="Фаза сетки">
+        <p class="hint" data-help-for="#chopPhase">Сдвиг сетки относительно найденного пульса. Меняет фазу, но не границы исходного семпла.</p>
         <div class="lbl">ЧУВСТВИТЕЛЬНОСТЬ</div>
         <input type="range" id="chopSens" min="0" max="100" value="55" aria-label="Чувствительность автомаркеров">
         <p class="hint" data-help-for="#chopSens">Меньше — только крупные доли, больше — мелкие и все удары. Ползунок пересчитывает маркеры, пока вы не двигали их руками.</p>
@@ -1160,12 +1167,33 @@ function playable(s){
   const out=ctx.createBuffer(n,ch[0].length,sr);ch.forEach((arr,c)=>out.copyToChannel(arr,c));
   s.cache={key,buf:out};return out;
 }
-function stopVoice(v,fade,at){const t=Math.max(at||0,ctx.currentTime);try{v.g.gain.setTargetAtTime(0,t,(fade||.02)/3);v.src.stop(t+(fade||.02)*2);}catch(e){}}
+function stopVoice(v,fade,at){
+  if(!v||!ctx)return;
+  const t=Math.max(at||0,ctx.currentTime),d=Math.max(.006,fade||.02);
+  try{
+    const p=v.g.gain;
+    p.cancelScheduledValues(t);
+    p.setValueAtTime(p.value,t);
+    p.linearRampToValueAtTime(0,t+d);
+  }catch(e){}
+  try{v.src.stop(t+d+.002);}catch(e){}
+}
 function killSlot(slot,fade,at,note){for(let k=active.length-1;k>=0;k--)if(active[k].slot===slot&&(note===undefined||active[k].note===note)){stopVoice(active[k],fade,at);active.splice(k,1);}}
+function chokeGroup(group,exceptSlot,at){
+  if(!group)return;
+  for(let k=active.length-1;k>=0;k--){
+    const v=active[k];
+    if(v.slot!==exceptSlot&&v.choke===group){
+      stopVoice(v,.012,at);
+      active.splice(k,1);
+    }
+  }
+}
 function trigger(slot,when,opts){
   opts=opts||{};const s=S.samples[slot];if(!ctx||!s)return null;
-  const t=Math.max(when||0,ctx.currentTime);if(s.cutSelf!==false)killSlot(slot,.01,t,opts.semi);
-  if(s.choke)for(let k=active.length-1;k>=0;k--){const o=active[k],so=S.samples[o.slot];if(o.slot!==slot&&so&&so.choke===s.choke){stopVoice(o,.01,t);active.splice(k,1);}}
+  const t=Math.max(when||0,ctx.currentTime),group=Number(s.choke)||0;
+  if(s.cutSelf!==false)killSlot(slot,.01,t,opts.semi);
+  chokeGroup(group,slot,t);
   const src=ctx.createBufferSource();src.buffer=playable(s);src.playbackRate.value=pitchRate(s)*(opts.semi?Math.pow(2,opts.semi/12):1);src.loop=s.loop;
   const g=G(s.level*clamp(Number.isFinite(+opts.velocity)?+opts.velocity:1,0,1)),nodes=[];
   if(s.outputMode==='mono'&&src.buffer.numberOfChannels>1){
@@ -1173,7 +1201,7 @@ function trigger(slot,when,opts){
     src.connect(split);split.connect(l,0);split.connect(r,1);l.connect(sum);r.connect(sum);sum.connect(g);nodes.push(split,l,r,sum);
   }else src.connect(g);
   routeSends(g,s);src.start(t);
-  const v={src,g,nodes,slot,t,note:opts.semi};active.push(v);
+  const v={src,g,nodes,slot,t,note:opts.semi,choke:group};active.push(v);
   src.onended=()=>{const k=active.indexOf(v);if(k>=0)active.splice(k,1);try{g.disconnect();}catch(e){}nodes.forEach(n=>{try{n.disconnect();}catch(e){}});};
   while(active.length>8)stopVoice(active.shift(),.01);
   if(opts.dur)stopVoice(v,.02,t+opts.dur);
@@ -1426,7 +1454,7 @@ function chopNovelty(s){
   const buf=s.buf,sr=buf.sampleRate,nc=buf.numberOfChannels,a=Math.max(0,Math.floor(s.start*sr)),b=Math.min(buf.length,Math.floor(s.end*sr));
   if(chopNov&&chopNov.buf===buf&&chopNov.a===a&&chopNov.b===b)return chopNov;
   const len=b-a;let N=1024;while(N<sr*.02)N*=2;const hop=N>>2;
-  if(len<N*2)return chopNov={buf,a,b,sr,N,hop,f:new Float32Array(0),mono:null};
+  if(len<N*2)return chopNov={buf,a,b,sr,N,hop,f:new Float32Array(0),bands:[],mono:null};
   const mono=new Float32Array(len);for(let c=0;c<nc;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[a+i]/nc;}
   const win=new Float32Array(N),rev=new Uint32Array(N),cosT=new Float32Array(N/2),sinT=new Float32Array(N/2),bits=Math.log2(N);
   for(let i=0;i<N;i++){win[i]=.5-.5*Math.cos(TAU*i/N);let r=0;for(let q=0;q<bits;q++)if(i&(1<<q))r|=1<<(bits-1-q);rev[i]=r;}
@@ -1434,37 +1462,43 @@ function chopNovelty(s){
   const re=new Float32Array(N),im=new Float32Array(N),lo0=hz=>Math.floor(hz*N/sr);
   const fft=()=>{for(let i=0;i<N;i++){const j=rev[i];if(j>i){let x=re[i];re[i]=re[j];re[j]=x;x=im[i];im[i]=im[j];im[j]=x;}}
     for(let size=2;size<=N;size<<=1){const half=size>>1,step=N/size;for(let i=0;i<N;i+=size)for(let j=0,k=0;j<half;j++,k+=step){const wr=cosT[k],wi=sinT[k],u=i+j,v=u+half,tr=re[v]*wr-im[v]*wi,ti=re[v]*wi+im[v]*wr;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;}}};
-  const F=Math.floor((len-N)/hop)+1,f=new Float32Array(F),fb=[new Float32Array(F),new Float32Array(F),new Float32Array(F)],bLo=Math.max(lo0(30),2),bMid=lo0(250),bHi=lo0(2500),lo=Math.max(1,Math.floor(30*N/sr)),hi=Math.min(N/2-2,Math.floor(12000*N/sr));
+  const F=Math.floor((len-N)/hop)+1,fb=[new Float32Array(F),new Float32Array(F),new Float32Array(F)],bMid=lo0(250),bHi=lo0(2500),lo=Math.max(1,Math.floor(30*N/sr)),hi=Math.min(N/2-2,Math.floor(12000*N/sr));
   let prev=new Float32Array(N/2+1),cur=new Float32Array(N/2+1);
   for(let k=0;k<F;k++){
     const o=k*hop;for(let i=0;i<N;i++){re[i]=mono[o+i]*win[i];im[i]=0;}fft();
     for(let q=lo-1;q<=hi+1;q++)cur[q]=Math.log1p(Math.sqrt(re[q]*re[q]+im[q]*im[q])*4/N*500);
-    if(k>0){for(let q=lo;q<=hi;q++){const d=cur[q]-Math.max(prev[q-1],prev[q],prev[q+1]);if(d>0)fb[q<bMid?0:q<bHi?1:2][k]+=d;}}
+    if(k>0)for(let q=lo;q<=hi;q++){const d=cur[q]-Math.max(prev[q-1],prev[q],prev[q+1]);if(d>0)fb[q<bMid?0:q<bHi?1:2][k]+=d;}
     const x=prev;prev=cur;cur=x;
   }
-  const pb=fb.map(x=>{const s2=Float32Array.from(x).sort();return s2[Math.min(F-1,Math.floor(F*.98))]||0;}),pm=Math.max(...pb,1e-9);
-  for(let k=0;k<F;k++){let v=0;for(let q=0;q<3;q++){const d=Math.max(pb[q],.15*pm);v+=fb[q][k]/d;}f[k]=v/3;}
-  return chopNov={buf,a,b,sr,N,hop,f,mono};
+  // Normalize each frequency band independently so loud hats cannot bury the kick (or vice versa).
+  const norm=fb.map(x=>{const z=Float32Array.from(x).sort();return Math.max(1e-8,z[Math.min(F-1,Math.floor(F*.985))]||0);});
+  const bands=fb.map((x,q)=>{const y=new Float32Array(F),scale=norm[q];for(let k=0;k<F;k++)y[k]=Math.min(1.5,x[k]/scale);return y;});
+  const f=new Float32Array(F);
+  for(let k=0;k<F;k++)f[k]=bands[0][k]*.48+bands[1][k]*.32+bands[2][k]*.20;
+  return chopNov={buf,a,b,sr,N,hop,f,bands,mono};
 }
 function chopPick(s,max,sens){
   const nov=chopNovelty(s),f=nov.f,F=f.length;if(F<4||!nov.mono)return[];
   sens=clamp(Number.isFinite(sens)?sens:.55,0,1);
   const sr=nov.sr,hop=nov.hop,N=nov.N,mono=nov.mono,len=mono.length,a1=1-sens;
-  const sorted=Float32Array.from(f).sort(),p=sorted[Math.min(F-1,Math.floor(F*.98))];if(!(p>1e-6))return[];
+  const sorted=Float32Array.from(f).sort(),p=sorted[Math.min(F-1,Math.floor(F*.985))];if(!(p>1e-6))return[];
   const pre=new Float64Array(F+1);for(let k=0;k<F;k++)pre[k+1]=pre[k]+f[k]/p;
-  const W=Math.max(2,Math.round(.12*sr/hop)),P=Math.max(1,Math.round(.03*sr/hop)),gap=Math.max(2,Math.round((.12-.085*sens)*sr/hop));
+  const W=Math.max(2,Math.round(.10*sr/hop)),P=Math.max(1,Math.round(.025*sr/hop)),gap=Math.max(2,Math.round((.105-.075*sens)*sr/hop));
   const cand=[];
-  for(let k=1;k<F;k++){
+  for(let k=1;k<F-1;k++){
     const v=f[k]/p,k0=Math.max(0,k-W),k1=Math.min(F,k+W+1),lm=(pre[k1]-pre[k0])/(k1-k0);
-    if(v<=lm*(1+1.5*a1)+.04+.5*a1*a1)continue;
-    let ok=true;for(let q=Math.max(0,k-P);q<=Math.min(F-1,k+P);q++){if(q<k&&f[q]>f[k]||q>k&&f[q]>=f[k]){ok=false;break;}}
-    if(ok)cand.push([k,f[k]]);
+    if(v<=lm*(1+1.15*a1)+.035+.38*a1*a1)continue;
+    let ok=true;for(let q=Math.max(0,k-P);q<=Math.min(F-1,k+P);q++)if((q<k&&f[q]>f[k])||(q>k&&f[q]>=f[k])){ok=false;break;}
+    if(!ok)continue;
+    const bv=nov.bands.map(b=>b[k]),band=bv.indexOf(Math.max(...bv));
+    cand.push({k,v:f[k]/p,band,bandStrength:bv[band]});
   }
-  cand.sort((x,y)=>y[1]-x[1]);const pick=[];
-  for(const c of cand){if(pick.length>=max)break;if(pick.every(q=>Math.abs(q-c[0])>=gap))pick.push(c[0]);}
+  // Greedy non-maximum suppression keeps the strongest local transient.
+  cand.sort((x,y)=>y.v-x.v);const pick=[];
+  for(const c of cand){if(pick.length>=max)break;if(pick.every(q=>Math.abs(q.k-c.k)>=gap))pick.push(c);}
   const m1=Math.max(1,Math.round(sr*.001)),out=[];
-  pick.sort((x,y)=>x-y).forEach(k=>{
-    const lo=Math.max(m1,k*hop-(N>>1)),hi=Math.min(len-m1-1,k*hop+N+hop);if(hi-lo<8)return;
+  pick.sort((x,y)=>x.k-y.k).forEach(c=>{
+    const k=c.k,lo=Math.max(m1,k*hop-(N>>1)),hi=Math.min(len-m1-1,k*hop+N+hop);if(hi-lo<8)return;
     const env=new Float32Array(hi-lo+1);let sum=0;for(let i=lo-m1;i<=lo+m1;i++)sum+=Math.abs(mono[i]);
     for(let i=lo;i<=hi;i++){env[i-lo]=sum/(2*m1+1);const add=i+m1+1,sub=i-m1;if(add<len)sum+=Math.abs(mono[add]);if(sub>=0)sum-=Math.abs(mono[sub]);}
     let pk=0;for(let i=1;i<env.length;i++)if(env[i]>env[pk])pk=i;
@@ -1472,53 +1506,105 @@ function chopPick(s,max,sens){
     let idx=lo+i-Math.round(sr*.001);const z0=Math.max(1,idx-m1*2),z1=Math.min(len-2,idx+m1*2);let best=-1,bd=1e9;
     for(let q=z0;q<=z1;q++)if(mono[q]<=0&&mono[q+1]>0&&Math.abs(q-idx)<bd){bd=Math.abs(q-idx);best=q;}
     if(best>=0)idx=best;
-    const tm=(nov.a+idx)/sr;if(tm>s.start+.01&&tm<s.end-.01)out.push({t:tm,v:f[k]/p,k,idx});
+    const tm=(nov.a+idx)/sr;if(tm>s.start+.004&&tm<s.end-.004)out.push({t:tm,v:c.v,band:c.band,bandStrength:c.bandStrength,k,idx});
   });
-  const res=[];out.sort((x,y)=>x.t-y.t).forEach(o=>{const l=res[res.length-1];if(!l||o.t-l.t>.03)res.push(o);else if(o.v>l.v)res[res.length-1]=o;});
+  const res=[];out.sort((x,y)=>x.t-y.t).forEach(o=>{const l=res[res.length-1];if(!l||o.t-l.t>.028)res.push(o);else if(o.v>l.v)res[res.length-1]=o;});
   return res;
 }
 function detectOnsets(s,max,sens){return chopPick(s,max,sens).map(o=>o.t);}
-/* Tempo + beat grid from the novelty curve; loop-length-aware */
+
+/* Robust pulse estimation: full-clip autocorrelation chooses tempo and phase;
+   a gently varying beat tracker follows local drift without treating every hit as a beat. */
 function chopGrid(nov){
-  const f=nov.f,F=f.length,fs=nov.sr/nov.hop,D=(nov.b-nov.a)/nov.sr;if(F<16)return null;
-  const sorted=Float32Array.from(f).sort(),p=sorted[Math.min(F-1,Math.floor(F*.98))];if(!(p>1e-6))return null;
-  const fn=new Float32Array(F);for(let k=0;k<F;k++)fn[k]=Math.min(1.5,f[k]/p);
-  const score=(bpm,ph)=>{const per=60/bpm*fs;let sum=0,c=0;for(let x=ph;x<F-1;x+=per){const i=Math.round(x);if(i<0)continue;let m=fn[i];if(i>0&&fn[i-1]>m)m=fn[i-1];if(i+1<F&&fn[i+1]>m)m=fn[i+1];sum+=m;c++;}return c>=2?sum/c:0;};
-  let anchor=0;for(let k=2;k<F;k++)if(fn[k]>.5){anchor=k;break;}
-  const cands=[];for(let b=60;b<=190;b+=.5)cands.push([b,1,false]);
-  if(D>1)for(let B=2;B<=256;B++){const b=60*B/D;if(b>=60&&b<=190)cands.push([b,1.25,true]);}
+  const f=nov.f,F=f.length,fs=nov.sr/nov.hop;if(F<24)return null;
+  const mean=f.reduce((a,b)=>a+b,0)/F,env=new Float32Array(F);
+  for(let i=0;i<F;i++)env[i]=Math.max(0,f[i]-mean*.65);
+  const minLag=Math.max(2,Math.floor(60/190*fs)),maxLag=Math.min(F>>1,Math.ceil(60/55*fs));
+  let candidates=[];
+  for(let lag=minLag;lag<=maxLag;lag++){
+    let sum=0,aa=0,bb=0,n=F-lag;
+    for(let i=0;i<n;i++){sum+=env[i]*env[i+lag];aa+=env[i]*env[i];bb+=env[i+lag]*env[i+lag];}
+    const corr=sum/Math.sqrt(Math.max(1e-12,aa*bb));
+    // Give octave-related alternatives a fair chance, but lightly prefer plausible pulse periods.
+    const bpm=60*fs/lag,prior=Math.exp(-.5*Math.pow(Math.log2(bpm/112)/1.05,2));
+    candidates.push({lag,bpm,corr,score:corr*(.86+.14*prior)});
+  }
+  // Resolve the common half-tempo ambiguity: if the half-period also has strong periodic evidence, prefer the faster pulse.
+  const corrAt=new Map(candidates.map(c=>[c.lag,c.corr]));
+  candidates=candidates.filter(c=>!(c.lag/2>=minLag && c.bpm<=95 && (corrAt.get(Math.round(c.lag/2))||0)>=c.corr*.55));
+  candidates.sort((a,b)=>b.score-a.score);
+  const top=candidates.slice(0,8);if(!top.length||top[0].score<.055)return null;
   let best=null;
-  cands.forEach(([bpm,bonus,loop])=>{
-    const per=60/bpm*fs,w=Math.exp(-.5*Math.pow(Math.log2(bpm/115)/.7,2)),lag=nov.N*.75/nov.hop,p0=((per-lag)%per+per)%per,phs=[p0,anchor%per];
-    for(let q=1;q<7;q++)phs.push(per*q/7);
-    phs.forEach((ph,qi)=>{const sc=score(bpm,ph)*w*bonus*(loop&&qi===0?1.08:1);if(!best||sc>best.sc)best={sc,bpm,ph,loop};});
-  });
+  for(const c of top){
+    const period=c.lag,step=period;
+    for(let ph=0;ph<period;ph+=Math.max(1,Math.floor(period/48))){
+      let score=0,count=0;
+      for(let x=ph;x<F;x+=step){let v=env[Math.round(x)]||0;for(let d=-1;d<=1;d++)v=Math.max(v,env[Math.round(x)+d]||0);score+=v;count++;}
+      const val=count?score/count:0;
+      if(!best||val*c.score>best.score)best={score:val*c.score,lag:period,ph,bpm:c.bpm};
+    }
+  }
   if(!best)return null;
-  if(!best.loop){const pw=bpm=>Math.exp(-.5*Math.pow(Math.log2(bpm/115)/.7,2));let bs=score(best.bpm,best.ph)*pw(best.bpm),bb=best.bpm,bp=best.ph;const b0=best.bpm,p0=best.ph;for(let bpm=b0-.6;bpm<=b0+.6;bpm+=.05)for(let d=-1;d<=1;d+=.25){const sc=score(bpm,p0+d)*pw(bpm);if(sc>bs){bs=sc;bb=bpm;bp=p0+d;}}best={...best,bpm:bb,ph:bp};}
-  return {bpm:best.bpm,ph:best.ph,loop:best.loop};
+  return {bpm:best.bpm,period:best.lag*nov.hop/nov.sr,phase:best.ph*nov.hop/nov.sr,confidence:best.score};
 }
-function chopRhythm(s,sens,fixedL){
+function chopRhythm(s,sens,fixedL,phaseShift){
   const nov=chopNovelty(s);if(!nov.mono)return null;sens=clamp(Number.isFinite(sens)?sens:.55,0,1);
-  const raw=chopPick(s,255,clamp(sens*.6+.4,0,1));if(raw.length<2)return null;
+  const raw=chopPick(s,512,clamp(.45+sens*.45,0,1));if(raw.length<2)return null;
   const g=chopGrid(nov);if(!g)return null;
-  const sr=nov.sr,hop=nov.hop,period=60/g.bpm;
-  const strong=raw.filter(o=>o.v>=.35),base=strong.length>=3?strong:raw;
-  const dl=base.map(o=>o.idx-o.k*hop).sort((x,y)=>x-y),med=dl[dl.length>>1];
-  const t0=(nov.a+g.ph*hop+med)/sr;
-  const grid=L=>{const st=period/L,out=[];for(let m=Math.ceil((s.start-t0)/st);;m++){const tm=t0+m*st;if(tm>=s.end)break;out.push(tm);}return out;};
-  const nearest=(arr,x)=>{let b=1e9;arr.forEach(y=>{b=Math.min(b,Math.abs(y-x));});return b;};
-  const cov=L=>{const gr=grid(L),tol=Math.min(.04,period/L*.3);return base.filter(o=>nearest(gr,o.t)<=tol).length/base.length;};
-  let L=cov(1)>=.8?1:cov(2)>=.8?2:4;
-  if(fixedL)L=fixedL;else if(sens<.33)L=1;else if(sens>.66)L=Math.max(L,2);
-  const st=period/L,tol=Math.min(.04,st*.3),marks=[];
-  grid(L).forEach(gt=>{
-    if(gt<=s.start+.01||gt>=s.end-.01)return;
-    let b=null;raw.forEach(o=>{if(Math.abs(o.t-gt)<=tol&&(!b||o.v>b.v))b=o;});
-    if(b)marks.push(b.t);else if(L<=1||fixedL)marks.push(gt);
-  });
-  if(sens>.9&&!fixedL)raw.forEach(o=>marks.push(o.t));
-  marks.sort((x,y)=>x-y);const res=[];marks.forEach(x=>{if(x>s.start+.01&&x<s.end-.01&&(!res.length||x-res[res.length-1]>.03))res.push(x);});
-  return {marks:res,bpm:g.bpm,level:L,loop:g.loop};
+  const duration=s.end-s.start,period0=g.period;if(!(period0>.2&&period0<1.1))return null;
+  // Establish an absolute phase from the entire clip, not from its first detected transient.
+  let phase=s.start+g.phase+(phaseShift||0)*period0*.5;
+  while(phase>s.start)phase-=period0;
+  while(phase<=s.start-period0)phase+=period0;
+  const beats=[phase];let period=period0,lastObs=null,misses=0;
+  const minPeriod=60/190,maxPeriod=60/55;
+  for(let n=0;n<Math.ceil(duration/period0)+4;n++){
+    const prev=beats[beats.length-1],pred=prev+period;if(pred>=s.end+period*.2)break;
+    const tol=Math.min(period*.22,Math.max(.035,period*.12));
+    let hit=null,best=-1e9;
+    for(const o of raw){const err=o.t-pred;if(Math.abs(err)>tol)continue;
+      // Bass and mid-band transients carry more pulse evidence than isolated high hats.
+      const bandWeight=o.band===0?1.12:o.band===1?1:.72;
+      const score=Math.log1p(o.v)*bandWeight-Math.abs(err)/tol*1.35;
+      if(score>best){best=score;hit=o;}
+    }
+    let next=pred;
+    if(hit){
+      const err=hit.t-pred;
+      // Correct phase modestly; update period only when successive observations agree.
+      next=pred+err*.38;misses=0;
+      if(lastObs){const observed=hit.t-lastObs;if(observed>period*.72&&observed<period*1.28)period=clamp(period*.88+observed*.12,minPeriod,maxPeriod);}
+      lastObs=hit.t;
+    }else misses++;
+    if(next<=prev+.08)next=prev+period;
+    beats.push(next);
+  }
+  if(beats.length<3)return null;
+  let L=fixedL||0;
+  if(!L){
+    const coverage=div=>{let hit=0;for(const o of raw){const q=(o.t-phase)/period0*div;if(Math.abs(q-Math.round(q))<.16)hit++;}return hit/raw.length;};
+    L=coverage(1)>=.62?1:coverage(2)>=.62?2:4;
+    if(sens>.78)L=Math.max(L,4);
+  }
+  const marks=[],used=new Set();
+  // Use the locally tracked beat intervals, so gradual tempo drift is reflected in later bars.
+  const skip=L<1?Math.max(1,Math.round(1/L)):1,subdiv=L>=1?Math.max(1,Math.round(L)):1;
+  for(let bi=0;bi<beats.length-1;bi+=skip){
+    const bj=Math.min(beats.length-1,bi+skip),aBeat=beats[bi],bBeat=beats[bj],stepDur=(bBeat-aBeat)/subdiv;
+    const snapTol=Math.min(stepDur*.24,Math.max(.018,stepDur*.18));
+    for(let sj=0;sj<subdiv;sj++){
+      const gt=aBeat+(bBeat-aBeat)*sj/subdiv;if(gt<=s.start+.004||gt>=s.end-.004)continue;
+      let hit=null,score=-1e9;
+      for(let oi=0;oi<raw.length;oi++){if(used.has(oi))continue;const o=raw[oi],err=Math.abs(o.t-gt);if(err>snapTol)continue;
+        const bw=o.band===0?1.1:o.band===1?1:.72,sc=Math.log1p(o.v)*bw-err/snapTol*1.5;
+        if(sc>score){score=sc;hit={o,oi};}
+      }
+      // Always retain the calculated grid position when no transient is close enough.
+      if(hit){marks.push(hit.o.t);used.add(hit.oi);}else marks.push(gt);
+    }
+  }
+  const result=[];marks.sort((a,b)=>a-b).forEach(t=>{if(t>s.start+.004&&t<s.end-.004&&(!result.length||t-result[result.length-1]>.012))result.push(t);});
+  return {marks:result,bpm:60/period0,level:L,confidence:g.confidence};
 }
 let chopUndo=null,chopAct=0;
 function chopView(s){if(!s.chopView)s.chopView={z:1,o:0};const v=s.chopView,d=s.end-s.start;v.z=clamp(v.z||1,1,64);const span=d/v.z;v.o=clamp(v.o||0,0,Math.max(0,d-span));return v;}
@@ -2041,18 +2127,20 @@ function build(){
   let chopRhythmOn=true,chopStepL=0;
   const chopLive=sm=>{if(sm.chopAuto||!chopMarks(sm).length){if(!sm.chopAuto)pushUndo('автоматические маркеры CHOP');chopRunAuto(sm,false);}else flash('Cho','Маркеры расставлены вручную — нажмите АВТО',2500);};
   const chopRunAuto=(sm,push)=>{
-    const sens=(+$('#chopSens').value||0)/100;let found=null,info='';
-    if(chopRhythmOn){const r=chopRhythm(sm,sens,chopStepL);if(r&&r.marks.length){found=r.marks;info=' · ≈'+r.bpm.toFixed(1)+' BPM · шаг 1/'+Math.round(4*r.level);}}
-    if(!found)found=detectOnsets(sm,63,sens);
-    if(!found.length){flash('Err','Не нашёл выраженных атак — поднимите чувствительность или ставьте вручную.');return;}
+    const sens=(+$('#chopSens').value||0)/100;let found=[],info='';
+    if(chopRhythmOn){const r=chopRhythm(sm,sens,chopStepL,(+$('#chopPhase').value||0)/100);if(r&&r.marks.length){found=r.marks;info=' · ≈'+r.bpm.toFixed(1)+' BPM';}}
+    else found=detectOnsets(sm,512,sens);
+    if(!found.length){flash('Err',chopRhythmOn?'Не удалось надёжно определить пульс. Попробуйте изменить чувствительность или включить «БЕЗ РИТМА».':'Не нашёл выраженных атак — поднимите чувствительность или ставьте вручную.');return;}
     if(push)pushUndo('автоматические маркеры CHOP');
-    sm.chopMarks=found;sm.chopTargets=[];sm.chopSelected=0;sm.chopAuto=true;drawChopWave();
-    flash('Cho','Маркеров: '+found.length+info,3000);
+    // Анализ и нарезка никогда не меняют исходные границы семпла.
+    sm.chopMarks=found.filter(t=>t>sm.start+.004&&t<sm.end-.004);sm.chopTargets=[];sm.chopSelected=0;sm.chopAuto=true;drawChopWave();
+    flash('Cho','Маркеров: '+sm.chopMarks.length+info,3000);
   };
   $('#chopAuto').addEventListener('click',()=>{const sm=curSample();if(sm)chopRunAuto(sm,true);});
-  $('#chopRhythm').addEventListener('click',()=>{chopRhythmOn=!chopRhythmOn;$('#chopRhythm').textContent='РИТМ: '+(chopRhythmOn?'ВКЛ':'ВЫКЛ');$('#chopRhythm').classList.toggle('on',chopRhythmOn);const sm=curSample();if(sm&&sm.chopAuto)chopRunAuto(sm,false);});
+  $('#chopRhythm').addEventListener('click',()=>{chopRhythmOn=!chopRhythmOn;$('#chopRhythm').textContent='РЕЖИМ: '+(chopRhythmOn?'РИТМ':'БЕЗ РИТМА');$('#chopRhythm').classList.toggle('on',chopRhythmOn);const sm=curSample();if(sm&&sm.chopAuto)chopRunAuto(sm,false);});
   $('#chopSens').addEventListener('input',()=>{const sm=curSample();if(sm)chopLive(sm);});
-  $$('#chopStep button').forEach(b=>b.addEventListener('click',()=>{chopStepL=+b.dataset.l;$$('#chopStep button').forEach(x=>x.classList.toggle('on',x===b));if(chopStepL&&!chopRhythmOn){chopRhythmOn=true;$('#chopRhythm').textContent='РИТМ: ВКЛ';$('#chopRhythm').classList.add('on');}const sm=curSample();if(sm)chopLive(sm);}));
+  $('#chopPhase').addEventListener('input',()=>{const sm=curSample();if(sm&&sm.chopAuto&&chopRhythmOn)chopRunAuto(sm,false);});
+  $$('#chopStep button').forEach(b=>b.addEventListener('click',()=>{chopStepL=+b.dataset.l;$$('#chopStep button').forEach(x=>x.classList.toggle('on',x===b));if(chopStepL&&!chopRhythmOn){chopRhythmOn=true;$('#chopRhythm').textContent='РЕЖИМ: РИТМ';$('#chopRhythm').classList.add('on');}const sm=curSample();if(sm)chopLive(sm);}));
   $('#chopClear').addEventListener('click',()=>{const sm=curSample();if(sm&&chopMarks(sm).length){pushUndo('сброс маркеров CHOP');sm.chopMarks=[];sm.chopTargets=[];sm.chopSelected=-1;sm.chopAuto=false;chopAct=0;drawChopWave();}});
   $('#chopApply').addEventListener('click',chopAutoLayout);
   $('#chopSegs').addEventListener('click',e=>{const bt=e.target.closest('[data-k]');if(!bt)return;chopAct=+bt.dataset.k;drawChopWave();chopPreview(chopAct);});
