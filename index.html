@@ -510,7 +510,7 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
     <p class="hint" data-help-for="#outModeSeg">Новый звук записывается и импортируется в стерео. Здесь выбирается, как именно звучит этот пэд: стерео или моно.</p>
     <div class="lbl">Шины эффектов</div>
     <div class="seg3 bus-grid" id="busSeg"><button data-bus="0">DRY</button><button data-bus="1">1</button><button data-bus="2">2</button><button data-bus="3">3</button><button data-bus="4">4</button><button data-bus="5">5</button><button data-bus="6">6</button><button data-bus="7">7</button><button data-bus="8">8</button></div>
-    <div class="lbl">Choke-группа</div>
+    <div class="lbl">Choke-группы</div>
     <div class="seg3" id="chokeSeg"><button data-ch="0">—</button><button data-ch="1">A</button><button data-ch="2">B</button><button data-ch="3">C</button><button data-ch="4">D</button></div>
     <div class="row"><button id="cutSelfBtn">CUT ITSELF: ВКЛ</button></div>
     <p class="hint" data-help-for="#chokeSeg">CUT ITSELF — повторное нажатие этого пэда обрывает его собственный хвост. Выключите, чтобы хвосты накладывались друг на друга (пэды из других групп всё равно глушатся по choke).</p>
@@ -537,8 +537,8 @@ body[data-skin="dark"] .panel:not(.disp) .lbl b{color:#fff!important}
         <div class="row"><button id="chopRhythm" class="on">РЕЖИМ: РИТМ</button></div>
         <p class="hint" data-help-for="#chopRhythm">РИТМ — сетка долей с адаптацией темпа. БЕЗ РИТМА — отдельный режим: маркер на каждую обнаруженную атаку.</p>
         <div class="lbl">ШАГ СЕТКИ В РИТМЕ</div>
-        <div class="seg3" id="chopStep" style="grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))"><button data-l="0" class="on">АВТО</button><button data-l="0.25">1/1</button><button data-l="0.5">1/2</button><button data-l="1">1/4</button><button data-l="2">1/8</button><button data-l="4">1/16</button><button data-l="8">1/32</button></div>
-        <p class="hint" data-help-for="#chopStep">АВТО — шаг подбирается по атакам. Сетка строится целиком, затем маркеры притягиваются к близким атакам; пустые позиции сохраняются.</p>
+        <div class="seg3" id="chopStep" style="grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))"><button data-l="0" class="on">АВТО</button><button data-l="0.015625" title="16 тактов">16 т.</button><button data-l="0.03125" title="8 тактов">8 т.</button><button data-l="0.0625" title="4 такта">4 т.</button><button data-l="0.125" title="2 такта">2 т.</button><button data-l="0.25" title="1 такт">1 т.</button><button data-l="0.5">1/2</button><button data-l="1">1/4</button><button data-l="2">1/8</button><button data-l="4">1/16</button><button data-l="8">1/32</button></div>
+        <p class="hint" data-help-for="#chopStep">«т.» — такты (по 4 доли): для длинных треков берите 4–16 тактов. АВТО — шаг подбирается по атакам и длине трека: чем длиннее трек, тем крупнее куски; ползунок чувствительности меняет их количество. Сетка строится целиком, затем маркеры притягиваются к близким атакам; пустые позиции сохраняются.</p>
         <div class="lbl">ФАЗА СЕТКИ</div>
         <input type="range" id="chopPhase" min="-100" max="100" value="0" aria-label="Фаза сетки">
         <p class="hint" data-help-for="#chopPhase">Сдвиг сетки относительно найденного пульса. Меняет фазу, но не границы исходного семпла.</p>
@@ -1066,6 +1066,10 @@ function routeSends(g,s){
   const k=Math.pow(bs.length,-.75);bs.forEach(n=>{const sg=G(k);g.connect(sg);sg.connect(FXS[n-1].i);});
 }
 function toggleBus(s,b){const cur=s.buses||[];s.buses=cur.includes(b)?cur.filter(x=>x!==b):[...cur,b].sort((x,y)=>x-y);}
+function loadChokes(o){
+  const raw=Array.isArray(o.chokes)?o.chokes:(o.choke?[o.choke]:[]);
+  return [...new Set(raw.map(x=>Math.round(+x)).filter(x=>x>=1&&x<=4))].sort((a,b)=>a-b);
+}
 function loadBuses(o){
   if(Array.isArray(o.buses))return [...new Set(o.buses.map(x=>Math.round(+x)).filter(x=>x>=1&&x<=8))].sort((a,b)=>a-b);
   if(o.bus!==null&&o.bus!==undefined&&Number.isInteger(+o.bus))return +o.bus>0?[clamp(+o.bus,1,8)]:[];
@@ -1183,11 +1187,12 @@ function stopVoice(v,fade,at){
   try{v.src.stop(t+d+.002);}catch(e){}
 }
 function killSlot(slot,fade,at,note){for(let k=active.length-1;k>=0;k--)if(active[k].slot===slot&&(note===undefined||active[k].note===note)){stopVoice(active[k],fade,at);active.splice(k,1);}}
-function chokeGroup(group,exceptSlot,at){
-  if(!group)return;
+const chokesOf=s=>Array.isArray(s.chokes)?s.chokes:(s.choke?[s.choke]:[]);
+function chokeGroup(groups,exceptSlot,at){
+  if(!groups||!groups.length)return;
   for(let k=active.length-1;k>=0;k--){
     const v=active[k];
-    if(v.slot!==exceptSlot&&v.choke===group){
+    if(v.slot!==exceptSlot&&v.chokes&&v.chokes.some(g=>groups.includes(g))){
       stopVoice(v,.012,at);
       active.splice(k,1);
     }
@@ -1195,9 +1200,9 @@ function chokeGroup(group,exceptSlot,at){
 }
 function trigger(slot,when,opts){
   opts=opts||{};const s=S.samples[slot];if(!ctx||!s)return null;
-  const t=Math.max(when||0,ctx.currentTime),group=Number(s.choke)||0;
+  const t=Math.max(when||0,ctx.currentTime),groups=chokesOf(s).slice();
   if(opts.semi!==undefined&&s.keysCut)killSlot(slot,.015,t);else if(s.cutSelf!==false)killSlot(slot,.01,t,opts.semi);
-  chokeGroup(group,slot,t);
+  chokeGroup(groups,slot,t);
   const src=ctx.createBufferSource();src.buffer=playable(s);src.playbackRate.value=pitchRate(s)*(opts.semi?Math.pow(2,opts.semi/12):1);src.loop=s.loop;
   const g=G(s.level*clamp(Number.isFinite(+opts.velocity)?+opts.velocity:1,0,1)),nodes=[];
   if(s.outputMode==='mono'&&src.buffer.numberOfChannels>1){
@@ -1205,7 +1210,7 @@ function trigger(slot,when,opts){
     src.connect(split);split.connect(l,0);split.connect(r,1);l.connect(sum);r.connect(sum);sum.connect(g);nodes.push(split,l,r,sum);
   }else src.connect(g);
   routeSends(g,s);src.start(t);
-  const v={src,g,nodes,slot,t,note:opts.semi,choke:group};active.push(v);
+  const v={src,g,nodes,slot,t,note:opts.semi,chokes:groups};active.push(v);
   src.onended=()=>{const k=active.indexOf(v);if(k>=0)active.splice(k,1);try{g.disconnect();}catch(e){}nodes.forEach(n=>{try{n.disconnect();}catch(e){}});};
   while(active.length>8)stopVoice(active.shift(),.01);
   if(opts.dur)stopVoice(v,.02,t+opts.dur);
@@ -1280,10 +1285,10 @@ const DEMO=[
  ['Lead',.8,()=>t=>(Math.sin(TAU*440*t+4*Math.sin(TAU*5*t))+.5*Math.sin(TAU*880*t))*.25*Math.exp(-2.5*t)],
  ['Riser',1.4,()=>{let p=0;return t=>{p=p*.97+rnd()*.03;return p*6*Math.pow(t/1.4,2);};}]
 ];
-function mkSample(buf,name,extra){return Object.assign({buf,name,start:0,end:buf.duration,gate:false,loop:false,reverse:false,level:1,buses:[1],choke:0,cutSelf:true,tm:{mode:'off',bpm:90},bpmMul:1,pitch:0,fine:0,pkeep:true,rootPitch:null,cache:null,peaks:null,demo:false,grade:'STD',stereo:buf.numberOfChannels>1,outputMode:'stereo'},extra||{});}
+function mkSample(buf,name,extra){return Object.assign({buf,name,start:0,end:buf.duration,gate:false,loop:false,reverse:false,level:1,buses:[1],choke:0,chokes:[],cutSelf:true,tm:{mode:'off',bpm:90},bpmMul:1,pitch:0,fine:0,pkeep:true,rootPitch:null,cache:null,peaks:null,demo:false,grade:'STD',stereo:buf.numberOfChannels>1,outputMode:'stereo'},extra||{});}
 function makeDemo(){
   DEMO.forEach(([name,len,fac],i)=>{S.samples[i]=mkSample(mono(len,fac()),name,{demo:true,demoIdx:i});});
-  S.samples[13].gate=true;S.samples[13].loop=true;S.samples[15].gate=true;S.samples[2].choke=1;S.samples[6].choke=1;
+  S.samples[13].gate=true;S.samples[13].loop=true;S.samples[15].gate=true;S.samples[2].choke=1;S.samples[6].choke=1;S.samples[2].chokes=[1];S.samples[6].chokes=[1];
   const P=S.patterns[0],ev=[];
   for(let m=0;m<2;m++){const b=m*384;ev.push({tick:b,slot:0,dur:0},{tick:b+240,slot:0,dur:0},{tick:b+96,slot:1,dur:0},{tick:b+288,slot:1,dur:0});if(m===1)ev.push({tick:b+336,slot:0,dur:0});for(let h=0;h<8;h++)ev.push({tick:b+h*48,slot:2,dur:0});}
   P.events=ev;rebuildMap();
@@ -1589,11 +1594,21 @@ function chopRhythm(s,sens,fixedL,phaseShift){
     const coverage=div=>{let hit=0;for(const o of raw){const q=(o.t-phase)/period0*div;if(Math.abs(q-Math.round(q))<.16)hit++;}return hit/raw.length;};
     L=coverage(1)>=.62?1:coverage(2)>=.62?2:4;
     if(sens>.78)L=Math.max(L,4);
+    // Длинные треки: укрупняем шаг, пока число кусков не уложится в лимит (ползунок = от 24 до 128 кусков).
+    const cap=Math.round(24+sens*104),total=duration/period0;
+    while(L>.015625&&total*L>cap)L/=2;
   }
   const marks=[],used=new Set();
   // Use the locally tracked beat intervals, so gradual tempo drift is reflected in later bars.
   const skip=L<1?Math.max(1,Math.round(1/L)):1,subdiv=L>=1?Math.max(1,Math.round(L)):1;
-  for(let bi=0;bi<beats.length-1;bi+=skip){
+  // Для шагов в такты ищем сильную долю (кик на «раз»), чтобы маркеры шли по тактам, а не с произвольной доли.
+  let off=0;
+  if(skip>=2){
+    const sc=[0,0,0,0];
+    beats.forEach((bt,i)=>{let best=0;for(const o of raw){const e=Math.abs(o.t-bt);if(e<.05){const w=Math.log1p(o.v)*(o.band===0?1.5:o.band===1?1:.6)*(1-e/.05);if(w>best)best=w;}}sc[i%4]+=best;});
+    off=sc.indexOf(Math.max(...sc));if(skip<4)off%=skip;
+  }
+  for(let bi=off;bi<beats.length-1;bi+=skip){
     const bj=Math.min(beats.length-1,bi+skip),aBeat=beats[bi],bBeat=beats[bj],stepDur=(bBeat-aBeat)/subdiv;
     const snapTol=Math.min(stepDur*.24,Math.max(.018,stepDur*.18));
     for(let sj=0;sj<subdiv;sj++){
@@ -1644,7 +1659,7 @@ function renderChopSegs(s){
   let m='';for(let sl=0;sl<32;sl++){const o=S.samples[sl],k=T.indexOf(sl);m+='<button data-sl="'+sl+'" class="'+(sl===src?'src':o?'occ':'')+'"'+(sl===src?' disabled':'')+'>'+slotName(sl)+(k>=0?'<b>'+(k+1)+'</b>':'')+'</button>';}
   map.innerHTML=m;
 }
-function chopMake(s,k,b){return Object.assign({},s,{gate:false,loop:false,reverse:false,choke:0,keysCut:false,name:String(s.name).slice(0,8)+' '+(k+1),start:b[k],end:b[k+1],view:null,cache:null,peaks:null,chopMarks:[],chopTargets:[],chopSelected:-1,chopView:null,chopAuto:false,tm:{mode:'off',bpm:90},buses:(s.buses||[]).slice()});}
+function chopMake(s,k,b){return Object.assign({},s,{gate:false,loop:false,reverse:false,choke:0,chokes:[],keysCut:false,name:String(s.name).slice(0,8)+' '+(k+1),start:b[k],end:b[k+1],view:null,cache:null,peaks:null,chopMarks:[],chopTargets:[],chopSelected:-1,chopView:null,chopAuto:false,tm:{mode:'off',bpm:90},buses:(s.buses||[]).slice()});}
 /* manual: put the selected part onto the tapped pad right away */
 function chopAssign(sl){
   const s=curSample();if(!s)return;
@@ -1870,7 +1885,7 @@ function refreshEdit(){
   $('#edTimes').textContent=s?'S '+s.start.toFixed(3)+' · E '+s.end.toFixed(3)+' · '+(s.end-s.start).toFixed(2)+' с':'—';
   if(s&&s.pitchDetectBase)renderDetectedPitch(s);else $('#pitchInfo').textContent=s&&Number.isFinite(s.rootPitch)?'Сохранённая корневая нота: '+NOTE_N[((s.rootPitch%12)+12)%12]+' · KEYS использует эту ноту.':'Нота не определена';
   ['gate','loop','reverse'].forEach(k=>{$('#'+({gate:'gateBtn',loop:'loopBtn',reverse:'revBtn'})[k]).classList.toggle('on',!!(s&&s[k]));});
-  $$('#busSeg button').forEach(b=>{const n=+b.dataset.bus,bs=(s&&s.buses)||[];b.classList.toggle('on',!!s&&(n===0?bs.length===0:bs.includes(n)));});$$('#chokeSeg button').forEach(b=>b.classList.toggle('on',!!s&&(s.choke|0)===+b.dataset.ch));$('#cutSelfBtn').textContent='CUT ITSELF: '+(s&&s.cutSelf===false?'ВЫКЛ':'ВКЛ');$('#cutSelfBtn').classList.toggle('on',!s||s.cutSelf!==false);
+  $$('#busSeg button').forEach(b=>{const n=+b.dataset.bus,bs=(s&&s.buses)||[];b.classList.toggle('on',!!s&&(n===0?bs.length===0:bs.includes(n)));});{const cs=s?chokesOf(s):[];$$('#chokeSeg button').forEach(b=>{const n=+b.dataset.ch;b.classList.toggle('on',!!s&&(n===0?cs.length===0:cs.includes(n)));});}$('#cutSelfBtn').textContent='CUT ITSELF: '+(s&&s.cutSelf===false?'ВЫКЛ':'ВКЛ');$('#cutSelfBtn').classList.toggle('on',!s||s.cutSelf!==false);
   $$('#outModeSeg button').forEach(b=>{b.classList.toggle('on',!!s&&(s.outputMode||'stereo')===b.dataset.out);b.disabled=!s;});
   $('#lvl').value=s?Math.round(s.level*100):100;
   const pt=s?(s.pitch||0)+(s.fine||0)/100:0;
@@ -1917,7 +1932,7 @@ const undoHistory=[];
 function cloneSampleForUndo(s){
   if(!s)return null;
   const o=Object.assign({},s);
-  ['buses','chopMarks','chopTargets'].forEach(k=>{if(Array.isArray(s[k]))o[k]=s[k].slice();});
+  ['buses','chokes','chopMarks','chopTargets'].forEach(k=>{if(Array.isArray(s[k]))o[k]=s[k].slice();});
   ['tm','view','chopView','pitchDetectBase'].forEach(k=>{if(s[k]&&typeof s[k]==='object')o[k]=Object.assign({},s[k]);});
   o.cache=null;return o;
 }
@@ -2018,7 +2033,7 @@ function enhanceUX(){
   addHelp('#gradeSeg','STANDARD — максимальное качество. LONG — экономит память. LO-FI — характерное снижение частоты дискретизации.');
   addHelp('#srcSeg','EXT IN записывает внешний источник через микрофон/вход. RESAMPLE записывает звук самого СПЕКТР-303 вместе с эффектами.');
   addHelp('#busSeg','DRY — без эффектов. BUS 1–8 отправляют звук на соответствующие шины. Можно включить несколько шин одновременно.');
-  addHelp('#chokeSeg','Пэды с одинаковой группой CHOKE (A–D) обрывают звучание друг друга. «—» — функция отключена.');
+  addHelp('#chokeSeg','Пэды из одной группы обрывают друг друга. Можно выбрать несколько групп сразу (например A и B): звук оборвётся, когда сыграет любой пэд из любой его группы — удобно при переходе в другой паттерн. «—» снимает все группы.');
   addHelp('#chopSegs','Тап по части выбирает её на волне и проигрывает. Подпись вида «→B2» показывает, на какой пэд часть уже положена.');
   addHelp('#chopMap','Тап по пэду кладёт на него выбранную часть сразу. Исходный пэд заблокирован; занятые пэды перезаписываются, «ОТМЕНА» вернёт.');
   addHelp('#tmSeg','Меняет темп без смены высоты. OFF — исходная длительность. PTN — подгонка под темп паттерна. BPM — подгонка под заданный темп.');
@@ -2133,8 +2148,8 @@ function build(){
   const chopLive=sm=>{if(sm.chopAuto||!chopMarks(sm).length){if(!sm.chopAuto)pushUndo('автоматические маркеры CHOP');chopRunAuto(sm,false);}else flash('Cho','Маркеры расставлены вручную — нажмите АВТО',2500);};
   const chopRunAuto=(sm,push)=>{
     const sens=(+$('#chopSens').value||0)/100;let found=[],info='';
-    if(chopRhythmOn){const r=chopRhythm(sm,sens,chopStepL,(+$('#chopPhase').value||0)/100);if(r&&r.marks.length){found=r.marks;info=' · ≈'+r.bpm.toFixed(1)+' BPM';}}
-    else found=detectOnsets(sm,512,sens);
+    if(chopRhythmOn){const r=chopRhythm(sm,sens,chopStepL,(+$('#chopPhase').value||0)/100);if(r&&r.marks.length){found=r.marks;info=' · ≈'+r.bpm.toFixed(1)+' BPM · шаг '+(r.level>=1?'1/'+Math.round(4*r.level):r.level===.5?'1/2':(r.level===.25?'1 такт':Math.round(.25/r.level)+' такта'));}}
+    else found=detectOnsets(sm,Math.round(32+sens*160),sens);
     if(!found.length){flash('Err',chopRhythmOn?'Не удалось надёжно определить пульс. Попробуйте изменить чувствительность или включить «БЕЗ РИТМА».':'Не нашёл выраженных атак — поднимите чувствительность или ставьте вручную.');return;}
     if(push)pushUndo('автоматические маркеры CHOP');
     // Анализ и нарезка никогда не меняют исходные границы семпла.
@@ -2208,7 +2223,7 @@ function buildProject(){
   const bufs=[],ids=new Map();
   const samples=S.samples.map(s=>{
     if(!s)return null;
-    const o={name:s.name,start:s.start,end:s.end,gate:s.gate,loop:s.loop,reverse:s.reverse,outputMode:s.outputMode==='mono'?'mono':'stereo',level:s.level,fx:(s.buses||[]).length>0,buses:s.buses||[],bus:(s.buses||[])[0]||0,choke:s.choke||0,cutSelf:s.cutSelf!==false,keysCut:!!s.keysCut,tm:{mode:s.tm.mode,bpm:s.tm.bpm},bpmMul:s.bpmMul||1,grade:s.grade,pitch:s.pitch||0,fine:s.fine||0,pkeep:s.pkeep!==false,rootPitch:Number.isFinite(s.rootPitch)?s.rootPitch:null,pitchDetectBase:s.pitchDetectBase||null};
+    const o={name:s.name,start:s.start,end:s.end,gate:s.gate,loop:s.loop,reverse:s.reverse,outputMode:s.outputMode==='mono'?'mono':'stereo',level:s.level,fx:(s.buses||[]).length>0,buses:s.buses||[],bus:(s.buses||[])[0]||0,choke:s.choke||0,chokes:chokesOf(s),cutSelf:s.cutSelf!==false,keysCut:!!s.keysCut,tm:{mode:s.tm.mode,bpm:s.tm.bpm},bpmMul:s.bpmMul||1,grade:s.grade,pitch:s.pitch||0,fine:s.fine||0,pkeep:s.pkeep!==false,rootPitch:Number.isFinite(s.rootPitch)?s.rootPitch:null,pitchDetectBase:s.pitchDetectBase||null};
     if(s.demo&&s.demoIdx!=null)o.demo=s.demoIdx;
     else{if(!ids.has(s.buf)){ids.set(s.buf,bufs.length);bufs.push(packBuf(s.buf));}o.buf=ids.get(s.buf);}
     return o;
@@ -2268,7 +2283,7 @@ async function loadProject(file){
       if(!buf)return;
       const dur=buf.duration,st=clamp(+o.start||0,0,dur-.01),en=clamp(+o.end||dur,st+.01,dur),tm=o.tm||{};
       samples[i]=mkSample(buf,String(o.name||'SMP').slice(0,16),{demo,demoIdx:demo?o.demo:undefined,start:st,end:en,gate:!!o.gate,loop:!!o.loop,reverse:!!o.reverse,
-        level:Number.isFinite(+o.level)?clamp(+o.level,0,1):1,outputMode:o.outputMode==='mono'?'mono':'stereo',buses:loadBuses(o),choke:clamp(Math.round(+o.choke)||0,0,4),cutSelf:o.cutSelf!==false,keysCut:!!o.keysCut,
+        level:Number.isFinite(+o.level)?clamp(+o.level,0,1):1,outputMode:o.outputMode==='mono'?'mono':'stereo',buses:loadBuses(o),chokes:loadChokes(o),choke:loadChokes(o)[0]||0,cutSelf:o.cutSelf!==false,keysCut:!!o.keysCut,
         tm:{mode:['off','ptn','bpm'].includes(tm.mode)?tm.mode:'off',bpm:clamp(Math.round(+tm.bpm)||90,40,200)},
         bpmMul:(Number.isFinite(+o.bpmMul)&&+o.bpmMul>0)?+o.bpmMul:1,grade:GR[o.grade]?o.grade:'STD',
         pitch:clamp(Math.round(+o.pitch)||0,-12,12),fine:clamp(Math.round(+o.fine)||0,-50,50),pkeep:o.pkeep!==false,rootPitch:o.rootPitch!==null&&o.rootPitch!==undefined&&Number.isFinite(+o.rootPitch)?+o.rootPitch:null,pitchDetectBase:o.pitchDetectBase&&Number.isFinite(+o.pitchDetectBase.freq)&&Number.isFinite(+o.pitchDetectBase.midiFloat)?{freq:+o.pitchDetectBase.freq,midiFloat:+o.pitchDetectBase.midiFloat}:null});
@@ -2902,7 +2917,7 @@ function drawSteps(){
   document.addEventListener('pointercancel',()=>{cur=null;},true);
 })();
 (function bindMore(){
-  $$('#chokeSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){pushUndo('CHOKE-группа');s.choke=+b.dataset.ch;refresh();}}));
+  $$('#chokeSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(!s)return;pushUndo('CHOKE-группы');const n=+b.dataset.ch;let cs=chokesOf(s).slice();if(n===0)cs=[];else if(cs.includes(n))cs=cs.filter(x=>x!==n);else cs.push(n);cs.sort((a,b)=>a-b);s.chokes=cs;s.choke=cs[0]||0;refresh();}));
   $('#cutSelfBtn').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('CUT ITSELF');s.cutSelf=s.cutSelf===false;refresh();}});
   $('#swing').addEventListener('input',e=>{S.swing=clamp(+e.target.value/100,.5,.75);$('#swVal').textContent=Math.round(S.swing*100)+'%';});
 })();
