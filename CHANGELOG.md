@@ -1,21 +1,21 @@
-# История изменений / Changelog
+# Changelog
 
-## Unreleased
+All notable changes to SPEKTR-303 will be documented here.
 
-### Documentation
-- Добавлено двуязычное описание проекта.
-- Добавлены русское и английское руководства пользователя.
-- Описаны текущие рабочие процессы записи, редактирования, эффектов, маршрутизации, секвенсора, микшера, Song Mode, проектов и экспорта.
-- Уточнены особенности использования в браузере и на Android, а также ограничения файлов проектов.
+## English
 
----
+### Documentation release
+- Added a bilingual README with English first.
+- Added English and Russian user guides.
+- Added copyright and usage information.
+- Added GitHub issue and pull request templates.
 
-# English
+## Русский
 
-## Unreleased
+### Обновление документации
+- Добавлен двуязычный README: сначала английская версия.
+- Добавлены отдельные руководства на английском и русском языках.
+- Добавлена информация об авторских правах и условиях использования.
+- Добавлены шаблоны GitHub Issues и Pull Requests.
 
-### Documentation
-- Added a bilingual project overview.
-- Added Russian and English user guides.
-- Documented current recording, editing, effects, routing, sequencing, mixer, song, project and export workflows.
-- Clarified browser and Android usage notes and project-file limitations.
+> Update this file when new application features or documentation changes are released.

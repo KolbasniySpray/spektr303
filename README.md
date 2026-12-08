@@ -1,136 +1,98 @@
-# СПЕКТР-303
+# SPEKTR-303
 
-**Браузерный сэмплер и музыкальный инструмент, вдохновлённый классическими аппаратными сэмплерами.**
+**A browser-based lo-fi sampler and beat-making workstation primarily inspired by the legendary BOSS SP-303.**
 
-СПЕКТР-303 объединяет запись и загрузку звука, редактирование сэмплов, нарезку, эффекты, паттерн-секвенсор, микшер, маршрутизацию и сборку песни в одном веб-приложении.
+SPEKTR-303 brings a hands-on, hardware-inspired sampling workflow to your browser. Record or import sounds, chop samples, build patterns, shape them with effects, mix your pads, and arrange a track — without installing a desktop application.
 
-**[▶ Открыть СПЕКТР-303](https://kolbasniyspray.github.io/spektr303/)**
+**Open the app:** https://kolbasniyspray.github.io/spektr303/
 
-> Независимый проект. СПЕКТР-303 не является продуктом Roland Corporation или BOSS и не связан с этими компаниями.
+> SPEKTR-303 is an independent project inspired by the BOSS SP-303. It is not affiliated with, endorsed by, or an official product of Roland Corporation or BOSS.
 
-## Возможности
+## Features
 
-- **Сэмплирование:** запись с внешнего входа и Resample — запись звука пэдов и паттернов вместе с эффектами.
-- **Банки и пэды:** четыре банка A–D, по восемь пэдов в каждом.
-- **Редактирование:** волновая форма, START/END, масштабирование и точная настройка маркеров.
-- **CHOP:** ручная нарезка сэмпла и назначение фрагментов на пэды.
-- **Воспроизведение:** GATE, LOOP, REVERSE, настройки высоты тона и TIME MODIFY.
-- **Эффекты:** 23 алгоритма MFX, а также отдельные режимы обработки FILTER, PITCH, DELAY, VINYL SIM и ISOLATOR.
-- **Маршрутизация:** восемь FX-шин, мастер-выход, отправка сигнала с пэдов на несколько шин и группы CHOKE.
-- **Секвенсор:** 32 паттерна, переменная длина, запись в реальном времени и редактирование сетки.
-- **Микшер:** уровни каналов, панорама, мастер-громкость и множественный SOLO.
-- **Song Mode:** последовательность паттернов с повторами и экспортом композиции.
-- **Анализ звука:** осциллограф, XY и спектр.
-- **Проекты:** сохранение и загрузка файлов `.spektr303.json` со звуками и настройками.
-- **Экспорт:** MP3 320 kbps или WAV.
-
-## Быстрый запуск
-
-1. Откройте [веб-приложение](https://kolbasniyspray.github.io/spektr303/) в современном браузере.
-2. Выберите банк и пэд.
-3. Откройте **SOUND → SAMPLE** или раздел **ФАЙЛЫ**, чтобы загрузить звук. Для записи с внешнего входа разрешите браузеру доступ к микрофону/аудиовходу.
-4. Нажмите пэд для прослушивания. В **РЕДАКТОРЕ** настройте START/END или используйте CHOP.
-5. Создайте ритм в **GRID**, настройте каналы в **MIXER** и FX-маршрутизацию в **ROUTING**.
-6. Сохраните работу в разделе **ПРОЕКТ**.
-
-Подробные инструкции: [руководство на русском](docs/USER_GUIDE_RU.md) · [English user guide](docs/USER_GUIDE_EN.md).
-
-## Android и компьютер
-
-СПЕКТР-303 распространяется как веб-приложение — отдельный APK сейчас не предоставляется.
-
-- **Android:** откройте ссылку в Chrome. Для быстрого доступа можно добавить страницу на главный экран. В Android Chrome для библиотеки звуков удобнее выбирать сразу несколько файлов: выбор целой папки может быть недоступен.
-- **Компьютер:** используйте актуальную версию Chrome или Edge. Доступны клавиши **1–8** для игры на пэдах; выбор папки в библиотеке поддерживается Chrome/Edge.
-- **Аудио:** браузер должен поддерживать Web Audio API. Для начала воспроизведения иногда требуется первое нажатие по интерфейсу — это ограничение браузерной политики запуска аудио.
-
-## Сохранение и экспорт
-
-Файл проекта `.spektr303.json` включает импортированные и записанные звуки, точки START/END, параметры GATE/LOOP/REVERSE, уровни, TIME MODIFY, паттерны, настройки эффектов, темп, громкость и параметры записи.
-
-Не сохраняются: состояние HOLD, EXT SOURCE и запись, которая выполняется в данный момент. Храните резервные копии файлов проектов отдельно.
-
-Экспорт сэмпла и песни доступен в MP3 320 kbps или WAV. Экспорт песни выполняется в реальном времени; максимальная длительность — до пяти минут.
-
-## Документация
-
-- [Руководство пользователя — русский](docs/USER_GUIDE_RU.md)
-- [User guide — English](docs/USER_GUIDE_EN.md)
-- [История изменений](CHANGELOG.md)
-- [Авторские права и сторонние компоненты](COPYRIGHT.md)
-- [Как сообщить об ошибке](.github/ISSUE_TEMPLATE/bug_report.yml)
-- [Как предложить функцию](.github/ISSUE_TEMPLATE/feature_request.yml)
-
-## Сообщить об ошибке или предложить идею
-
-Перед созданием обращения укажите устройство и браузер, что вы делали, что ожидали увидеть и что произошло фактически, а также шаги для повторения проблемы.
-
-Не прикладывайте личные аудиозаписи или другие приватные данные без необходимости.
-
-## Лицензия и использование
-
-Исходный код СПЕКТР-303 распространяется с сохранением авторских прав автора. **По умолчанию все права на оригинальный код защищены; разрешение на копирование, изменение, публикацию и коммерческое использование не предоставляется.** Для получения разрешения свяжитесь с автором через профиль GitHub.
-
-Отдельные сторонние компоненты могут распространяться по собственным лицензиям. См. [COPYRIGHT.md](COPYRIGHT.md). Отсутствие файла `LICENSE` означает, что репозиторий не предоставляет стандартных open-source прав на повторное использование.
-
----
-
-# СПЕКТР-303 (English)
-
-**A browser-based sampler and music-making instrument inspired by classic hardware samplers.**
-
-СПЕКТР-303 brings sampling, audio editing, chopping, effects, pattern sequencing, mixing, routing and song arrangement into one web app.
-
-**[▶ Launch СПЕКТР-303](https://kolbasniyspray.github.io/spektr303/)**
-
-## Highlights
-
-- Audio recording from an external input and internal resampling with effects.
-- Four sample banks (A–D), with eight pads per bank.
-- Waveform editor with START/END markers, zoom and fine adjustment.
-- Manual sample chopping and pad assignment.
-- GATE, LOOP, REVERSE, pitch and TIME MODIFY controls.
-- 23 MFX algorithms, plus separate FILTER, PITCH, DELAY, VINYL SIM and ISOLATOR processing modes.
-- Eight FX buses, master output, pad routing and CHOKE groups.
-- 32 patterns, variable pattern length, real-time recording and grid editing.
-- Mixer with channel levels, pan, master volume and multi-selection SOLO.
-- Song Mode for arranging patterns and exporting a full composition.
-- Waveform, XY and spectrum analysis views.
-- Project save/load using `.spektr303.json` files.
-- MP3 320 kbps and WAV export.
+- **Pads and banks:** 4 banks (A–D), with 8 pads each.
+- **Sampling:** record from an external input or resample the app's output; choose STANDARD (44.1 kHz), LONG (22 kHz), or LO-FI (11 kHz) quality, and mono or stereo.
+- **Sample editing:** waveform view, start/end points, zoom, precise trimming, and sample chopping.
+- **Playback controls:** GATE, LOOP, REVERSE, pitch, and TIME MODIFY.
+- **Effects:** 23 MFX algorithms, plus FILTER, PITCH, DELAY, VINYL SIM, and ISOLATOR modes.
+- **FX routing:** 8 effect buses, dry/bus routing, master processing, and choke groups.
+- **Sequencer:** 32 patterns, 8–128 steps, real-time recording, step editing, velocity, probability, micro-timing, and quantization.
+- **Mixer:** pad levels, panning, master level, and multi-pad solo.
+- **Song mode:** arrange patterns and repetitions; export a song in real time.
+- **Export:** MP3 (320 kbps) and WAV.
+- **Projects:** save and load projects in `.spektr303.json` format.
+- **Visual tools:** WAVE, XY, and SPECTRUM views.
 
 ## Getting started
 
-1. Open the [web app](https://kolbasniyspray.github.io/spektr303/) in a modern browser.
-2. Select a bank and a pad.
-3. Open **SOUND → SAMPLE** or **FILES** to load audio. Allow microphone/audio-input access when recording from an external source.
-4. Audition the pad, then edit START/END or use CHOP.
-5. Build a beat in **GRID**, balance channels in **MIXER**, and configure FX sends in **ROUTING**.
-6. Save your work from the **PROJECT** section.
+1. Open the web app in a modern browser.
+2. Import audio or record a sound using an available input.
+3. Assign sounds to pads, then edit their start and end points.
+4. Create patterns in GRID mode and shape your sounds with the effects.
+5. Arrange patterns in SONG mode and export your track.
 
-See the [English user guide](docs/USER_GUIDE_EN.md) or the [Russian guide](docs/USER_GUIDE_RU.md).
+For detailed instructions, see the user guides:
+- [English user guide](docs/USER_GUIDE_EN.md)
+- [Руководство на русском](docs/USER_GUIDE_RU.md)
 
-## Android and desktop
+## Saving and exporting
 
-СПЕКТР-303 is currently distributed as a web app; no standalone Android APK is provided.
+Use the project save/load controls to store a session as a `.spektr303.json` file. Audio exports are available in MP3 and WAV formats. Song export is performed in real time and supports arrangements up to 5 minutes.
 
-- **Android:** open the app in Chrome. You can add it to your home screen. On Android, selecting multiple audio files is usually more reliable than selecting an entire folder.
-- **Desktop:** use a current version of Chrome or Edge. Keyboard keys **1–8** trigger the pads. Folder selection in the file library is supported in Chrome/Edge.
-- **Audio:** the browser must support the Web Audio API. A user interaction may be required before audio playback starts.
+Project files include imported and recorded samples, sample markers, playback settings, levels, TIME MODIFY settings, patterns, effects, tempo, and master volume. Temporary states such as HOLD, EXT SOURCE, and an active recording are not saved.
 
-## Projects and export
+## Keyboard and MIDI
 
-Project files use the `.spektr303.json` extension and include imported/recorded audio, sample markers, playback settings, TIME MODIFY, patterns, effect settings, tempo, volume and recording settings.
+On desktop, keys `1`–`8` can trigger the eight pads. MIDI input notes `36`–`43` are mapped to pads 1–8.
 
-HOLD state, EXT SOURCE state and an active recording are not saved. Keep backups of important projects.
+## Using SPEKTR-303 on Android
 
-Sample and song export are available as MP3 320 kbps or WAV. Song export is rendered in real time and is limited to five minutes.
+Open the app in Chrome. You can use the browser's **Add to Home screen** option for quick access. SPEKTR-303 is currently distributed as a web application; this repository does not provide a separate Android APK.
 
-## Copyright and permissions
+## Documentation
 
-The original СПЕКТР-303 code is **all rights reserved**. No permission to copy, modify, redistribute or use the original code commercially is granted by default. Contact the author through the GitHub profile to request permission.
+- [User Guide — English](docs/USER_GUIDE_EN.md)
+- [Руководство пользователя — русский](docs/USER_GUIDE_RU.md)
+- [Changelog](CHANGELOG.md)
+- [Copyright and usage terms](COPYRIGHT.md)
 
-Third-party components may have separate license terms. See [COPYRIGHT.md](COPYRIGHT.md). The absence of a `LICENSE` file means this repository does not grant standard open-source reuse permissions.
+## Русская версия
 
----
+**SPEKTR-303 — браузерный lo-fi сэмплер и рабочая станция для создания битов, в первую очередь вдохновлённая легендарным BOSS SP-303.**
 
-Independent project. СПЕКТР-303 is not affiliated with or endorsed by Roland Corporation or BOSS.
+Приложение переносит характерный аппаратный подход к работе с сэмплами прямо в браузер: записывайте и импортируйте звуки, нарезайте их, создавайте паттерны, обрабатывайте эффекты, сводите пэды и собирайте композиции.
+
+**Открыть приложение:** https://kolbasniyspray.github.io/spektr303/
+
+### Возможности
+
+- 4 банка (A–D) по 8 пэдов — всего 32 пэда.
+- Запись внешнего сигнала и ресэмплинг; режимы качества STANDARD (44,1 кГц), LONG (22 кГц), LO-FI (11 кГц), MONO/STEREO.
+- Импорт аудио, библиотека файлов и редактор сэмплов с waveform, START/END, масштабированием и CHOP.
+- Режимы GATE, LOOP, REVERSE, изменение высоты тона и TIME MODIFY.
+- 23 алгоритма MFX, а также FILTER, PITCH, DELAY, VINYL SIM и ISOLATOR.
+- 8 FX-шин, маршрутизация DRY/BUS, мастер-обработка и choke-группы.
+- GRID: 32 паттерна длиной 8–128 шагов, запись в реальном времени, VELOCITY, PROB, MICRO и квантование.
+- MIXER: громкость, панорама, мастер-уровень и одновременное солирование нескольких пэдов.
+- SONG: сборка композиции из паттернов и экспорт в реальном времени.
+- Экспорт MP3 320 kbps и WAV.
+- Сохранение и загрузка проектов `.spektr303.json`.
+- Визуализация WAVE, XY и SPECTRUM.
+
+### Начало работы
+
+1. Откройте веб-приложение в современном браузере.
+2. Импортируйте аудио или запишите звук с доступного входа.
+3. Назначьте звуки пэдам и отредактируйте границы START/END.
+4. Создайте паттерны во вкладке GRID и обработайте звуки эффектами.
+5. Соберите композицию в SONG и экспортируйте результат.
+
+Подробности — в [руководстве на русском](docs/USER_GUIDE_RU.md).
+
+### Android
+
+Откройте приложение в Chrome. При желании добавьте его на главный экран через функцию браузера «Добавить на главный экран». Сейчас SPEKTR-303 распространяется как веб-приложение; отдельный APK в этом репозитории не предоставляется.
+
+## License and rights
+
+SPEKTR-303 is an independent project. All rights are reserved unless explicitly stated otherwise. See [COPYRIGHT.md](COPYRIGHT.md) for usage terms.

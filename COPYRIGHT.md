@@ -1,19 +1,25 @@
-# Авторские права и сторонние компоненты
+# Copyright and Usage Terms
 
-## СПЕКТР-303
+## English
 
-© 2026 KolbasniySpray. Все права на оригинальный код и материалы проекта защищены.
+SPEKTR-303 is an independent software project inspired by the workflow and design approach of classic hardware samplers, primarily the BOSS SP-303.
 
-В репозитории намеренно не размещён файл `LICENSE`: по умолчанию это означает, что пользователям не предоставляется стандартное разрешение на копирование, изменение, распространение или коммерческое использование оригинального кода. Для получения разрешения свяжитесь с автором через GitHub: https://github.com/KolbasniySpray
+Unless a separate license or written permission explicitly states otherwise, all rights to the SPEKTR-303 project, including its source code, interface, graphics, documentation, and branding, are reserved by the project author.
 
-Это описание фиксирует намерение автора проекта, но не заменяет юридическую консультацию.
+You may view and use the publicly hosted web application for personal use. You may not redistribute, republish, sell, sublicense, or create derivative distributions of this project or its assets without prior written permission from the author.
 
-## Сторонние компоненты
+The names BOSS and SP-303 are used only to describe the inspiration for this independent project. SPEKTR-303 is not affiliated with, endorsed by, or sponsored by Roland Corporation or BOSS.
 
-В текущем файле приложения присутствует встроенный код MP3-кодировщика LAME.js 1.2.1 с комментарием об авторских правах и лицензии **LGPL-3.0-or-later**.
+For permission requests, contact the project author through the repository.
 
-Лицензия стороннего компонента действует отдельно от условий оригинального кода СПЕКТР-303. Перед распространением изменённых или собранных копий необходимо проверить, что соблюдены требования соответствующей лицензии и сохранены необходимые уведомления.
+## Русский
 
-## Товарные знаки
+SPEKTR-303 — независимый программный проект, вдохновлённый рабочим процессом и подходом к дизайну классических аппаратных сэмплеров, прежде всего BOSS SP-303.
 
-Roland и BOSS — товарные знаки соответствующих правообладателей. Названия используются только для описания источников вдохновения и контекста. СПЕКТР-303 — независимый проект, не являющийся официальным продуктом Roland Corporation или BOSS.
+Если отдельная лицензия или письменное разрешение прямо не предусматривают иное, все права на проект SPEKTR-303, включая исходный код, интерфейс, графику, документацию и название, сохраняются за автором проекта.
+
+Публично размещённым веб-приложением можно пользоваться в личных целях. Запрещается распространять, переиздавать, продавать, сублицензировать проект или его материалы, а также создавать производные дистрибутивы без предварительного письменного разрешения автора.
+
+Названия BOSS и SP-303 используются только для обозначения источника вдохновения независимого проекта. SPEKTR-303 не связан с Roland Corporation или BOSS, не одобрен ими и не является их официальным продуктом.
+
+Для запроса разрешения свяжитесь с автором через репозиторий.

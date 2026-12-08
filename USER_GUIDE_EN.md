@@ -1,166 +1,87 @@
-# СПЕКТР-303 User Guide
+# SPEKTR-303 — User Guide
 
-СПЕКТР-303 is a browser-based sampler. This guide describes features present in the current app.
+## 1. Overview
 
-**Launch:** https://kolbasniyspray.github.io/spektr303/
+SPEKTR-303 is a browser-based sampler and beat-making workstation primarily inspired by the BOSS SP-303. It combines sample playback and editing, effects, pattern sequencing, mixing, and song arrangement.
 
-## 1. Getting started
+Open the app: https://kolbasniyspray.github.io/spektr303/
 
-1. Open the app in a modern browser.
-2. Tap a control or pad once to allow the browser to start audio.
-3. Select a bank (**A, B, C or D**) and one of its eight pads.
-4. Load audio through **SOUND → SAMPLE**, the audio import control, or the **FILES** library.
+## 2. Banks and pads
 
-On desktop, keyboard keys **1–8** trigger the pads.
+The sampler has four banks (A–D), each containing eight pads. That gives you 32 pad slots for sounds. Select a bank and trigger its pads to play the assigned samples.
 
-## 2. Loading and recording audio
+On desktop, keyboard keys `1`–`8` trigger pads 1–8. MIDI input notes 36–43 are also mapped to pads 1–8.
 
-Open the **SAMPLE** tab.
+## 3. Loading and recording samples
 
-Three recording quality modes are available:
-- **STANDARD 44.1** — 44.1 kHz.
-- **LONG 22** — 22 kHz.
-- **LO-FI 11** — 11 kHz.
+You can import audio files through the sample library or record audio from an available external input. RESAMPLE records the output of the application.
 
-You can choose MONO/STEREO and the destination pad.
+Recording quality options:
+- **STANDARD:** 44.1 kHz
+- **LONG:** 22 kHz
+- **LO-FI:** 11 kHz
 
-### Recording sources
+Mono and stereo recording modes are available. A 31-second limit can be enabled; without that limit, a sample can be up to 5 minutes, subject to browser and device resources.
 
-- **EXT IN** records from an external audio input. The browser may ask for microphone permission.
-- **RESAMPLE** records audio played by the pads and pattern, including effects.
+## 4. Editing samples
 
-**AUTO START** starts recording when an input signal is detected.
+Open a pad's sample editor to inspect its waveform and adjust the START and END points. Use zoom and precise adjustment to set the playback region. CHOP lets you divide a sample into slices and assign them to pads.
 
-An optional **31-second memory limit** can be enabled. With the limit disabled, a single sound can be up to five minutes; longer files are trimmed.
+Playback modes and controls include:
+- **GATE** and **LOOP**
+- **REVERSE**
+- **Pitch**
+- **TIME MODIFY**
 
-## 3. File library
+## 5. Effects and routing
 
-The **FILES** tab lets you select multiple audio files or a folder, audition files and load them into the selected pad.
+SPEKTR-303 includes 23 MFX algorithms and separate FILTER, PITCH, DELAY, VINYL SIM, and ISOLATOR modes.
 
-1. Choose files or a folder.
-2. Tap a file in the list to audition it.
-3. Select the destination pad.
-4. Tap **LOAD TO PAD**.
+The routing system provides eight FX buses. Pads can be routed dry or to a bus, and the mixer includes master processing and choke options. Use the routing controls to decide which sounds are processed together.
 
-On Android Chrome, selecting an entire folder may not be available. In that case, use **SELECT FILES** and choose multiple files. The app reads selected files while it is open; it does not copy the original files into a separate storage location.
+## 6. GRID — pattern sequencer
 
-## 4. Sample editor
+GRID provides 32 patterns. Pattern length can be set from 8 to 128 steps.
 
-The **EDITOR** tab displays the waveform of the selected sample.
+Available workflow and controls include:
+- Step programming and real-time recording
+- VELOCITY, PROBABILITY, and MICRO timing
+- Quantization: OFF, 1/8, 1/16, or 1/32
+- Pattern length adjustment
 
-- Select the **START** or **END** marker.
-- Drag the marker along the waveform.
-- Zoom in or out.
-- Fine-adjust the selected marker in 1 ms or 10 ms increments.
-- Use **FULL WAVE** to view the entire sample or **SELECTION** to focus on the selected region.
+## 7. MIXER
 
-The editor also provides trimming and operations for the selected region.
+Use the mixer to adjust pad levels, panning, and master volume. Multi-SOLO lets you solo more than one pad at a time.
 
-### CHOP
+## 8. SONG — arrangement
 
-In **CHOP**, tap the waveform to add a slice marker. Drag markers to adjust slice boundaries, then assign slices to pads. Auto-assign fills empty pads only; the original sample remains in place.
+Build a song by arranging patterns and their repetitions. Song export is rendered in real time and supports arrangements up to 5 minutes.
 
-## 5. Playback and pitch
+## 9. Saving projects
 
-Each pad supports:
-- **GATE** — playback follows the held pad/note.
-- **LOOP** — loops the selected region.
-- **REVERSE** — plays the sample backwards.
+Save and load sessions using the `.spektr303.json` project format.
 
-Pitch and duration can be controlled independently:
-- **KEEP LENGTH** changes pitch while preserving duration.
-- **TAPE-LIKE** links pitch and duration, like changing tape or record speed.
+Project files include imported and recorded audio, sample markers, playback settings, pad levels, TIME MODIFY settings, patterns, effects, tempo, and master volume.
 
-**TIME MODIFY** changes playback tempo independently of pitch. Modes: OFF, PTN and BPM.
+The following temporary states are not saved: HOLD, EXT SOURCE, and an active recording.
 
-## 6. Effects and routing
+## 10. Exporting audio
 
-The app includes 23 MFX algorithms plus separate FILTER, PITCH, DELAY, VINYL SIM and ISOLATOR processing modes. There are eight FX buses and a separate master output.
+The app supports:
+- **MP3:** 320 kbps
+- **WAV**
 
-In **ROUTING**, the selected pad can:
-- send audio directly (**DRY**) or to one or more **BUS 1–8** buses;
-- use a **CHOKE A–D** group;
-- configure CUT ITSELF.
+Song export is performed in real time. Keep the app open while the export is being rendered.
 
-Advanced routing lets you assign FX buses to an entire bank. Routing changes apply to loaded pads and currently playing notes.
+## 11. Android and browser use
 
-## 7. GRID — patterns
+SPEKTR-303 runs in a modern browser. On Android, open it in Chrome and optionally use **Add to Home screen**. The project is distributed as a web app; a standalone Android APK is not currently provided.
 
-The sequencer provides **32 patterns**. Pattern length can be set from 8 to 128 steps.
+Some file and folder selection options depend on browser and operating-system support.
 
-Grid modes:
-- **STEP** — add or remove hits;
-- **VELOCITY** — edit hit velocity;
-- **PROB** — edit trigger probability;
-- **MICRO** — adjust micro-timing.
+## 12. Tips
 
-Quantization options are OFF, 1/8, 1/16 and 1/32. The grid can be zoomed and patterns can be copied.
-
-Press **REC** to record pad hits in real time. A one-bar count-in runs before recording. You can also edit the grid manually.
-
-### MIDI and keyboard
-
-The GRID section includes a MIDI IN switch. MIDI notes **36–43** map to pads **1–8**. MIDI support depends on the browser and connected device. On desktop, keyboard keys **1–8** also trigger pads.
-
-## 8. MIXER
-
-The mixer displays the tracks of the selected bank. Adjust channel level and pan, as well as the **MASTER OUTPUT** level.
-
-**SOLO** supports multiple selected pads: selected tracks continue playing together while the others are temporarily muted.
-
-## 9. SONG — arranging a composition
-
-A song is a sequence of steps. Each step contains a pattern and a repeat count.
-
-1. Create patterns in GRID.
-2. In SONG, select a pattern and its repeat count.
-3. Press **ADD STEP**.
-4. Add more steps to build the arrangement.
-5. Use PLAY SONG and LOOP to audition it.
-
-Song export is rendered in real time with effects and effect tails. The maximum export duration is five minutes.
-
-## 10. Export
-
-Sample and song export formats:
-- **MP3 · 320 kbps** — default;
-- **WAV** — uncompressed audio.
-
-## 11. Projects: save and load
-
-Open the **PROJECT** tab.
-
-- Enter a project name.
-- Press **SAVE TO FILE** to create a `.spektr303.json` file.
-- To continue working, choose **OPEN PROJECT** and select the saved file.
-- **SHARE / CLOUD** uses the system share sheet when supported by the browser and device.
-
-Project files include recorded and imported audio, START/END markers, GATE/LOOP/REVERSE, levels, TIME MODIFY, patterns, effect settings, tempo, volume and recording settings.
-
-HOLD, EXT SOURCE and an active recording are not saved. Stop recording and save the project before closing the app.
-
-## 12. Oscilloscope and analyzer
-
-The **OSCILLOSCOPE** tab has three modes:
-- **WAVE** — waveform display;
-- **XY** — XY/Lissajous display;
-- **SPECTRUM** — frequency analysis.
-
-The **STOP** button freezes the display. Sweep, gain and persistence controls adjust the visualization.
-
-## 13. Android tips
-
-- Use an up-to-date version of Chrome.
-- In the file library, select multiple files if folder selection is unavailable.
-- Save your project before closing or reloading the browser tab.
-- Keep backup copies of `.spektr303.json` files in cloud storage or on another device.
-- If audio does not start, tap a pad or PLAY control to activate the browser audio context.
-
-## 14. Current limitations
-
-- The app runs in a browser and requires Web Audio API support.
-- MIDI and folder selection availability depends on the browser and operating system.
-- HOLD, EXT SOURCE and an active recording are not included in project files.
-- Song export is rendered in real time and is limited to five minutes.
-
-When reporting a bug, include your device model, browser and the steps that reproduce the problem.
+- Allow microphone or audio-input access when recording from an external source.
+- For reliable audio performance, close unnecessary browser tabs and applications.
+- Save your project regularly, especially before changing devices or clearing browser data.
+- Export a WAV copy when you want an uncompressed audio file.
