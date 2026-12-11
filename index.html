@@ -146,11 +146,36 @@ input[type=text]{width:100%;font:600 14px system-ui,sans-serif;color:var(--ink);
 .ptn-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
 .ptn-actions button{min-height:36px;font-size:10px;padding:5px 4px}
 .ptn-actions .wide{grid-column:span 3}
-#stepGrid{touch-action:none;user-select:none;-webkit-user-select:none}
-@media(max-width:390px){.ptn-actions{gap:4px}.ptn-actions button{font-size:9px}}
-.ptn-legend span{display:flex;align-items:center;gap:5px}.ptn-legend i{width:9px;height:9px;display:inline-block;border-radius:2px;background:#e34a50}.ptn-legend i.playhead{background:#fff;box-shadow:0 0 5px #fff}
-#stepGrid{height:300px;background:#111418}
-@media(max-width:390px){.ptn-grid-caption span{max-width:56%;}.ptn-legend{gap:9px}}
+#stepGrid{display:block;width:auto;max-width:none;height:auto;border:0;border-radius:0;background:#111418;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ptn-zoom{gap:5px;padding:5px 7px}
+.ptn-zoom span{flex:1;margin:0 4px 0 2px}
+.ptn-zoom button{flex:0 0 43px;min-height:34px;border-radius:7px;font-size:12px;font-weight:800}
+.ptn-grid-shell{display:grid;grid-template-columns:128px minmax(0,1fr);width:100%;overflow:hidden;border:1px solid #252a31;border-radius:10px;background:#111418;box-shadow:inset 0 1px 0 #ffffff08}
+.ptn-track-panel{min-width:0;background:#191d22;border-right:1px solid #080a0c;position:relative;z-index:2}
+.ptn-track-head{height:28px;display:grid;grid-template-columns:minmax(0,1fr) 28px 28px;align-items:center;gap:3px;padding:0 5px;background:#242930;border-bottom:1px solid #090b0d;color:#a6a8ad;font:800 9px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center}
+.ptn-track-head span:first-child{text-align:left;padding-left:4px}
+.ptn-track-rows{display:grid;grid-template-rows:repeat(8,42px)}
+.ptn-track-row{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 28px 28px;gap:3px;align-items:center;padding:0 5px;border-bottom:1px solid #292e35;background:#1a1e23;transition:background .12s,opacity .12s}
+.ptn-track-row:nth-child(even){background:#1d2126}
+.ptn-track-row.muted{background:#2b1d20}
+.ptn-track-row.solo-dim{opacity:.42}
+.ptn-track-text{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden}
+.ptn-track-id{font:800 9px/1 ui-monospace,Menlo,Consolas,monospace;color:#d05a60;letter-spacing:.06em}
+.ptn-track-sample{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e5e3dd;font:600 10px/1.1 system-ui,sans-serif}
+.ptn-track-sample.empty{color:#777d85;font-weight:500}
+.ptn-track-act{width:28px;height:31px;min-height:31px;padding:0;border-radius:6px;border:1px solid #3b4149;background:#252a31;color:#aeb2b8;font:800 10px/1 ui-monospace,Menlo,Consolas,monospace;box-shadow:0 1px 0 #0008;touch-action:manipulation}
+.ptn-track-act:active{transform:translateY(1px)}
+.ptn-track-act.mute.on{background:#ae3039;border-color:#d94b55;color:#fff;box-shadow:0 0 8px #d9343e44}
+.ptn-track-act.solo.on{background:#d9aa47;border-color:#f0c86c;color:#241a08;box-shadow:0 0 8px #f0c35a33}
+.ptn-grid-viewport{min-width:0;width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-color:#555b64 #171a1f;scrollbar-width:thin;background:#111418;touch-action:pan-y}
+.ptn-grid-viewport::-webkit-scrollbar{height:8px}
+.ptn-grid-viewport::-webkit-scrollbar-track{background:#171a1f}
+.ptn-grid-viewport::-webkit-scrollbar-thumb{background:#505660;border-radius:8px;border:2px solid #171a1f}
+.ptn-grid-caption{margin-top:10px}
+.ptn-grid-caption span{max-width:62%;line-height:1.35}
+.ptn-legend{margin-top:8px}
+@media(max-width:390px){.ptn-actions{gap:4px}.ptn-actions button{font-size:9px}.ptn-grid-shell{grid-template-columns:122px minmax(0,1fr)}.ptn-track-head,.ptn-track-row{grid-template-columns:minmax(0,1fr) 27px 27px;gap:2px;padding-left:4px;padding-right:4px}.ptn-track-act{width:27px}.ptn-grid-caption span{max-width:58%}.ptn-legend{gap:9px}}
+@media(min-width:520px){.ptn-grid-shell{grid-template-columns:138px minmax(0,1fr)}.ptn-track-head,.ptn-track-row{grid-template-columns:minmax(0,1fr) 29px 29px}.ptn-track-act{width:29px}}
 canvas{display:block;width:100%;border-radius:8px;background:#0b1a12;border:1px solid #000;touch-action:pan-y}
 #wave{height:140px}#chopWave{height:112px;touch-action:pan-y;cursor:crosshair}
 .wvz{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:center;margin:8px 0}
@@ -843,12 +868,18 @@ body[data-skin="dark"] #chopSegs button.asg{border-color:#4c946b}
       <div class="ptn-bank"><span>БАНК ПЭДОВ</span><div id="ptnBanks"><button data-pbank="0" class="on">A</button><button data-pbank="1">B</button><button data-pbank="2">C</button><button data-pbank="3">D</button></div></div>
       <div class="ptn-page"><span>СТРАНИЦА</span><div><button id="gridPrev" aria-label="Предыдущая страница">‹</button><select id="gridPage" aria-label="Страница паттерна"></select><button id="gridNext" aria-label="Следующая страница">›</button></div></div>
     </div>
-    <div class="ptn-zoom" id="ptnZoom"><span>РАЗМЕР ШАГА</span><button type="button" data-zoom="1">16</button><button type="button" data-zoom="2" class="on">8</button><button type="button" data-zoom="4">4</button><button type="button" data-zoom="8">2</button></div>
+    <div class="ptn-zoom" id="ptnZoom"><span>МАСШТАБ СЕТКИ</span><button type="button" data-zoom="1">1×</button><button type="button" data-zoom="1.5" class="on">1.5×</button><button type="button" data-zoom="2">2×</button><button type="button" data-zoom="3">3×</button></div>
     <div class="ptn-modes" id="ptnModes">
       <button data-mode="step" class="on">STEP</button><button data-mode="velocity">VELOCITY</button><button data-mode="probability">PROB</button><button data-mode="micro">MICRO</button>
     </div>
     <div class="ptn-grid-caption"><b id="gridModeTitle">STEP · УДАРЫ</b><span id="gridModeHint">Нажмите на клетку, чтобы добавить или убрать удар</span></div>
-    <canvas id="stepGrid" style="height:300px;touch-action:pan-y"></canvas>
+    <div class="ptn-grid-shell">
+      <div class="ptn-track-panel">
+        <div class="ptn-track-head"><span>ДОРОЖКА</span><span>M</span><span>S</span></div>
+        <div class="ptn-track-rows" id="ptnTrackRows"></div>
+      </div>
+      <div class="ptn-grid-viewport" id="ptnGridViewport"><canvas id="stepGrid" aria-label="Сетка шагов секвенсора"></canvas></div>
+    </div>
     <div class="ptn-legend"><span><i class="hit"></i> Удар</span><span><i class="playhead"></i> Позиция</span><span id="gridStats">0 ударов</span></div>
     <div class="ptn-actions"><button id="copyBar">COPY PAGE</button><button id="pasteBar">PASTE PAGE</button><button id="duplicateBar">DUPLICATE</button><button id="shiftLeft">SHIFT ←</button><button id="shiftRight">SHIFT →</button><button id="clearBank">CLEAR BANK</button></div>
     <div class="row"><button id="metBtn">МЕТРОНОМ</button><button id="pClear">ОЧИСТИТЬ ПАТТЕРН</button></div>
@@ -2191,7 +2222,7 @@ function refreshEdit(){
   if(S.tab==='edit'){drawWave();drawChopWave();}
 }
 function refresh(){
-  bankFollowApply();if(S.tab==='mix'||S.tab==='routing')mxUpdate();
+  bankFollowApply();if(S.tab==='ptn'&&typeof gridTrackRefresh==='function')gridTrackRefresh();if(S.tab==='mix'||S.tab==='routing')mxUpdate();
   document.body.dataset.bank=BANKS[S.bank];
   setSegIf();
   $$('.bank').forEach((b,i)=>b.classList.toggle('on',i===S.bank));
@@ -2485,7 +2516,7 @@ function build(){
   $('#delBtn').addEventListener('click',()=>{if(!curSample()){flash('Ent','Пэд уже пуст');return;}pushUndo('удаление сэмпла');killSlot(curSlot(),.02);if(S.soloSlot===curSlot())S.soloSlot=null;if(Array.isArray(S.soloSlots))S.soloSlots=S.soloSlots.filter(x=>x!==curSlot());S.samples[curSlot()]=null;refresh();flash('dEL','Звук удалён');});
   // паттерн
   $('#ptnSel').innerHTML=Array.from({length:32},(_,i)=>'<option value="'+i+'">'+BANKS[i>>3]+((i&7)+1)+(i>=16?' (карта)':'')+'</option>').join('');
-  $('#ptnSel').addEventListener('change',e=>{if(song.play){e.target.value=String(S.ptn);flash(null,'Идёт песня — остановите её, чтобы сменить паттерн');return;}const was=seq.play;S.ptn=+e.target.value;seq.pend={};rebuildMap();seq.tick=0;seq.lastTick=0;$('#gridPage').value='0';gridRefresh();refresh();drawStepGrid();if(was)flash(null,'Паттерн '+slotLabel());});
+  $('#ptnSel').addEventListener('change',e=>{if(song.play){e.target.value=String(S.ptn);flash(null,'Идёт песня — остановите её, чтобы сменить паттерн');return;}const was=seq.play;S.ptn=+e.target.value;seq.pend={};rebuildMap();seq.tick=0;seq.lastTick=0;$('#gridPage').value='0';gridRefresh();$('#ptnGridViewport').scrollLeft=0;refresh();drawStepGrid();if(was)flash(null,'Паттерн '+slotLabel());});
   $('#qSel').addEventListener('change',e=>{S.quant=+e.target.value;});
   bindStepGrid();
   $('#ptnSteps').addEventListener('change',e=>{
@@ -2697,87 +2728,146 @@ function bindProject(){
 
 /* ================= Правка ударов паттерна ================= */
 
-let gridMode='step',gridZoom=2;
-const GRID_PAGE=16;
-const gridVisibleSteps=()=>Math.max(1,GRID_PAGE/gridZoom);
+let gridMode='step',gridZoom=1.5;
+const GRID_PAGE=16,GRID_HEAD=28,GRID_ROW=42,GRID_HEIGHT=GRID_HEAD+GRID_ROW*8;
+const gridStepWidth=()=>Math.round(26*gridZoom);
 const gridCellTicks=()=>24;
 const ptnMuted=new Set();
-let ptnSoloSlot=null,ptnBarClipboard=null,gridDrag=null;
+let ptnSoloSlot=null,ptnBarClipboard=null,gridDrag=null,gridTouch=null;
+function gridPageCount(){return Math.max(1,Math.ceil((ptn().steps||ptn().measures*16)/GRID_PAGE));}
+function gridTrackRefresh(){
+  const root=$('#ptnTrackRows');if(!root)return;
+  root.innerHTML=Array.from({length:8},(_,r)=>{
+    const slot=S.bank*8+r,sm=S.samples[slot],id=BANKS[S.bank]+(r+1),name=sm?(sm.name||'Сэмпл'):'Пустой пэд';
+    const muted=ptnMuted.has(slot),solo=ptnSoloSlot===slot,dim=ptnSoloSlot!==null&&!solo;
+    return '<div class="ptn-track-row'+(muted?' muted':'')+(dim?' solo-dim':'')+'" data-slot="'+slot+'">'+
+      '<div class="ptn-track-text"><span class="ptn-track-id">'+id+'</span><span class="ptn-track-sample'+(sm?'':' empty')+'" title="'+String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'">'+String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span></div>'+
+      '<button type="button" class="ptn-track-act mute'+(muted?' on':'')+'" data-ptn-act="mute" data-slot="'+slot+'" aria-label="Mute '+id+'" aria-pressed="'+muted+'" title="Mute / Unmute">M</button>'+
+      '<button type="button" class="ptn-track-act solo'+(solo?' on':'')+'" data-ptn-act="solo" data-slot="'+slot+'" aria-label="Solo '+id+'" aria-pressed="'+solo+'" title="Solo / All">S</button></div>';
+  }).join('');
+}
 function gridRefresh(){
   const b=$('#gridPage'),c=$('#copyTarget');if(!b||!c)return;
-  const total=ptn().steps||ptn().measures*16,old=+b.value||0,visible=gridVisibleSteps(),pages=Math.max(1,Math.ceil(total/visible));
-  b.innerHTML=Array.from({length:pages},(_,i)=>'<option value="'+i+'">'+(i*visible+1)+'–'+Math.min(total,(i+1)*visible)+'</option>').join('');
+  const total=ptn().steps||ptn().measures*16,old=+b.value||0,pages=gridPageCount();
+  b.innerHTML=Array.from({length:pages},(_,i)=>'<option value="'+i+'">'+(i*GRID_PAGE+1)+'–'+Math.min(total,(i+1)*GRID_PAGE)+'</option>').join('');
   b.value=String(clamp(old,0,pages-1));
   $('#gridPrev').disabled=+b.value<=0;$('#gridNext').disabled=+b.value>=pages-1;
   c.innerHTML=Array.from({length:32},(_,i)=>'<option value="'+i+'">'+ptnLab(i)+'</option>').join('');
   c.value=String((S.ptn+1)%32);
   $$('#ptnBanks button').forEach((x,i)=>x.classList.toggle('on',i===S.bank));
+  gridTrackRefresh();
+}
+function gridSyncPageFromScroll(){
+  const view=$('#ptnGridViewport'),sel=$('#gridPage');if(!view||!sel)return;
+  const page=Math.min(gridPageCount()-1,Math.floor(view.scrollLeft/(GRID_PAGE*gridStepWidth())));
+  if(+sel.value!==page)sel.value=String(page);
+  $('#gridPrev').disabled=page<=0;$('#gridNext').disabled=page>=gridPageCount()-1;
+}
+function gridGoPage(page){
+  const view=$('#ptnGridViewport');if(!view)return;
+  const p=clamp(page,0,gridPageCount()-1);$('#gridPage').value=String(p);
+  view.scrollTo({left:p*GRID_PAGE*gridStepWidth(),behavior:'smooth'});
+  $('#gridPrev').disabled=p<=0;$('#gridNext').disabled=p>=gridPageCount()-1;
 }
 function gridSetMode(mode){
   gridMode=mode;
-  const meta={step:['STEP · УДАРЫ','Ведите пальцем по сетке · M = mute · S = solo'],velocity:['VELOCITY · СИЛА УДАРА','Нажатиями меняйте силу: 25 → 50 → 75 → 100%'],probability:['PROB · ВЕРОЯТНОСТЬ','Нажатиями задайте шанс срабатывания: 25–100%'],micro:['MICRO · СДВИГ','Нажатиями сдвигайте удар относительно сетки']};
+  const meta={step:['STEP · УДАРЫ','Касайтесь клеток или проводите пальцем, чтобы расставлять удары'],velocity:['VELOCITY · СИЛА УДАРА','Касанием меняйте силу: 25 → 50 → 75 → 100%'],probability:['PROB · ВЕРОЯТНОСТЬ','Касанием меняйте вероятность срабатывания: 25–100%'],micro:['MICRO · СДВИГ','Касанием меняйте микросдвиг удара']};
   $('#gridModeTitle').textContent=meta[mode][0];$('#gridModeHint').textContent=meta[mode][1];
   $$('#ptnModes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));drawStepGrid();
 }
 function drawStepGrid(){
-  const cv=$('#stepGrid');if(!cv)return;const w=cv.clientWidth,h=300;if(!w)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr);}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.fillStyle='#111418';g.fillRect(0,0,w,h);
-  const left=Math.max(54,Math.min(86,w*.22)),top=8,bottom=22,rows=8,rh=(h-top-bottom)/rows,total=ptn().steps||ptn().measures*16,page=(+$('#gridPage').value||0),visible=gridVisibleSteps(),base=page*visible,baseTick=base*24,cols=Math.max(1,Math.min(visible,total-base)),cw=(w-left-5)/cols,cellTicks=gridCellTicks();
-  let hits=0;
-  for(let r=0;r<rows;r++){
-    const slot=S.bank*8+r,sm=S.samples[slot];
-    g.fillStyle=sm?'#e7e5df':'#777b82';g.font='600 10px Arial,sans-serif';g.textAlign='right';g.textBaseline='middle';
-    let nm=sm?(sm.name||'PAD '+(r+1)):'PAD '+(r+1);if(nm.length>9)nm=nm.slice(0,8)+'…';
-    g.fillStyle=ptnMuted.has(slot)?'#e34a50':'#777b82';g.font='700 8px Arial';g.textAlign='left';g.fillText('M',4,top+r*rh+rh/2+3);
-    g.fillStyle=ptnSoloSlot===slot?'#f0c35a':'#777b82';g.fillText('S',22,top+r*rh+rh/2+3);
-    g.fillStyle=sm?'#e7e5df':'#777b82';g.font='600 10px Arial,sans-serif';g.textAlign='right';g.fillText(nm,left-8,top+r*rh+rh/2);
-    for(let st=0;st<cols;st++){
-      const tk=baseTick+st*cellTicks,x=left+st*cw,y=top+r*rh;
-      const ev=ptn().events.find(e=>e.tick===tk&&e.slot===slot);if(ev)hits++;
-      g.fillStyle=tk%96===0?'#30343b':tk%24===0?'#292d34':'#24282e';g.fillRect(x+1,y+2,Math.max(2,cw-2),rh-4);
+  const cv=$('#stepGrid'),view=$('#ptnGridViewport');if(!cv||!view)return;
+  const total=ptn().steps||ptn().measures*16,sw=gridStepWidth(),w=Math.max(sw,total*sw),h=GRID_HEIGHT;
+  cv.style.width=w+'px';cv.style.height=h+'px';
+  const dpr=Math.min(1.5,window.devicePixelRatio||1),pxW=Math.ceil(w*dpr),pxH=Math.ceil(h*dpr);
+  if(cv.width!==pxW||cv.height!==pxH){cv.width=pxW;cv.height=pxH;}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  g.fillStyle='#111418';g.fillRect(0,0,w,h);
+  // Step ruler
+  g.fillStyle='#252a31';g.fillRect(0,0,w,GRID_HEAD);
+  g.fillStyle='#101317';g.fillRect(0,GRID_HEAD-1,w,1);
+  for(let st=0;st<total;st++){
+    const x=st*sw;
+    if(st%16===0){g.fillStyle='#343a43';g.fillRect(x,0,1,h);g.fillStyle='#e2ded6';g.font='800 10px ui-monospace,Menlo,Consolas,monospace';g.textAlign='left';g.textBaseline='middle';g.fillText(String(st+1),x+4,GRID_HEAD/2);}
+    else{g.fillStyle=st%4===0?'#68717c':'#8b929b';g.font=(st%4===0?'700 ':'500 ')+'9px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(String(st+1),x+sw/2,GRID_HEAD/2);}
+    if(st%4===0){g.fillStyle='#424953';g.fillRect(x,GRID_HEAD,1,h-GRID_HEAD);}
+  }
+  const evMap=new Map();let hits=0;
+  for(const ev of ptn().events){if(ev.slot>=S.bank*8&&ev.slot<S.bank*8+8){evMap.set(ev.tick+':'+ev.slot,ev);hits++;}}
+  for(let r=0;r<8;r++){
+    const slot=S.bank*8+r,y=GRID_HEAD+r*GRID_ROW,muted=ptnMuted.has(slot),dim=ptnSoloSlot!==null&&ptnSoloSlot!==slot;
+    g.fillStyle=muted?'#241b1e':(r%2?'#1a1f25':'#171c22');g.fillRect(0,y,w,GRID_ROW);
+    if(dim){g.fillStyle='rgba(0,0,0,.42)';g.fillRect(0,y,w,GRID_ROW);}
+    for(let st=0;st<total;st++){
+      const x=st*sw,ev=evMap.get((st*gridCellTicks())+':'+slot),cx=x+2,cy=y+4,cw=Math.max(2,sw-4),ch=GRID_ROW-8;
+      g.fillStyle=st%4===0?'#2a3038':'#222830';g.fillRect(cx,cy,cw,ch);
       if(ev){
-        const v=Number.isFinite(ev.velocity)?ev.velocity:1,pr=Number.isFinite(ev.probability)?ev.probability:100,m=Number.isFinite(ev.micro)?ev.micro:0;
+        const v=clamp(Number.isFinite(ev.velocity)?ev.velocity:1,.05,1),pr=clamp(Number.isFinite(ev.probability)?ev.probability:100,0,100),micro=Number.isFinite(ev.micro)?ev.micro:0;
         if(gridMode==='velocity'){
-          const bh=(rh-7)*v;g.fillStyle='#e34a50';g.fillRect(x+2,y+rh-3-bh,Math.max(2,cw-4),bh);
-          g.fillStyle='#fff';g.font='8px Arial';g.textAlign='center';g.fillText(Math.round(v*100),x+cw/2,y+10);
+          g.fillStyle='#b8323c';g.fillRect(cx+2,cy+ch*(1-v),Math.max(2,cw-4),ch*v);
+          if(sw>=39){g.fillStyle='#fff';g.font='8px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillText(Math.round(v*100),x+sw/2,y+GRID_ROW-7);}
         }else if(gridMode==='probability'){
-          g.fillStyle='rgba(227,74,80,'+(0.22+pr/130)+')';g.fillRect(x+2,y+4,Math.max(2,cw-4),rh-8);
-          g.fillStyle='#fff';g.font='8px Arial';g.textAlign='center';g.fillText(pr+'%',x+cw/2,y+rh/2+3);
+          g.fillStyle='rgba(211,50,62,'+(0.16+pr/125)+')';g.fillRect(cx+1,cy+1,Math.max(2,cw-2),ch-2);
+          if(sw>=39){g.fillStyle='#fff';g.font='8px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillText(pr+'%',x+sw/2,y+GRID_ROW/2+3);}
         }else if(gridMode==='micro'){
-          g.fillStyle='#e34a50';g.fillRect(x+2,y+rh/2-3,Math.max(2,cw-4),6);
-          const dx=(m/12)*Math.max(2,cw*.35);g.fillStyle='#fff';g.beginPath();g.arc(x+cw/2+dx,y+rh/2,3,0,TAU);g.fill();
-          g.font='8px Arial';g.textAlign='center';g.fillText((m>0?'+':'')+m,x+cw/2,y+10);
+          g.fillStyle='#c13a43';g.fillRect(cx+2,y+GRID_ROW/2-2,Math.max(2,cw-4),4);
+          const dx=(micro/12)*Math.max(2,cw*.34);g.fillStyle='#fff';g.beginPath();g.arc(x+sw/2+dx,y+GRID_ROW/2,4,0,TAU);g.fill();
+          if(sw>=45){g.font='8px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillText((micro>0?'+':'')+micro,x+sw/2,y+10);}
         }else{
-          g.fillStyle='#d9343e';g.fillRect(x+2,y+3,Math.max(2,cw-4),rh-6);
-          g.fillStyle='#fff';g.beginPath();g.arc(x+cw/2,y+rh/2,Math.min(3.2,rh*.13),0,TAU);g.fill();
+          g.fillStyle='#b82e39';g.fillRect(cx,cy,cw,ch);
+          g.fillStyle='#f8e9e5';g.fillRect(x+sw/2-2,y+GRID_ROW/2-2,4,4);
         }
       }
     }
+    g.fillStyle='#353b44';g.fillRect(0,y+GRID_ROW-1,w,1);
   }
-  g.fillStyle='#b9b8b2';g.font='9px Arial';g.textAlign='center';g.textBaseline='alphabetic';
-  for(let st=0;st<cols;st++){const tk=baseTick+st*cellTicks;if(tk%96===0)g.fillText(String(Math.floor(tk/24)+1),left+st*cw+cw/2,h-5);}
-  if(seq.play&&!seq.countIn&&ctx){const current=(((curTickF()%(total*24))+(total*24))%(total*24));if(current>=baseTick&&current<baseTick+cols*cellTicks){const x=left+(current-baseTick)/cellTicks*cw+cw/2;g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x-4,top,8,h-top-bottom);g.fillStyle='#fff';g.fillRect(x-1,top,2,h-top-bottom);g.beginPath();g.moveTo(x-5,top);g.lineTo(x+5,top);g.lineTo(x,top+7);g.closePath();g.fill();}}
-  $('#gridStats').textContent=hits+' удар'+(hits%10===1&&hits%100!==11?'':'ов');
+  // Bar lines are drawn over cells so the measure structure stays clear at every zoom.
+  for(let st=0;st<=total;st+=16){const x=st*sw;g.fillStyle='#59616c';g.fillRect(x,GRID_HEAD,1,h-GRID_HEAD);}
+  // Playhead follows playback across the whole horizontally scrollable pattern.
+  if(seq.play&&!seq.countIn&&ctx){
+    const totalTicks=total*24,current=((curTickF()%totalTicks)+totalTicks)%totalTicks,step=current/24,x=step*sw;
+    if(x>=0&&x<=w){g.fillStyle='rgba(255,255,255,.10)';g.fillRect(x-4,GRID_HEAD,8,h-GRID_HEAD);g.fillStyle='#fff';g.fillRect(x-1,0,2,h);g.beginPath();g.moveTo(x-5,GRID_HEAD);g.lineTo(x+5,GRID_HEAD);g.lineTo(x,GRID_HEAD+7);g.closePath();g.fill();}
+  }
+  const n=hits,mod10=n%10,mod100=n%100,unit=(mod10===1&&mod100!==11)?'удар':([2,3,4].includes(mod10)&&!(mod100>=12&&mod100<=14)?'удара':'ударов');
+  const sm10=total%10,sm100=total%100,stepUnit=(sm10===1&&sm100!==11)?'шаг':([2,3,4].includes(sm10)&&!(sm100>=12&&sm100<=14)?'шага':'шагов');
+  $('#gridStats').textContent=n+' '+unit+' · '+total+' '+stepUnit;
+  gridSyncPageFromScroll();
 }
 function bindStepGrid(){
   gridRefresh();drawStepGrid();
-  $('#gridPage').addEventListener('change',()=>{gridRefresh();drawStepGrid();});
-  $$('#ptnZoom button').forEach(b=>b.addEventListener('click',()=>{const oldBase=(+$('#gridPage').value||0)*gridVisibleSteps();gridZoom=+b.dataset.zoom||1;$$('#ptnZoom button').forEach(x=>x.classList.toggle('on',x===b));$('#gridPage').value=String(Math.floor(oldBase/gridVisibleSteps()));gridRefresh();drawStepGrid();}));
-  $('#gridPrev').addEventListener('click',()=>{$('#gridPage').value=String(Math.max(0,(+$('#gridPage').value||0)-1));gridRefresh();drawStepGrid();});
-  $('#gridNext').addEventListener('click',()=>{$('#gridPage').value=String(Math.min($('#gridPage').options.length-1,(+$('#gridPage').value||0)+1));gridRefresh();drawStepGrid();});
+  const cv=$('#stepGrid'),view=$('#ptnGridViewport');
+  $('#gridPage').addEventListener('change',()=>gridGoPage(+$('#gridPage').value||0));
+  view.addEventListener('scroll',gridSyncPageFromScroll,{passive:true});
+  $$('#ptnZoom button').forEach(b=>b.addEventListener('click',()=>{
+    const firstVisible=view.scrollLeft/gridStepWidth();gridZoom=+b.dataset.zoom||1;
+    $$('#ptnZoom button').forEach(x=>x.classList.toggle('on',x===b));drawStepGrid();
+    view.scrollLeft=firstVisible*gridStepWidth();gridSyncPageFromScroll();
+  }));
+  $('#gridPrev').addEventListener('click',()=>gridGoPage((+$('#gridPage').value||0)-1));
+  $('#gridNext').addEventListener('click',()=>gridGoPage((+$('#gridPage').value||0)+1));
   $$('#ptnBanks button').forEach(b=>b.addEventListener('click',()=>{S.bank=+b.dataset.pbank;refresh();gridRefresh();drawStepGrid();}));
   $$('#ptnModes button').forEach(b=>b.addEventListener('click',()=>gridSetMode(b.dataset.mode)));
+  $('#ptnTrackRows').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-ptn-act]');if(!b)return;
+    const slot=+b.dataset.slot,act=b.dataset.ptnAct;
+    if(act==='mute'){
+      if(ptnMuted.has(slot))ptnMuted.delete(slot);else ptnMuted.add(slot);
+      flash(null,(ptnMuted.has(slot)?'MUTE ':'UNMUTE ')+slotName(slot));
+    }else if(act==='solo'){
+      ptnSoloSlot=ptnSoloSlot===slot?null:slot;
+      flash(null,ptnSoloSlot===null?'SOLO выключен':'SOLO: '+slotName(slot));
+    }
+    gridTrackRefresh();drawStepGrid();
+  });
   $('#copyPattern').addEventListener('click',()=>{const dst=+$('#copyTarget').value;if(dst===S.ptn){flash('Err','Выберите другой паттерн для копии');return;}pushUndo('копирование паттерна');S.patterns[dst]={measures:ptn().measures,steps:ptn().steps||ptn().measures*16,events:ptn().events.map(e=>({...e}))};flash('CPY','Паттерн '+slotLabel()+' скопирован в '+ptnLab(dst));songInfo();gridRefresh();});
-  const cv=$('#stepGrid');
-  const cellAt=(e)=>{
-    const r=cv.getBoundingClientRect(),w=cv.clientWidth,h=cv.clientHeight,left=Math.max(54,Math.min(86,w*.22)),top=8,rh=(h-top-22)/8,total=ptn().steps||ptn().measures*16,page=(+$('#gridPage').value||0),visible=gridVisibleSteps(),base=page*visible,baseTick=base*24,cols=Math.max(1,Math.min(visible,total-base)),cw=(w-left-5)/cols,cellTicks=gridCellTicks();
-    const y=e.clientY-r.top,x=e.clientX-r.left,row=Math.floor((y-top)/rh),st=Math.floor((x-left)/cw);
-    if(row<0||row>=8||y>=h-22)return {row:-1,st:-1,x,y,left,top,rh,cw,base,cols};
-    return {row,st,x,y,left,top,rh,cw,base,baseTick,cellTicks,cols};
+  const cellAt=(clientX,clientY)=>{
+    const r=cv.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,sw=gridStepWidth();
+    const step=Math.floor(x/sw),row=Math.floor((y-GRID_HEAD)/GRID_ROW),total=ptn().steps||ptn().measures*16;
+    if(y<GRID_HEAD||row<0||row>=8||step<0||step>=total)return null;
+    return {row,step,slot:S.bank*8+row};
   };
-  const editCell=(row,st,paint)=>{
-    const tick=gridDrag.baseTick+st*gridCellTicks(),slot=S.bank*8+row,existing=ptn().events.find(x=>x.tick===tick&&x.slot===slot);
+  const editCell=(row,step,paint)=>{
+    const tick=step*gridCellTicks(),slot=S.bank*8+row,existing=ptn().events.find(x=>x.tick===tick&&x.slot===slot);
     if(gridMode==='step'){
       if(paint===undefined){if(existing)ptn().events=ptn().events.filter(x=>x!==existing);else ptn().events.push({tick,slot,dur:0,velocity:1,probability:100,micro:0});}
       else if(paint&&!existing)ptn().events.push({tick,slot,dur:0,velocity:1,probability:100,micro:0});
@@ -2789,27 +2879,48 @@ function bindStepGrid(){
     }else if(gridMode!=='step')ptn().events.push({tick,slot,dur:0,velocity:1,probability:100,micro:0});
   };
   cv.addEventListener('pointerdown',e=>{
-    const c=cellAt(e);if(c.x<c.left-2&&c.y>=8&&c.y<cv.clientHeight-22){const row=Math.floor((c.y-8)/((cv.clientHeight-30)/8));if(row>=0&&row<8){const slot=S.bank*8+row;if(c.x<19){ptnMuted.has(slot)?ptnMuted.delete(slot):ptnMuted.add(slot);flash(null,(ptnMuted.has(slot)?'MUTE ':'UNMUTE ')+slotName(slot));drawStepGrid();return;}if(c.x<39){ptnSoloSlot=ptnSoloSlot===slot?null:slot;flash(null,ptnSoloSlot===null?'SOLO выключен':'SOLO: '+slotName(slot));drawStepGrid();return;}}}
-    if(c.row<0||c.st<0||c.st>=c.cols)return;
-    e.preventDefault();cv.setPointerCapture(e.pointerId);
-    pushUndo('редактирование сетки');
-    const tick=c.baseTick+c.st*c.cellTicks,slot=S.bank*8+c.row,has=ptn().events.some(x=>x.tick===tick&&x.slot===slot);
-    gridDrag={baseTick:c.baseTick,paint:gridMode==='step'?!has:null,last:c.row+':'+c.st,changed:true};
-    editCell(c.row,c.st,gridDrag.paint);ptnChanged();
+    const c=cellAt(e.clientX,e.clientY);if(!c)return;
+    if(e.pointerType==='touch'){
+      e.preventDefault();cv.setPointerCapture(e.pointerId);
+      gridTouch={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:view.scrollLeft,cell:c,moved:false};return;
+    }
+    e.preventDefault();cv.setPointerCapture(e.pointerId);pushUndo('редактирование сетки');
+    const tick=c.step*gridCellTicks(),has=ptn().events.some(x=>x.tick===tick&&x.slot===c.slot);
+    gridDrag={paint:gridMode==='step'?!has:null,last:c.row+':'+c.step};
+    editCell(c.row,c.step,gridDrag.paint);ptnChanged();
   });
   cv.addEventListener('pointermove',e=>{
-    if(!gridDrag||gridMode!=='step')return;const c=cellAt(e);if(c.row<0||c.st<0||c.st>=c.cols)return;
-    const key=c.row+':'+c.st;if(key===gridDrag.last)return;gridDrag.last=key;editCell(c.row,c.st,gridDrag.paint);ptnChanged();
+    if(gridTouch&&e.pointerId===gridTouch.id){
+      const dx=e.clientX-gridTouch.x,dy=e.clientY-gridTouch.y;
+      if(Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)){gridTouch.moved=true;view.scrollLeft=gridTouch.scroll-dx;gridSyncPageFromScroll();}
+      return;
+    }
+    if(!gridDrag||gridMode!=='step')return;
+    const c=cellAt(e.clientX,e.clientY);if(!c)return;
+    const key=c.row+':'+c.step;if(key===gridDrag.last)return;gridDrag.last=key;editCell(c.row,c.step,gridDrag.paint);ptnChanged();
   });
-  const endGridDrag=()=>{if(gridDrag){gridDrag=null;rebuildMap();drawStepGrid();}};
-  cv.addEventListener('pointerup',endGridDrag);cv.addEventListener('pointercancel',endGridDrag);cv.addEventListener('lostpointercapture',endGridDrag);
-  $('#copyBar').addEventListener('click',()=>{const base=(+$('#gridPage').value||0)*gridVisibleSteps(),span=gridVisibleSteps(),lo=base*24,hi=(base+span)*24;ptnBarClipboard=ptn().events.filter(e=>e.tick>=lo&&e.tick<hi).map(e=>({...e,tick:e.tick-lo}));flash('CPY','Страница скопирована · '+ptnBarClipboard.length+' ударов');});
-  $('#pasteBar').addEventListener('click',()=>{if(!ptnBarClipboard){flash('Err','Сначала скопируйте страницу');return;}const base=(+$('#gridPage').value||0)*gridVisibleSteps(),span=gridVisibleSteps(),lo=base*24,hi=(base+span)*24;pushUndo('вставка страницы');ptn().events=ptn().events.filter(e=>e.tick<lo||e.tick>=hi).concat(ptnBarClipboard.map(e=>({...e,tick:lo+e.tick})).filter(e=>e.tick<ptnLen()));ptnChanged();flash('PST','Страница вставлена');});
-  $('#duplicateBar').addEventListener('click',()=>{const base=(+$('#gridPage').value||0)*gridVisibleSteps(),span=gridVisibleSteps(),total=ptn().steps||ptn().measures*16;if(base+span>=total){if(total>=128){flash('Err','Достигнута максимальная длина паттерна');return;}pushUndo('дублирование страницы');ptn().steps=Math.min(128,total+span);ptn().measures=Math.ceil(ptn().steps/16);$('#ptnSteps').value=String(ptn().steps);gridRefresh();}else pushUndo('дублирование страницы');const lo=base*24,hi=(base+span)*24,to=(base+span)*24;const copied=ptn().events.filter(e=>e.tick>=lo&&e.tick<hi).map(e=>({...e,tick:to+(e.tick-lo)}));ptn().events=ptn().events.filter(e=>e.tick<to||e.tick>=to+span*24).concat(copied);$('#gridPage').value=String(Math.min(Math.floor(to/24/gridVisibleSteps()),$('#gridPage').options.length-1));gridRefresh();ptnChanged();flash('DUP','Страница продублирована');});
+  const endGridPointer=e=>{
+    if(gridTouch&&(!e||e.pointerId===gridTouch.id)){
+      const t=gridTouch;gridTouch=null;
+      if(!t.moved){const c=cellAt(e.clientX,e.clientY);if(c){pushUndo('редактирование сетки');editCell(c.row,c.step,undefined);ptnChanged();}}
+    }
+    if(gridDrag){gridDrag=null;rebuildMap();drawStepGrid();}
+  };
+  cv.addEventListener('pointerup',endGridPointer);cv.addEventListener('pointercancel',e=>{if(gridTouch&&e.pointerId===gridTouch.id)gridTouch=null;if(gridDrag){gridDrag=null;rebuildMap();drawStepGrid();}});cv.addEventListener('lostpointercapture',e=>{if(gridTouch&&e.pointerId===gridTouch.id)gridTouch=null;if(gridDrag){gridDrag=null;rebuildMap();drawStepGrid();}});
+  const pageRange=()=>{const base=(+$('#gridPage').value||0)*GRID_PAGE,total=ptn().steps||ptn().measures*16,span=Math.max(0,Math.min(GRID_PAGE,total-base));return {base,span,lo:base*24,hi:(base+span)*24};};
+  $('#copyBar').addEventListener('click',()=>{const r=pageRange();ptnBarClipboard=ptn().events.filter(e=>e.tick>=r.lo&&e.tick<r.hi).map(e=>({...e,tick:e.tick-r.lo}));flash('CPY','Страница скопирована · '+ptnBarClipboard.length+' ударов');});
+  $('#pasteBar').addEventListener('click',()=>{if(!ptnBarClipboard){flash('Err','Сначала скопируйте страницу');return;}const r=pageRange();pushUndo('вставка страницы');ptn().events=ptn().events.filter(e=>e.tick<r.lo||e.tick>=r.hi).concat(ptnBarClipboard.map(e=>({...e,tick:r.lo+e.tick})).filter(e=>e.tick<ptnLen()));ptnChanged();flash('PST','Страница вставлена');});
+  $('#duplicateBar').addEventListener('click',()=>{
+    const r=pageRange(),total=ptn().steps||ptn().measures*16;if(!r.span)return;
+    if(r.base+r.span>=total){if(total>=64){flash('Err','Достигнута максимальная длина паттерна');return;}pushUndo('дублирование страницы');const next=Math.min(64,total+r.span);ptn().steps=next;ptn().measures=next/16;const sel=$('#ptnSteps');if(![...sel.options].some(o=>+o.value===next)){const option=new Option(next+' шагов',String(next)),before=[...sel.options].find(o=>+o.value>next);sel.add(option,before||null);}sel.value=String(next);gridRefresh();}
+    else pushUndo('дублирование страницы');
+    const to=(r.base+r.span)*24,copied=ptn().events.filter(e=>e.tick>=r.lo&&e.tick<r.hi).map(e=>({...e,tick:to+(e.tick-r.lo)}));
+    ptn().events=ptn().events.filter(e=>e.tick<to||e.tick>=to+r.span*24).concat(copied);
+    gridRefresh();ptnChanged();gridGoPage(Math.floor((r.base+r.span)/GRID_PAGE));flash('DUP','Страница продублирована');
+  });
   const shift=dir=>{if(!ptn().events.length)return;pushUndo('сдвиг ритма');const len=ptnLen();ptn().events.forEach(e=>{e.tick=(e.tick+dir*24+len)%len;});ptnChanged();};
   $('#shiftLeft').addEventListener('click',()=>shift(-1));$('#shiftRight').addEventListener('click',()=>shift(1));
   $('#clearBank').addEventListener('click',()=>{const lo=S.bank*8,hi=lo+8;if(!ptn().events.some(e=>e.slot>=lo&&e.slot<hi))return;pushUndo('очистка банка пэдов');ptn().events=ptn().events.filter(e=>e.slot<lo||e.slot>=hi);ptnChanged();flash('CLR','Банк '+BANKS[S.bank]+' очищен');});
-
 }
 function ptnChanged(){rebuildMap();drawStepGrid();}
 
