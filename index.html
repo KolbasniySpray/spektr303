@@ -2396,7 +2396,7 @@ function onTap(el,fn){let sx=0,sy=0,id=-1,mv=false;
   el.addEventListener('pointercancel',()=>{id=-1;});
 }
 function build(){
-  $('#ptnSteps').innerHTML=[8,16,32,64].map(n=>'<option value="'+n+'">'+n+' шагов</option>').join('');
+  $('#ptnSteps').innerHTML=[32,64,128].map(n=>'<option value="'+n+'">'+n+' шагов</option>').join('');
   $('#banks').innerHTML=BANKS.map((b,i)=>'<button class="bank'+(i>1?' card':'')+'" data-b="'+i+'">'+b+'</button>').join('');
   $$('.bank').forEach(b=>b.addEventListener('click',()=>{initAudio();S.bank=+b.dataset.b;refresh();flash(null,'Банк '+BANKS[S.bank]+(S.bank>1?' (карта)':' (внутренний)'));}));
   const pads=$('#pads');let h='';
@@ -2520,7 +2520,7 @@ function build(){
   $('#qSel').addEventListener('change',e=>{S.quant=+e.target.value;});
   bindStepGrid();
   $('#ptnSteps').addEventListener('change',e=>{
-    const next=clamp(Math.round(+e.target.value)||32,8,64);if(next===(ptn().steps||ptn().measures*16))return;
+    const next=[32,64,128].includes(+e.target.value)?+e.target.value:32;if(next===(ptn().steps||ptn().measures*16))return;
     pushUndo('длина паттерна');ptn().steps=next;ptn().measures=next/16;
     seq.tick%=ptnLen();rebuildMap();gridRefresh();refresh();drawStepGrid();songInfo();
   });
@@ -2912,7 +2912,7 @@ function bindStepGrid(){
   $('#pasteBar').addEventListener('click',()=>{if(!ptnBarClipboard){flash('Err','Сначала скопируйте страницу');return;}const r=pageRange();pushUndo('вставка страницы');ptn().events=ptn().events.filter(e=>e.tick<r.lo||e.tick>=r.hi).concat(ptnBarClipboard.map(e=>({...e,tick:r.lo+e.tick})).filter(e=>e.tick<ptnLen()));ptnChanged();flash('PST','Страница вставлена');});
   $('#duplicateBar').addEventListener('click',()=>{
     const r=pageRange(),total=ptn().steps||ptn().measures*16;if(!r.span)return;
-    if(r.base+r.span>=total){if(total>=64){flash('Err','Достигнута максимальная длина паттерна');return;}pushUndo('дублирование страницы');const next=Math.min(64,total+r.span);ptn().steps=next;ptn().measures=next/16;const sel=$('#ptnSteps');if(![...sel.options].some(o=>+o.value===next)){const option=new Option(next+' шагов',String(next)),before=[...sel.options].find(o=>+o.value>next);sel.add(option,before||null);}sel.value=String(next);gridRefresh();}
+    if(r.base+r.span>=total){if(total>=128){flash('Err','Достигнута максимальная длина паттерна');return;}pushUndo('дублирование страницы');const next=Math.min(128,total+r.span);ptn().steps=next;ptn().measures=next/16;const sel=$('#ptnSteps');if(![...sel.options].some(o=>+o.value===next)){const option=new Option(next+' шагов',String(next)),before=[...sel.options].find(o=>+o.value>next);sel.add(option,before||null);}sel.value=String(next);gridRefresh();}
     else pushUndo('дублирование страницы');
     const to=(r.base+r.span)*24,copied=ptn().events.filter(e=>e.tick>=r.lo&&e.tick<r.hi).map(e=>({...e,tick:to+(e.tick-r.lo)}));
     ptn().events=ptn().events.filter(e=>e.tick<to||e.tick>=to+r.span*24).concat(copied);
