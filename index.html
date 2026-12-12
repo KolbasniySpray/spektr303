@@ -3348,7 +3348,35 @@ function drawScope(){
   $$('#scMode button').forEach(b=>b.addEventListener('click',()=>setM(b.dataset.m)));setM('wave');
   $('#scFreeze').addEventListener('click',()=>{sc.freeze=!sc.freeze;$('#scFreeze').textContent=sc.freeze?'▶ ПУСК':'⏸ СТОП';$('#scFreeze').classList.toggle('on',sc.freeze);});
   const ptApply=()=>{const s=curSample();if(!s)return;s.pitch=+$('#ptSemi').value;s.fine=+$('#ptFine').value;s.cache=null;refreshEdit();if(s.pitchDetectBase){renderDetectedPitch(s);$('#kyRoot').value=String(K.root);}};
-  $('#ptSemi').addEventListener('pointerdown',()=>{if(curSample())pushUndo('тональность пэда');});$('#ptFine').addEventListener('pointerdown',()=>{if(curSample())pushUndo('тональность пэда');});$('#ptSemi').addEventListener('input',ptApply);$('#ptFine').addEventListener('input',ptApply);
+  // Сенсорная защита PITCH: вертикальный жест считается прокруткой страницы,
+  // а не перетаскиванием ползунка. Горизонтальный жест меняет значение;
+  // короткое касание по шкале тоже применяется, но только после pointerup.
+  ['#ptSemi','#ptFine'].forEach(sel=>{
+    const el=$(sel);let pointerActive=false,keyActive=false,gesture='idle',startX=0,startY=0,startValue=0,undoAdded=false;
+    const addUndo=()=>{if(!undoAdded&&curSample()){pushUndo('тональность пэда');undoAdded=true;}};
+    el.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      pointerActive=true;gesture='pending';startX=e.clientX;startY=e.clientY;startValue=el.value;undoAdded=false;
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!pointerActive||gesture!=='pending')return;
+      const dx=e.clientX-startX,dy=e.clientY-startY;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+      if(Math.abs(dy)>Math.abs(dx)*1.15){
+        gesture='scroll';el.value=startValue;pointerActive=false;
+      }else if(Math.abs(dx)>Math.abs(dy)*1.15){
+        gesture='slider';addUndo();ptApply();
+      }
+    });
+    el.addEventListener('input',()=>{if(keyActive||(pointerActive&&gesture==='slider')){addUndo();ptApply();}});
+    const release=()=>{
+      if(pointerActive&&gesture==='pending'&&String(el.value)!==String(startValue)){addUndo();ptApply();}
+      pointerActive=false;gesture='idle';
+    };
+    el.addEventListener('pointerup',release);el.addEventListener('pointercancel',()=>{if(gesture==='scroll')el.value=startValue;pointerActive=false;gesture='idle';});el.addEventListener('lostpointercapture',release);
+    el.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key)){if(!keyActive)addUndo();keyActive=true;}});
+    el.addEventListener('keyup',()=>{keyActive=false;});el.addEventListener('blur',()=>{keyActive=false;pointerActive=false;gesture='idle';});
+  });
   $$('[data-pt]').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(!s)return;pushUndo('тональность пэда');const v=+b.dataset.pt;if(v===0){s.pitch=0;s.fine=0;}else s.pitch=clamp((s.pitch||0)+v,-12,12);s.cache=null;refreshEdit();if(s.pitchDetectBase){renderDetectedPitch(s);$('#kyRoot').value=String(K.root);}}));
   $('#ptKeep').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('режим сохранения длины');s.pkeep=s.pkeep===false;s.cache=null;refreshEdit();}});
 })();
