@@ -2414,10 +2414,41 @@ function refreshEdit(){
 }
 /* ПРОГРЕВ ЗВУКОВ: готовим пэды к игре заранее, в свободное время, а не в момент первого удара.
    Раньше подготовка (обрезка, TIME MODIFY, SP-1200) шла при первом запуске паттерна и вешала его. */
+/* ЭКРАН ЗАГРУЗКИ: проект полностью готовится, и только потом можно играть */
+function showLoad(done,total){
+  let o=document.getElementById('loadOv');
+  if(!o){
+    o=document.createElement('div');o.id='loadOv';
+    o.innerHTML='<div class="lo-t">ЗАГРУЗКА ПРОЕКТА</div><div class="lo-bar"><i></i></div><div class="lo-n"></div>';
+    const st=document.createElement('style');
+    st.textContent='#loadOv{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,12,8,.94);color:#7CFFB0;font:600 16px monospace;letter-spacing:.16em}#loadOv .lo-bar{width:min(260px,70vw);height:6px;background:#12301f;border-radius:3px;overflow:hidden}#loadOv .lo-bar i{display:block;height:100%;width:0;background:#7CFFB0;transition:width .15s}#loadOv .lo-n{font-size:12px;opacity:.7}';
+    document.head.appendChild(st);document.body.appendChild(o);
+  }
+  o.style.display='flex';
+  o.querySelector('.lo-bar i').style.width=(total?Math.round(done/total*100):100)+'%';
+  o.querySelector('.lo-n').textContent=total?(done+' / '+total):'';
+}
+function hideLoad(){const o=document.getElementById('loadOv');if(o)o.style.display='none';}
+let blockWarm=false;
+async function warmBlocking(){
+  if(blockWarm)return;blockWarm=true;
+  try{
+    if(!ctx)initAudio();
+    if(!ctx)return;
+    const list=S.samples.filter(x=>x&&x.buf);
+    if(!list.length)return;
+    showLoad(0,list.length);
+    for(let k=0;k<list.length;k++){
+      await new Promise(r=>setTimeout(r,0));
+      try{playable(list[k]);}catch(e){}
+      showLoad(k+1,list.length);
+    }
+  }finally{hideLoad();blockWarm=false;}
+}
 var warmTimer=0,warming=false;
 function scheduleWarm(){clearTimeout(warmTimer);warmTimer=setTimeout(warmAll,400);}
 async function warmAll(){
-  if(warming||!ctx)return;
+  if(warming||!ctx||blockWarm||seq.play||song.play)return;
   warming=true;
   try{
     for(let i=0;i<S.samples.length;i++){
@@ -2901,7 +2932,8 @@ async function loadProject(file){
     });
   }catch(e){flash('Err','Файл повреждён или неполный',3500);return;}
   haltAll();
-  S.samples=samples;samples.forEach(s=>{if(s)s._bb=true;});S.patterns=patterns;
+  S.samples=samples;samples.forEach(s=>{if(s)s._bb=true;});
+  warmBlocking();S.patterns=patterns;
   const sg=d.song&&Array.isArray(d.song.steps)?d.song:null;
   S.song={steps:sg?sg.steps.slice(0,200).filter(x=>Array.isArray(x)&&Number.isInteger(+x[0])&&x[0]>=0&&x[0]<32).map(x=>({ptn:+x[0],rep:clamp(Math.round(+x[1])||1,1,32)})):[],loop:sg?sg.loop!==false:true};
   const st=d.settings||{};
