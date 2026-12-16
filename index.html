@@ -2412,7 +2412,22 @@ function refreshEdit(){
   $('#tmVal').textContent=s?(s.tm.mode==='off'?'выкл':s.tm.mode==='ptn'?'= паттерн '+S.bpm:s.tm.bpm+' BPM (×'+tmRatio(s).toFixed(2)+')'):'—';
   if(S.tab==='edit'){drawWave();drawChopWave();}
 }
-function refresh(){
+/* ПРОГРЕВ ЗВУКОВ: готовим пэды к игре заранее, в свободное время, а не в момент первого удара.
+   Раньше подготовка (обрезка, TIME MODIFY, SP-1200) шла при первом запуске паттерна и вешала его. */
+var warmTimer=0,warming=false;
+function scheduleWarm(){clearTimeout(warmTimer);warmTimer=setTimeout(warmAll,400);}
+async function warmAll(){
+  if(warming||!ctx)return;
+  warming=true;
+  try{
+    for(let i=0;i<S.samples.length;i++){
+      const s0=S.samples[i];
+      if(!s0||!s0.buf)continue;
+      try{await idleRun(()=>playable(s0));}catch(e){}
+    }
+  }finally{warming=false;}
+}
+function refresh(){scheduleWarm();
   bankFollowApply();if(S.tab==='ptn'&&typeof gridTrackRefresh==='function')gridTrackRefresh();if(S.tab==='mix'||S.tab==='routing')mxUpdate();
   document.body.dataset.bank=BANKS[S.bank];
   setSegIf();
