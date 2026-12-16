@@ -2776,12 +2776,14 @@ function openAutoDb(){
 async function autoStoreRead(){const db=await openAutoDb();return new Promise((resolve,reject)=>{const r=db.transaction(AUTO_STORE,'readonly').objectStore(AUTO_STORE).get(AUTO_KEY);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
 async function autoStoreWrite(value){const db=await openAutoDb();return new Promise((resolve,reject)=>{const tx=db.transaction(AUTO_STORE,'readwrite');tx.objectStore(AUTO_STORE).put(value,AUTO_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Ошибка записи'));tx.onabort=()=>reject(tx.error||new Error('Запись отменена'));});}
 function scheduleAutoSave(delay=15000){if(!autoReady||autoRestoring)return;clearTimeout(autoTimer);autoStatus('изменения не сохранены…');autoTimer=setTimeout(runAutoSave,delay);}
+/* выполняет функцию, когда браузер не занят кадрами и звуком; если не поддерживается, то с небольшой задержкой */
+function idleRun(fn){return new Promise((res,rej)=>{const go=()=>{try{res(fn());}catch(e){rej(e);}};if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:3000});else setTimeout(go,50);});}
 async function runAutoSave(){
   if(!autoReady||autoRestoring)return;
   if(autoBusy){autoPending=true;return;}
   const gap=AUTO_MIN_GAP-(Date.now()-autoLastAt);if(gap>0){autoStatus('изменения не сохранены…');autoTimer=setTimeout(runAutoSave,gap);return;}autoLastAt=Date.now();
   autoBusy=true;autoPending=false;autoStatus('сохранение…');
-  try{const data=buildProject();await autoStoreWrite({format:PFMT,version:PVER,savedAt:new Date().toISOString(),name:projName(),data});autoStatus('сохранено локально · '+new Date().toLocaleTimeString().slice(0,5));}
+  try{const data=await idleRun(buildProject);await autoStoreWrite({format:PFMT,version:PVER,savedAt:new Date().toISOString(),name:projName(),data});autoStatus('сохранено локально · '+new Date().toLocaleTimeString().slice(0,5));}
   catch(e){console.warn('СПЕКТР-303 autosave:',e);autoStatus(e&&e.name==='QuotaExceededError'?'не хватило места в хранилище':'не удалось сохранить · используйте «СОХРАНИТЬ В ФАЙЛ»');}
   finally{autoBusy=false;if(autoPending){autoPending=false;scheduleAutoSave(2500);}}
 }
@@ -3884,14 +3886,14 @@ $('#langBtn').addEventListener('click',()=>{lang=lang==='ru'?'en':'ru';try{local
 /* ================= ДОРОЖКА ВОКАЛА ПЕСНИ ================= */
 /* отдельная дорожка: стартует вместе с песней и играет один раз, не перезапускаясь на каждом паттерне */
 var songVox={slot:-1,bar:1,src:null,nodes:[],g:null};
-function songVoxStart(t){songVoxStop();if(songVox.slot<0||!ctx)return;const s0=S.samples[songVox.slot];if(!s0||!s0.buf)return;const src=ctx.createBufferSource(),g=G(s0.level||1),nodes=[g];src.buffer=s0.buf;src.connect(g);let out=g;if(s0.pan){const pn=ctx.createStereoPanner();pn.pan.value=clamp(+s0.pan||0,-1,1);g.connect(pn);nodes.push(pn);out=pn;}const rn=routeSends(out,s0);nodes.push(...rn);songVox.g=g;songVoxSync();const off=(songVox.bar-1)*4*60/S.bpm,when=Math.max(ctx.currentTime,(t||0)+off);const a=Math.max(0,s0.start||0),len=Math.max(.01,(s0.end||s0.buf.duration)-a);src.start(when,a,len);songVox.src=src;songVox.nodes=nodes;src.onended=()=>{if(songVox.src===src)songVox.src=null;};}
+function songVoxStart(t){songVoxStop();if(songVox.slot<0||!ctx)return;const s0=S.samples[songVox.slot];if(!s0||!s0.buf)return;const src=ctx.createBufferSource(),g=G(s0.level||1),nodes=[g];src.buffer=s0.buf;src.connect(g);let out=g;if(s0.pan){const pn=ctx.createStereoPanner();pn.pan.value=clamp(+s0.pan||0,-1,1);g.connect(pn);nodes.push(pn);out=pn;}const rn=routeSends(out,s0);nodes.push(...rn);songVox.g=g;songVox.gT=undefined;songVoxSync();const off=(songVox.bar-1)*4*60/S.bpm,when=Math.max(ctx.currentTime,(t||0)+off);const a=Math.max(0,s0.start||0),len=Math.max(.01,(s0.end||s0.buf.duration)-a);src.start(when,a,len);songVox.src=src;songVox.nodes=nodes;src.onended=()=>{if(songVox.src===src)songVox.src=null;};}
 /* MUTE и SOLO пэда с вокалом действуют сразу, как у обычного пэда */
 function songVoxSync(){
   if(!songVox.g||!ctx)return;
   const s0=S.samples[songVox.slot];
   const live=(S.soloSlots&&S.soloSlots.length)?S.soloSlots.includes(songVox.slot):(S.soloSlot===null||S.soloSlot===songVox.slot);
   const on=!!s0&&!s0.mute&&live;
-  songVox.g.gain.setTargetAtTime(on?(s0.level||1):0,ctx.currentTime,.01);
+  const tg=on?(s0.level||1):0;if(songVox.gT!==tg){songVox.gT=tg;songVox.g.gain.setTargetAtTime(tg,ctx.currentTime,.01);}
 }
 function songVoxStop(){const s0=songVox.src,ns=songVox.nodes||[];songVox.src=null;songVox.nodes=[];songVox.g=null;if(s0){try{s0.stop();}catch(e){}try{s0.disconnect();}catch(e){}}ns.forEach(n=>{try{n.disconnect();}catch(e){}});}
 /* ================= ЗАПИСЬ ВОКАЛА ================= */
@@ -3962,25 +3964,29 @@ $('#voxUse').addEventListener('click',()=>{songVox.slot=curSlot();scheduleAutoSa
 
 /* ================= Цикл анимации ================= */
 const mBuf=new Uint8Array(128);let lastUiFrame=0;
+let padEls=null;
+/* рисуем осциллограмму, только если её холст сейчас виден на экране */
+function isShown(sel){const e=document.querySelector(sel);return !!(e&&e.offsetParent);}
 function loop(now){
   if(now-lastUiFrame<33){requestAnimationFrame(loop);return;}lastUiFrame=now;
   if(analyser){analyser.getByteTimeDomainData(mBuf);let s=0;for(let i=0;i<mBuf.length;i++){const x=(mBuf[i]-128)/128;s+=x*x;}$('#meter').style.transform='scaleX('+Math.min(1,Math.sqrt(s/mBuf.length)*3)+')';}
-  $$('.pad[data-i]').forEach((el,i)=>{
+  if(!padEls||!padEls[0]||!padEls[0].isConnected)padEls=$$('.pad[data-i]');
+  padEls.forEach((el,i)=>{
     let slot,note,on;
     if(S.tab==='keys'){slot=K.slot;note=keySemi(i);on=keyDownSet.has('p'+i)||(slot>=0&&active.some(v=>v.slot===slot&&v.note===note));}
     else{slot=S.bank*8+i;on=down.has(slot)||active.some(v=>v.slot===slot);}
     el.classList.toggle('pl',on);
     let lv=0;const s=slot>=0?S.samples[slot]:null;el.classList.toggle('mut',!!(s&&s.mute));
     if(on&&s&&ctx){const v=lastVoice(slot,note);if(v){const e=sampleEnv(s);lv=e[Math.min(e.length-1,Math.floor(voiceFrac(v)*e.length))]||0;}else lv=.5;el.style.setProperty('--bc',BC[(s.buses&&s.buses[0])||0]);}
-    el.style.setProperty('--lv',lv.toFixed(2));
+    const lvs=lv.toFixed(2);if(el._lv!==lvs){el._lv=lvs;el.style.setProperty('--lv',lvs);}
   });
   if(S.tab==='mix')mxMeters();
   if(S.tab==='ptn'){if(seq.play)drawStepGrid();}
   if(S.tab==='edit'&&wvPreview)drawWave();
   if(S.tab==='vox'){const vt=$('#voxTarget'),nm=slotName(curSlot());if(vt.textContent!==nm)vt.textContent=nm;}
   if(S.tab==='scope')drawScope();
-  if(S.tab==='lib')drawLib();
-  drawSteps();drawLcd();songVoxSync();
+  if(S.tab==='lib'&&isShown('#libWave'))drawLib();
+  drawSteps();if(isShown('#lcdWave'))drawLcd();songVoxSync();
   requestAnimationFrame(loop);
 }
 ['pointerdown','touchend','click','keydown'].forEach(ev=>window.addEventListener(ev,()=>{if(ctx&&ctx.state!=='running')ctx.resume();},{passive:true}));
