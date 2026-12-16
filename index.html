@@ -1857,6 +1857,7 @@ function rebuildMap(){seq.map=new Map();ptn().events.forEach(e=>{if(!seq.map.has
 function click(when,acc){const o=ctx.createOscillator(),g=G(0);o.frequency.value=acc?1600:1000;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.25,when);g.gain.exponentialRampToValueAtTime(.001,when+.05);o.start(when);o.stop(when+.06);}
 function seqStart(rc){
   if(!initAudio())return;
+  if(!seq.play)warmSync();
   if(!seq.play){seq.play=true;seq.tick=0;seq.lastTick=0;seq.nextTime=ctx.currentTime+.06;seq.lastTime=seq.nextTime;rebuildMap();}
   if(rc){
     if(!seq.rec&&!seq.countIn)pushUndo('запись паттерна');
@@ -2446,6 +2447,11 @@ async function warmBlocking(){
   }finally{hideLoad();blockWarm=false;}
 }
 var warmTimer=0,warming=false;
+/* синхронно готовит звуки, которые изменились (обрезка, TIME MODIFY, SP-1200); готовые пропускаются */
+function warmSync(){
+  if(!ctx)return;
+  for(const s0 of S.samples){if(s0&&s0.buf){try{playable(s0);}catch(e){}}}
+}
 function scheduleWarm(){clearTimeout(warmTimer);warmTimer=setTimeout(warmAll,400);}
 async function warmAll(){
   if(warming||!ctx||blockWarm||seq.play||song.play)return;
