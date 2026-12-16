@@ -949,6 +949,8 @@ html[lang="ru"] .app .lbl, html[lang="ru"] .app button {
     <div class="row"><button id="voxLowCut" class="on">LOW CUT 90 Гц</button><button id="voxComp" class="on">КОМПРЕССОР</button></div>
     <button id="voxBtn" class="big rec">● ЗАПИСЬ ВОКАЛА</button>
     <div class="info" id="voxStatus">Выберите пэд и нажмите запись. Если паттерн не играет, он запустится сам.</div>
+    <div class="row"><button id="voxBarDn">−</button><span class="val" id="voxBarVal">такт 1</span><button id="voxBarUp">+</button></div>
+    <div class="row"><button id="voxUse">ДОРОЖКА = ВЫБРАННЫЙ ПЭД</button></div>
     <p class="hint" data-help-for="#voxBtn">Голос пишется с микрофона, пока играет паттерн или песня. Играйте в наушниках, чтобы музыка не попала в микрофон. На запись сразу накладываются LOW CUT (срез низа от 90 Гц) и базовый компрессор. По остановке запись ложится в выбранный пэд.</p>
   </section>
 
@@ -1865,7 +1867,7 @@ function seqStart(rc){
   schedule();refresh();
 }
 function slotLabel(){return BANKS[S.ptn>>3]+((S.ptn&7)+1);}
-function seqStop(){seq.play=false;seq.rec=false;seq.countIn=false;clearTimeout(seq.timer);seq.pend={};song.token++;const was=song.play;song.play=false;if(song.export)abortExport();flash('StP',was?'Песня остановлена':'Паттерн остановлен');refresh();hlSong();}
+function seqStop(){songVoxStop();seq.play=false;seq.rec=false;seq.countIn=false;clearTimeout(seq.timer);seq.pend={};song.token++;const was=song.play;song.play=false;if(song.export)abortExport();flash('StP',was?'Песня остановлена':'Паттерн остановлен');refresh();hlSong();}
 function swOff(tk){const s=S.swing;if(s<=.502)return 0;const p=tk%48;return (p<24?p*s*2:s*48+(p-24)*(1-s)*2)-p;}
 function schedule(){
   if(!seq.play||!ctx)return;
@@ -2808,7 +2810,7 @@ function buildProject(){
     return o;
   });
   return{format:PFMT,version:PVER,name:projName(),savedAt:new Date().toISOString(),
-    settings:{bankBuses:S.bankBuses,bankFollow:S.bankFollow,bpm:S.bpm,vol:S.vol,grade:S.grade,stereo:S.stereo,auto:S.auto,src:S.src,quant:S.quant,metro:S.metro,mfxIdx:S.mfxIdx,bank:S.bank,pad:S.pad,ptn:S.ptn,swing:S.swing,fxs:FXS.map(f=>({id:f.id,vals:f.vals}))},
+    settings:{songVox:{slot:songVox.slot,bar:songVox.bar},bankBuses:S.bankBuses,bankFollow:S.bankFollow,bpm:S.bpm,vol:S.vol,grade:S.grade,stereo:S.stereo,auto:S.auto,src:S.src,quant:S.quant,metro:S.metro,mfxIdx:S.mfxIdx,bank:S.bank,pad:S.pad,ptn:S.ptn,swing:S.swing,fxs:FXS.map(f=>({id:f.id,vals:f.vals}))},
     samples,buffers:bufs,patterns:S.patterns.map(p=>({measures:p.measures,steps:p.steps||p.measures*16,events:p.events.map(e=>[e.tick,e.slot,e.dur,e.semi??null,Number.isFinite(e.velocity)?e.velocity:1,Number.isFinite(e.probability)?e.probability:100,Number.isFinite(e.micro)?e.micro:0])})),
     song:{steps:S.song.steps.map(s=>[s.ptn,s.rep]),loop:S.song.loop}};
 }
@@ -2880,6 +2882,9 @@ async function loadProject(file){
   const sg=d.song&&Array.isArray(d.song.steps)?d.song:null;
   S.song={steps:sg?sg.steps.slice(0,200).filter(x=>Array.isArray(x)&&Number.isInteger(+x[0])&&x[0]>=0&&x[0]<32).map(x=>({ptn:+x[0],rep:clamp(Math.round(+x[1])||1,1,32)})):[],loop:sg?sg.loop!==false:true};
   const st=d.settings||{};
+  const sv=st.songVox||{};
+  songVox.slot=(Number.isInteger(+sv.slot)&&+sv.slot>=0&&+sv.slot<32&&samples[+sv.slot])?+sv.slot:-1;
+  songVox.bar=clamp(Math.round(+sv.bar)||1,1,999);voxBarSet(songVox.bar);
   S.bpm=clamp(Math.round(+st.bpm)||92,40,250);
   S.bankBuses=(Array.isArray(st.bankBuses)&&st.bankBuses.length===4)?st.bankBuses.map(a=>Array.isArray(a)?[...new Set(a.map(x=>Math.round(+x)).filter(x=>x>=1&&x<=8))].sort((x,y)=>x-y):[]):[[1,2],[3,4],[5,6],[7,8]];S.bankFollow=st.bankFollow===true;
   S.vol=Number.isFinite(+st.vol)?clamp(+st.vol,0,1):.8;
@@ -2893,7 +2898,7 @@ async function loadProject(file){
   applyUi();flash('Ld ','Проект «'+projName()+'» загружен',2500);if(!autoRestoring)scheduleAutoSave(5000);
 }
 function newProject(){
-  haltAll();
+  haltAll();songVox.slot=-1;songVox.bar=1;voxBarSet(1);
   S.samples=new Array(32).fill(null);S.patterns=Array.from({length:32},()=>({measures:2,steps:32,events:[]}));
   S.bankBuses=[[1,2],[3,4],[5,6],[7,8]];S.bankFollow=true;S.bank=0;S.pad=0;S.ptn=0;S.bpm=92;S.vol=.8;S.grade='STD';S.stereo=true;S.auto=false;S.src='res';S.quant=24;S.metro=false;S.swing=.5;S.mfxIdx=0;
   fxResetVals();
@@ -3159,6 +3164,7 @@ function songPlay(exp){
   song.token++;song.play=true;song.idx=0;song.rep=0;song.export=!!exp;
   S.ptn=st[0].ptn;$('#ptnSel').value=String(S.ptn);rebuildMap();
   seqStart(false);
+  songVoxStart(seq.nextTime);
   flash('SnG',exp?'● Запись песни в '+exportFormat.toUpperCase()+' (≈ '+Math.round(songSeconds())+' с), не закрывайте вкладку':'SONG: '+st.length+' шаг. · '+(S.song.loop?'LOOP':'один раз'),2500);
   hlSong();
 }
@@ -3172,7 +3178,7 @@ function songAdvance(){
     else{
       seq.play=false;seq.rec=false;clearTimeout(seq.timer);
       const d=Math.max(0,(at-ctx.currentTime)*1000)+(song.export?1800:0);
-      setTimeout(()=>{if(tok!==song.token)return;song.play=false;if(song.export)finishExport();else flash('End','Песня закончилась',2000);refresh();hlSong();},d);
+      setTimeout(()=>{if(tok!==song.token)return;song.play=false;songVoxStop();if(song.export)finishExport();else flash('End','Песня закончилась',2000);refresh();hlSong();},d);
       return true;
     }
   }
@@ -3869,6 +3875,11 @@ function applyLang(){
 new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode);})).observe(document.body,{childList:true,subtree:true,characterData:true});
 $('#langBtn').addEventListener('click',()=>{lang=lang==='ru'?'en':'ru';try{localStorage.setItem('spektr303-lang',lang);}catch(e){}applyLang();});
 
+/* ================= ДОРОЖКА ВОКАЛА ПЕСНИ ================= */
+/* отдельная дорожка: стартует вместе с песней и играет один раз, не перезапускаясь на каждом паттерне */
+var songVox={slot:-1,bar:1,src:null};
+function songVoxStart(t){songVoxStop();if(songVox.slot<0||!ctx)return;const s0=S.samples[songVox.slot];if(!s0||!s0.buf)return;const src=ctx.createBufferSource(),g=G(1);src.buffer=s0.buf;src.connect(g);g.connect(dry);const off=(songVox.bar-1)*4*60/S.bpm,when=Math.max(ctx.currentTime,(t||0)+off);const a=Math.max(0,s0.start||0),len=Math.max(.01,(s0.end||s0.buf.duration)-a);src.start(when,a,len);songVox.src=src;src.onended=()=>{if(songVox.src===src)songVox.src=null;};}
+function songVoxStop(){const s0=songVox.src;songVox.src=null;if(s0){try{s0.stop();}catch(e){}try{s0.disconnect();}catch(e){}}}
 /* ================= ЗАПИСЬ ВОКАЛА ================= */
 const vox={rec:false,busy:false,stream:null,src:null,nodes:[],chunks:[],frames:0,max:0,slot:-1,seqOwned:false};
 const voxSet=t=>{const el=$('#voxStatus');if(el)el.textContent=t;};
@@ -3897,7 +3908,7 @@ async function voxStart(){
     node.connect(makeup);makeup.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
     nodes.push(makeup,proc,mute);
     const slot=curSlot();
-    vox.slot=slot;vox.chunks=[];vox.frames=0;vox.max=Math.floor(ctx.sampleRate*120);
+    vox.slot=slot;vox.chunks=[];vox.frames=0;vox.max=Math.floor(ctx.sampleRate*Math.min(300,Math.max(120,songSeconds()+2)));
     proc.onaudioprocess=e=>{
       if(!vox.rec)return;
       if(vox.seqOwned&&!song.play){setTimeout(voxStop,0);return;}
@@ -3925,9 +3936,14 @@ function voxStop(){
   if(n<ctx.sampleRate*.2){voxSet('Запись слишком короткая, ничего не сохранено');return;}
   const L=new Float32Array(n);let p=0;chunks.forEach(c=>{L.set(c,p);p+=c.length;});
   storeSample(L,L,ctx.sampleRate,'VOX '+slotName(slot),slot);
-  voxSet('Сохранено в '+slotName(slot)+' · '+(n/ctx.sampleRate).toFixed(1)+' с');
+  songVox.slot=slot;
+  voxSet('Сохранено в '+slotName(slot)+' · '+(n/ctx.sampleRate).toFixed(1)+' с · дорожка песни: пэд '+slotName(slot));
 }
 $('#voxBtn').addEventListener('click',voxStart);
+function voxBarSet(b){songVox.bar=Math.max(1,Math.min(999,b));$('#voxBarVal').textContent='такт '+songVox.bar;scheduleAutoSave(5000);}
+$('#voxBarDn').addEventListener('click',()=>voxBarSet(songVox.bar-1));
+$('#voxBarUp').addEventListener('click',()=>voxBarSet(songVox.bar+1));
+$('#voxUse').addEventListener('click',()=>{songVox.slot=curSlot();scheduleAutoSave(5000);voxSet('Дорожка песни: пэд '+slotName(curSlot())+' · старт с такта '+songVox.bar);});
 ['#voxLowCut','#voxComp'].forEach(sel=>$(sel).addEventListener('click',()=>{if(!vox.rec)$(sel).classList.toggle('on');}));
 
 /* ================= Цикл анимации ================= */
