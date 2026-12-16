@@ -3877,9 +3877,17 @@ $('#langBtn').addEventListener('click',()=>{lang=lang==='ru'?'en':'ru';try{local
 
 /* ================= ДОРОЖКА ВОКАЛА ПЕСНИ ================= */
 /* отдельная дорожка: стартует вместе с песней и играет один раз, не перезапускаясь на каждом паттерне */
-var songVox={slot:-1,bar:1,src:null};
-function songVoxStart(t){songVoxStop();if(songVox.slot<0||!ctx)return;const s0=S.samples[songVox.slot];if(!s0||!s0.buf)return;const src=ctx.createBufferSource(),g=G(1);src.buffer=s0.buf;src.connect(g);g.connect(dry);const off=(songVox.bar-1)*4*60/S.bpm,when=Math.max(ctx.currentTime,(t||0)+off);const a=Math.max(0,s0.start||0),len=Math.max(.01,(s0.end||s0.buf.duration)-a);src.start(when,a,len);songVox.src=src;src.onended=()=>{if(songVox.src===src)songVox.src=null;};}
-function songVoxStop(){const s0=songVox.src;songVox.src=null;if(s0){try{s0.stop();}catch(e){}try{s0.disconnect();}catch(e){}}}
+var songVox={slot:-1,bar:1,src:null,nodes:[],g:null};
+function songVoxStart(t){songVoxStop();if(songVox.slot<0||!ctx)return;const s0=S.samples[songVox.slot];if(!s0||!s0.buf)return;const src=ctx.createBufferSource(),g=G(s0.level||1),nodes=[g];src.buffer=s0.buf;src.connect(g);let out=g;if(s0.pan){const pn=ctx.createStereoPanner();pn.pan.value=clamp(+s0.pan||0,-1,1);g.connect(pn);nodes.push(pn);out=pn;}const rn=routeSends(out,s0);nodes.push(...rn);songVox.g=g;songVoxSync();const off=(songVox.bar-1)*4*60/S.bpm,when=Math.max(ctx.currentTime,(t||0)+off);const a=Math.max(0,s0.start||0),len=Math.max(.01,(s0.end||s0.buf.duration)-a);src.start(when,a,len);songVox.src=src;songVox.nodes=nodes;src.onended=()=>{if(songVox.src===src)songVox.src=null;};}
+/* MUTE и SOLO пэда с вокалом действуют сразу, как у обычного пэда */
+function songVoxSync(){
+  if(!songVox.g||!ctx)return;
+  const s0=S.samples[songVox.slot];
+  const live=(S.soloSlots&&S.soloSlots.length)?S.soloSlots.includes(songVox.slot):(S.soloSlot===null||S.soloSlot===songVox.slot);
+  const on=!!s0&&!s0.mute&&live;
+  songVox.g.gain.setTargetAtTime(on?(s0.level||1):0,ctx.currentTime,.01);
+}
+function songVoxStop(){const s0=songVox.src,ns=songVox.nodes||[];songVox.src=null;songVox.nodes=[];songVox.g=null;if(s0){try{s0.stop();}catch(e){}try{s0.disconnect();}catch(e){}}ns.forEach(n=>{try{n.disconnect();}catch(e){}});}
 /* ================= ЗАПИСЬ ВОКАЛА ================= */
 const vox={rec:false,busy:false,stream:null,src:null,nodes:[],chunks:[],frames:0,max:0,slot:-1,seqOwned:false};
 const voxSet=t=>{const el=$('#voxStatus');if(el)el.textContent=t;};
@@ -3966,7 +3974,7 @@ function loop(now){
   if(S.tab==='vox'){const vt=$('#voxTarget'),nm=slotName(curSlot());if(vt.textContent!==nm)vt.textContent=nm;}
   if(S.tab==='scope')drawScope();
   if(S.tab==='lib')drawLib();
-  drawSteps();drawLcd();
+  drawSteps();drawLcd();songVoxSync();
   requestAnimationFrame(loop);
 }
 ['pointerdown','touchend','click','keydown'].forEach(ev=>window.addEventListener(ev,()=>{if(ctx&&ctx.state!=='running')ctx.resume();},{passive:true}));
