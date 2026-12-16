@@ -865,7 +865,7 @@ html[lang="ru"] .app .lbl, html[lang="ru"] .app button {
   </nav>
   <div class="nav-caption" id="navCaption">ИГРА И ЭФФЕКТЫ</div>
   <nav class="tabs" aria-label="Инструменты раздела">
-    <button data-tab="fx" class="on">ЭФФЕКТЫ</button><button data-tab="keys">KEYS</button><button data-tab="smp">SAMPLE</button><button data-tab="lib">ФАЙЛЫ</button><button data-tab="edit">РЕДАКТОР</button><button data-tab="ptn">GRID</button><button data-tab="mix">MIXER</button><button data-tab="routing">ROUTING</button><button data-tab="song">SONG</button><button data-tab="proj">ПРОЕКТ</button><button data-tab="scope">ОСЦИЛЛОГРАФ</button>
+    <button data-tab="fx" class="on">ЭФФЕКТЫ</button><button data-tab="keys">KEYS</button><button data-tab="smp">SAMPLE</button><button data-tab="vox">ВОКАЛ</button><button data-tab="lib">ФАЙЛЫ</button><button data-tab="edit">РЕДАКТОР</button><button data-tab="ptn">GRID</button><button data-tab="mix">MIXER</button><button data-tab="routing">ROUTING</button><button data-tab="song">SONG</button><button data-tab="proj">ПРОЕКТ</button><button data-tab="scope">ОСЦИЛЛОГРАФ</button>
   </nav>
   <div class="undo-bar"><span id="undoStatus">ИЗМЕНЕНИЯ МОЖНО ОТМЕНИТЬ</span><button type="button" id="globalUndo" disabled>↶ UNDO</button></div>
 
@@ -941,6 +941,15 @@ html[lang="ru"] .app .lbl, html[lang="ru"] .app button {
     <button id="smpBtn" class="big rec">● SAMPLING</button>
     <div class="row" style="margin-top:8px"><label class="btn file">📂 Импорт аудиофайла<input type="file" id="fileIn" accept="audio/*"></label></div>
     <p class="hint" data-help-for="#srcSeg">AUTO START: запись начнётся, когда придёт сигнал. RESAMPLE записывает то, что играют пэды и паттерн (с эффектом) в выбранный пэд. Лимит памяти 31 с (суммарно в банках A/B) по умолчанию выключен — его можно включить кнопкой выше. Без лимита один звук может быть до 5 минут, более длинные файлы обрезаются.</p>
+  </section>
+
+  <!-- ВОКАЛ -->
+  <section class="panel tab" id="tab-vox">
+    <div class="lbl">Запись вокала → пэд <b id="voxTarget" style="color:var(--acc)">A1</b></div>
+    <div class="row"><button id="voxLowCut" class="on">LOW CUT 90 Гц</button><button id="voxComp" class="on">КОМПРЕССОР</button></div>
+    <button id="voxBtn" class="big rec">● ЗАПИСЬ ВОКАЛА</button>
+    <div class="info" id="voxStatus">Выберите пэд и нажмите запись. Если паттерн не играет, он запустится сам.</div>
+    <p class="hint" data-help-for="#voxBtn">Голос пишется с микрофона, пока играет паттерн или песня. Играйте в наушниках, чтобы музыка не попала в микрофон. На запись сразу накладываются LOW CUT (срез низа от 90 Гц) и базовый компрессор. По остановке запись ложится в выбранный пэд.</p>
   </section>
 
   <!-- РЕДАКТОР -->
@@ -2151,9 +2160,10 @@ function extractAudioRange(buf,start,end){
  for(let ch=0;ch<buf.numberOfChannels;ch++)out.copyToChannel(buf.getChannelData(ch).slice(a,b),ch);
  return out;
 }
-function chopMake(s,k,b){
+const bankChoke=sl=>(sl>>3)+1; /* банк A=1, B=2, C=3, D=4 */
+function chopMake(s,k,b,dst){
  const source=s.buf,rs=b[k],re=b[k+1],cut=extractAudioRange(source,rs,re);
- return Object.assign({},s,{buf:cut,_restoreBuf:source,_restoreStart:rs,_restoreEnd:re,gate:false,loop:false,reverse:false,choke:0,chokes:[],keysCut:false,mute:false,_bb:false,name:String(s.name).slice(0,8)+' '+(k+1),start:0,end:cut.duration,view:{z:1,o:0,sel:'s'},cache:null,peaks:null,chopMarks:[],chopTargets:[],chopSelected:-1,chopView:null,chopAuto:false,tm:{mode:'off',bpm:90},buses:(s.buses||[]).slice()});
+ return Object.assign({},s,{buf:cut,_restoreBuf:source,_restoreStart:rs,_restoreEnd:re,gate:false,loop:false,reverse:false,choke:dst==null?0:bankChoke(dst),chokes:dst==null?[]:[bankChoke(dst)],keysCut:false,mute:false,_bb:false,name:String(s.name).slice(0,8)+' '+(k+1),start:0,end:cut.duration,view:{z:1,o:0,sel:'s'},cache:null,peaks:null,chopMarks:[],chopTargets:[],chopSelected:-1,chopView:null,chopAuto:false,tm:{mode:'off',bpm:90},buses:(s.buses||[]).slice()});
 }
 function restoreFullSample(){
  const s=curSample();if(!s||!s._restoreBuf){flash('Ent','Для этого пэда нет исходной полной волны');return;}
@@ -2168,7 +2178,7 @@ function chopAssign(sl){
   const b=[s.start,...chopMarks(s),s.end],n=b.length-1;if(n<2){flash('Err','Сначала поставьте хотя бы один маркер');return;}
   const k=Math.min(chopAct,n-1);pushUndo('назначение части CHOP');
   const T=chopT(s),prev=S.samples[sl];T.forEach((v,i)=>{if(v===sl&&i!==k)T[i]=-1;});T[k]=sl;
-  S.samples[sl]=chopMake(s,k,b);chopUndo={slots:[sl],prev:[prev]};
+  S.samples[sl]=chopMake(s,k,b,sl);chopUndo={slots:[sl],prev:[prev]};
   for(let q=1;q<=n;q++){const i=(k+q)%n;if(T[i]<0){chopAct=i;break;}}
   refresh();flash(slotName(sl),'Часть '+(k+1)+' → пэд '+slotName(sl)+(prev?' (заменён)':''),2200);
   if(initAudio())trigger(sl);
@@ -2182,7 +2192,7 @@ function chopAutoLayout(){
   const free=[];for(let q=1;q<32;q++){const sl=(src+q)%32;if(!S.samples[sl]&&!T.includes(sl))free.push(sl);}
   if(!free.length){flash('Err','Нет пустых пэдов — назначайте вручную поверх занятых');return;}
   pushUndo('авто-раскладка CHOP');const slots=[],prev=[];let cnt=0;
-  todo.forEach((k,i)=>{if(i>=free.length)return;const sl=free[i];slots.push(sl);prev.push(S.samples[sl]);T[k]=sl;S.samples[sl]=chopMake(s,k,b);cnt++;});
+  todo.forEach((k,i)=>{if(i>=free.length)return;const sl=free[i];slots.push(sl);prev.push(S.samples[sl]);T[k]=sl;S.samples[sl]=chopMake(s,k,b,sl);cnt++;});
   chopUndo={slots,prev};refresh();
   flash('Cho','Разложено '+cnt+' из '+todo.length+(cnt<todo.length?' · не хватило пустых пэдов':''),3500);
 }
@@ -2473,7 +2483,7 @@ function undoLast(){
   active.slice().forEach(v=>stopVoice(v,.015));active.length=0;
   refresh();drawStepGrid();renderSong();updateUndoUI();flash('Und','Отменено: '+h.label);
 }
-const UX_GROUPS={play:['fx','keys'],sound:['smp','lib'],edit:['edit'],sequence:['ptn','mix','routing','song'],project:['proj','scope']};
+const UX_GROUPS={play:['fx','keys'],sound:['smp','vox','lib'],edit:['edit'],sequence:['ptn','mix','routing','song'],project:['proj','scope']};
 const UX_GROUP_NAMES={play:'ИГРА И ЭФФЕКТЫ',sound:'ЗАГРУЗКА И ЗАПИСЬ ЗВУКА',edit:'РЕДАКТИРОВАНИЕ СЭМПЛА',sequence:'GRID · MIXER · ROUTING · SONG',project:'ПРОЕКТ И АНАЛИЗ'};
 function syncGroupNav(tab){
   let group=Object.keys(UX_GROUPS).find(k=>UX_GROUPS[k].includes(tab))||'play';
@@ -2740,6 +2750,7 @@ async function toggleMidi(){
 const PFMT='sp-pocket-303',PVER=1;
 let projLast='',newArm=0;
 /* Автосохранение полного проекта в IndexedDB. Отдельно от ручного JSON-файла. */
+const AUTO_MIN_GAP=30000;let autoLastAt=0;
 const AUTO_DB='spektr303-local',AUTO_STORE='projects',AUTO_KEY='last-session';
 let autoDbPromise=null,autoReady=false,autoTimer=0,autoBusy=false,autoPending=false,autoRestoring=false;
 const autoStatus=(msg)=>{const el=$('#autoSaveStatus');if(el)el.textContent='Автосохранение: '+msg;};
@@ -2756,10 +2767,11 @@ function openAutoDb(){
 }
 async function autoStoreRead(){const db=await openAutoDb();return new Promise((resolve,reject)=>{const r=db.transaction(AUTO_STORE,'readonly').objectStore(AUTO_STORE).get(AUTO_KEY);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
 async function autoStoreWrite(value){const db=await openAutoDb();return new Promise((resolve,reject)=>{const tx=db.transaction(AUTO_STORE,'readwrite');tx.objectStore(AUTO_STORE).put(value,AUTO_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Ошибка записи'));tx.onabort=()=>reject(tx.error||new Error('Запись отменена'));});}
-function scheduleAutoSave(delay=5000){if(!autoReady||autoRestoring)return;clearTimeout(autoTimer);autoStatus('изменения не сохранены…');autoTimer=setTimeout(runAutoSave,delay);}
+function scheduleAutoSave(delay=15000){if(!autoReady||autoRestoring)return;clearTimeout(autoTimer);autoStatus('изменения не сохранены…');autoTimer=setTimeout(runAutoSave,delay);}
 async function runAutoSave(){
   if(!autoReady||autoRestoring)return;
   if(autoBusy){autoPending=true;return;}
+  const gap=AUTO_MIN_GAP-(Date.now()-autoLastAt);if(gap>0){autoStatus('изменения не сохранены…');autoTimer=setTimeout(runAutoSave,gap);return;}autoLastAt=Date.now();
   autoBusy=true;autoPending=false;autoStatus('сохранение…');
   try{const data=buildProject();await autoStoreWrite({format:PFMT,version:PVER,savedAt:new Date().toISOString(),name:projName(),data});autoStatus('сохранено локально · '+new Date().toLocaleTimeString().slice(0,5));}
   catch(e){console.warn('СПЕКТР-303 autosave:',e);autoStatus(e&&e.name==='QuotaExceededError'?'не хватило места в хранилище':'не удалось сохранить · используйте «СОХРАНИТЬ В ФАЙЛ»');}
@@ -2782,7 +2794,8 @@ const projName=()=>($('#projName').value||'').trim().slice(0,40)||'Мой про
 const projFile=()=>projName().replace(/[^\w\-а-яё]+/gi,'_')+'.spektr303.json';
 function b64enc(i16){const u=new Uint8Array(i16.buffer,i16.byteOffset,i16.byteLength);let s='';for(let p=0;p<u.length;p+=8192)s+=String.fromCharCode.apply(null,u.subarray(p,p+8192));return btoa(s);}
 function b64dec(str){const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Int16Array(u.buffer,0,u.length>>1);}
-function packBuf(b){const ch=[];for(let c=0;c<b.numberOfChannels;c++){const f=b.getChannelData(c),o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=clamp(f[i],-1,1);o[i]=v<0?v*32768:v*32767;}ch.push(b64enc(o));}return{sr:b.sampleRate,ch};}
+const packCache=new WeakMap();
+function packBuf(b){if(packCache.has(b))return packCache.get(b);const ch=[];for(let c=0;c<b.numberOfChannels;c++){const f=b.getChannelData(c),o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=clamp(f[i],-1,1);o[i]=v<0?v*32768:v*32767;}ch.push(b64enc(o));}const out={sr:b.sampleRate,ch};packCache.set(b,out);return out;}
 function buildProject(){
   const bufs=[],ids=new Map();
   const samples=S.samples.map(s=>{
@@ -2894,7 +2907,7 @@ function projStats(){
   $('#projInfo').textContent='Звуков: '+n+' (демо '+demo+', свои '+(n-demo)+')\nПаттернов с записью: '+pt+'\nТемп: '+S.bpm+' BPM\nРазмер файла ≈ '+(bytes/1048576+.02).toFixed(2)+' МБ'+(projLast?'\n'+projLast:'');
 }
 function bindProject(){
-  ['input','change'].forEach(type=>document.addEventListener(type,e=>{if(e.target&&e.target.closest('#autoSaveStatus'))return;if(e.target&&e.target.closest('#projLoad'))return;scheduleAutoSave(5000);},true));
+  ['input','change'].forEach(type=>document.addEventListener(type,e=>{if(e.target&&e.target.closest('#autoSaveStatus'))return;if(e.target&&e.target.closest('#projLoad'))return;if(e.type==='input'&&e.target&&e.target.type==='range')return;scheduleAutoSave(15000);},true));
   $('#projName').addEventListener('input',()=>scheduleAutoSave(5000));
   $('#projSave').addEventListener('click',saveProject);
   $('#projLoad').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)loadProject(f);e.target.value='';});
@@ -3544,7 +3557,7 @@ async function renderPadBounce(){
         gesture='slider';addUndo();ptApply();
       }
     });
-    el.addEventListener('input',()=>{if(keyActive||(pointerActive&&gesture==='slider')){addUndo();ptApply();}});
+    el.addEventListener('input',()=>{addUndo();ptApply();});el.addEventListener('change',()=>{undoAdded=false;});
     const release=()=>{
       if(pointerActive&&gesture==='pending'&&String(el.value)!==String(startValue)){addUndo();ptApply();}
       pointerActive=false;gesture='idle';
@@ -3856,6 +3869,67 @@ function applyLang(){
 new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode);})).observe(document.body,{childList:true,subtree:true,characterData:true});
 $('#langBtn').addEventListener('click',()=>{lang=lang==='ru'?'en':'ru';try{localStorage.setItem('spektr303-lang',lang);}catch(e){}applyLang();});
 
+/* ================= ЗАПИСЬ ВОКАЛА ================= */
+const vox={rec:false,busy:false,stream:null,src:null,nodes:[],chunks:[],frames:0,max:0,slot:-1,seqOwned:false};
+const voxSet=t=>{const el=$('#voxStatus');if(el)el.textContent=t;};
+function voxRelease(){
+  try{if(vox.src)vox.src.disconnect();}catch(e){}
+  vox.nodes.forEach(n=>{try{n.disconnect();}catch(e){}});
+  if(vox.stream)vox.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});
+  vox.src=null;vox.nodes=[];vox.stream=null;
+}
+async function voxStart(){
+  if(vox.rec){voxStop();return;}
+  if(vox.busy||!initAudio())return;
+  if(!S.song.steps.length){voxSet('Песня не составлена: добавьте шаги на вкладке SONG, затем нажмите запись');flash('Err','Песня пуста: добавьте шаги на вкладке SONG',3500);return;}
+  vox.busy=true;
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){flash('Err','Микрофон недоступен: откройте через https или localhost',4000);return;}
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+    catch(e){const why=(e&&e.name)||'ошибка';voxSet('Микрофон не запустился ('+why+')'+(window.isSecureContext?'. Разрешите доступ к микрофону в браузере':'. Нужен https или localhost, файл с диска микрофон не даёт'));flash('Err','Нет доступа к микрофону',4000);return;}
+    const lc=$('#voxLowCut').classList.contains('on'),cp=$('#voxComp').classList.contains('on');
+    const src=ctx.createMediaStreamSource(stream),nodes=[];
+    let node=src;
+    if(lc){const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;hp.Q.value=.707;node.connect(hp);nodes.push(hp);node=hp;}
+    if(cp){const c=ctx.createDynamicsCompressor();c.threshold.value=-24;c.knee.value=12;c.ratio.value=4;c.attack.value=.005;c.release.value=.2;node.connect(c);nodes.push(c);node=c;}
+    const makeup=G(1.4),proc=ctx.createScriptProcessor(4096,1,1),mute=G(0);
+    node.connect(makeup);makeup.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
+    nodes.push(makeup,proc,mute);
+    const slot=curSlot();
+    vox.slot=slot;vox.chunks=[];vox.frames=0;vox.max=Math.floor(ctx.sampleRate*120);
+    proc.onaudioprocess=e=>{
+      if(!vox.rec)return;
+      if(vox.seqOwned&&!song.play){setTimeout(voxStop,0);return;}
+      const d=e.inputBuffer.getChannelData(0).slice();
+      vox.chunks.push(d);vox.frames+=d.length;
+      if(vox.frames>=vox.max)setTimeout(voxStop,0);
+    };
+    vox.stream=stream;vox.src=src;vox.nodes=nodes;
+    vox.seqOwned=false;
+    songPlay(false);vox.seqOwned=true;
+    vox.rec=true;
+    $('#voxBtn').textContent='■ СТОП / В ПЭД';$('#voxBtn').classList.add('on');
+    voxSet('● Запись в '+slotName(slot)+' · до 120 с'+(lc?' · LOW CUT':'')+(cp?' · КОМПРЕССОР':''));
+  }finally{vox.busy=false;}
+}
+function voxStop(){
+  if(!vox.rec)return;
+  vox.rec=false;
+  voxRelease();
+  if(vox.seqOwned&&seq.play)seqStop();
+  vox.seqOwned=false;
+  const chunks=vox.chunks,slot=vox.slot;vox.chunks=[];vox.frames=0;
+  $('#voxBtn').textContent='● ЗАПИСЬ ВОКАЛА';$('#voxBtn').classList.remove('on');
+  let n=0;chunks.forEach(c=>n+=c.length);
+  if(n<ctx.sampleRate*.2){voxSet('Запись слишком короткая, ничего не сохранено');return;}
+  const L=new Float32Array(n);let p=0;chunks.forEach(c=>{L.set(c,p);p+=c.length;});
+  storeSample(L,L,ctx.sampleRate,'VOX '+slotName(slot),slot);
+  voxSet('Сохранено в '+slotName(slot)+' · '+(n/ctx.sampleRate).toFixed(1)+' с');
+}
+$('#voxBtn').addEventListener('click',voxStart);
+['#voxLowCut','#voxComp'].forEach(sel=>$(sel).addEventListener('click',()=>{if(!vox.rec)$(sel).classList.toggle('on');}));
+
 /* ================= Цикл анимации ================= */
 const mBuf=new Uint8Array(128);let lastUiFrame=0;
 function loop(now){
@@ -3873,6 +3947,7 @@ function loop(now){
   if(S.tab==='mix')mxMeters();
   if(S.tab==='ptn'){if(seq.play)drawStepGrid();}
   if(S.tab==='edit'&&wvPreview)drawWave();
+  if(S.tab==='vox'){const vt=$('#voxTarget'),nm=slotName(curSlot());if(vt.textContent!==nm)vt.textContent=nm;}
   if(S.tab==='scope')drawScope();
   if(S.tab==='lib')drawLib();
   drawSteps();drawLcd();
