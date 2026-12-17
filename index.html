@@ -1043,7 +1043,7 @@ html[lang="ru"] .app .lbl, html[lang="ru"] .app button {
     </div>
     <div class="ptn-zoom" id="ptnZoom"><span>МАСШТАБ</span><button type="button" data-zoom="1" class="on" title="Вписать страницу в экран">1×</button><button type="button" data-zoom="1.5">1.5×</button><button type="button" data-zoom="2">2×</button><button type="button" data-zoom="3">3×</button></div>
     <div class="ptn-modes" id="ptnModes">
-      <button data-mode="step" class="on">УДАРЫ</button><button data-mode="velocity">СИЛА</button><button data-mode="probability">ШАНС</button><button data-mode="micro">СДВИГ</button>
+      <button data-mode="step" class="on">УДАРЫ</button><button data-mode="velocity">СИЛА</button><button data-mode="tone">ТОН</button><button data-mode="probability">ШАНС</button><button data-mode="micro">СДВИГ</button>
     </div>
     <div class="ptn-grid-caption"><b id="gridModeTitle">УДАРЫ</b><span id="gridModeHint">Нажмите на клетку, чтобы добавить или убрать удар</span></div>
     <div class="ptn-grid-shell">
@@ -3068,7 +3068,7 @@ function drawStepGrid(){
       g.fillStyle=st%4===0?'#2a3038':'#222830';g.fillRect(cx,cy,cw,ch);
       if(ev){
         const v=clamp(Number.isFinite(ev.velocity)?ev.velocity:1,.05,1),pr=clamp(Number.isFinite(ev.probability)?ev.probability:100,0,100),micro=Number.isFinite(ev.micro)?ev.micro:0;
-        if(gridMode==='velocity'){
+        if(gridMode==='tone'){const sm=Number.isFinite(ev.semi)?ev.semi:0;g.fillStyle=sm>0?'#2f7d50':sm<0?'#7d2f3a':'#4a5260';g.fillRect(cx+1,cy+1,Math.max(2,cw-2),ch-2);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(cx+1,cy+ch/2,Math.max(2,cw-2),1);if(sw>=30){g.fillStyle='#fff';g.font='10px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillText((sm>0?'+':'')+sm,cx+cw/2,cy+ch/2+4);}}else if(gridMode==='velocity'){
           g.fillStyle='#b8323c';g.fillRect(cx+2,cy+ch*(1-v),Math.max(2,cw-4),ch*v);
           if(sw>=39){g.fillStyle='#fff';g.font='8px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillText(Math.round(v*100),x+sw/2,y+GRID_ROW-7);}
         }else if(gridMode==='probability'){
@@ -3130,14 +3130,16 @@ function bindStepGrid(){
     const r=cv.getBoundingClientRect(),rawX=clientX-r.left-9,x=rawX<0&&rawX>=-9?0:rawX,y=clientY-r.top,sw=gridStepWidth();
     const step=Math.floor(x/sw),row=Math.floor((y-GRID_HEAD)/GRID_ROW),total=gridTotalCells();
     if(y<GRID_HEAD||row<0||row>=8||step<0||step>=total)return null;
-    return {row,step,slot:S.bank*8+row};
+    return {row,step,slot:S.bank*8+row,up:(y-GRID_HEAD-row*GRID_ROW)<GRID_ROW/2};
   };
-  const editCell=(row,step,paint)=>{
+  const editCell=(row,step,paint,up)=>{
     const tick=Math.round(step*gridCellTicks()),slot=S.bank*8+row,existing=ptn().events.find(x=>x.tick===tick&&x.slot===slot);
     if(gridMode==='step'){
       if(paint===undefined){if(existing)ptn().events=ptn().events.filter(x=>x!==existing);else ptn().events.push({tick,slot,dur:0,velocity:1,probability:100,micro:0});}
       else if(paint&&!existing)ptn().events.push({tick,slot,dur:0,velocity:1,probability:100,micro:0});
       else if(!paint&&existing)ptn().events=ptn().events.filter(x=>x!==existing);
+    }else if(gridMode==='tone'){
+      if(existing){const cur=Number.isFinite(existing.semi)?existing.semi:0,nx=clamp(cur+(up?1:-1),-12,12);if(nx===0)delete existing.semi;else existing.semi=nx;}
     }else if(existing){
       if(gridMode==='velocity'){const vals=[.25,.5,.75,1],cur=Number.isFinite(existing.velocity)?existing.velocity:1;existing.velocity=vals[(vals.indexOf(cur)+1+vals.length)%vals.length];}
       if(gridMode==='probability'){const vals=[25,50,75,100],cur=Number.isFinite(existing.probability)?existing.probability:100;existing.probability=vals[(vals.indexOf(cur)+1+vals.length)%vals.length];}
@@ -3153,7 +3155,7 @@ function bindStepGrid(){
     e.preventDefault();cv.setPointerCapture(e.pointerId);pushUndo('редактирование сетки');
     const tick=Math.round(c.step*gridCellTicks()),has=ptn().events.some(x=>x.tick===tick&&x.slot===c.slot);
     gridDrag={paint:gridMode==='step'?!has:null,last:c.row+':'+c.step};
-    editCell(c.row,c.step,gridDrag.paint);ptnChanged();
+    editCell(c.row,c.step,gridDrag.paint,c.up);ptnChanged();
   });
   cv.addEventListener('pointermove',e=>{
     if(gridTouch&&e.pointerId===gridTouch.id){
@@ -3164,12 +3166,12 @@ function bindStepGrid(){
     }
     if(!gridDrag||gridMode!=='step')return;
     const c=cellAt(e.clientX,e.clientY);if(!c)return;
-    const key=c.row+':'+c.step;if(key===gridDrag.last)return;gridDrag.last=key;editCell(c.row,c.step,gridDrag.paint);ptnChanged();
+    const key=c.row+':'+c.step;if(key===gridDrag.last)return;gridDrag.last=key;editCell(c.row,c.step,gridDrag.paint,c.up);ptnChanged();
   });
   const endGridPointer=e=>{
     if(gridTouch&&(!e||e.pointerId===gridTouch.id)){
       const t=gridTouch;gridTouch=null;
-      if(!t.moved&&e&&e.pointerId===t.id){const c=t.cell;if(c){pushUndo('редактирование сетки');editCell(c.row,c.step,undefined);ptnChanged();}}
+      if(!t.moved&&e&&e.pointerId===t.id){const c=t.cell;if(c){pushUndo('редактирование сетки');editCell(c.row,c.step,undefined,c.up);ptnChanged();}}
     }
     if(gridDrag){gridDrag=null;rebuildMap();drawStepGrid();}
   };
@@ -4064,6 +4066,39 @@ if(themeToggle){
 try{exportFormat=localStorage.getItem('spektr303-export-format')==='wav'?'wav':'mp3';}catch(e){exportFormat='mp3';}
 setExportFormat(exportFormat);
 build();bindProject();initAudio();syncKnobs();setSeg(defSeg());buildMixer();enhanceUX();refresh();applyLang();requestAnimationFrame(loop);setTimeout(initAutoSave,250);
+})();
+
+/* ЖУРНАЛ ТОРМОЗОВ (для диагностики прямо на телефоне): кнопка LOG внизу слева.
+   Показывает длинные задачи браузера (>50 мс) и время выполнения основных этапов. */
+(function(){
+  const T0=performance.now(), LOG=[];
+  let panel=null, pre=null;
+  function render(){ if(pre) pre.textContent = LOG.slice().reverse().map(e=>String(e.t).padStart(7)+' мс  '+String(e.d).padStart(5)+' мс  '+e.k).join('\n') || 'пока пусто'; }
+  function add(k,start,dur){ LOG.push({k,t:Math.round(start-T0),d:Math.round(dur)}); if(LOG.length>80) LOG.shift(); render(); }
+  function wrap(name){
+    const f=window[name]; if(typeof f!=='function') return;
+    window[name]=function(){
+      const a=performance.now(); const r=f.apply(this,arguments);
+      if(r&&typeof r.then==='function') return r.then(v=>{add(name,a,performance.now()-a);return v;});
+      add(name,a,performance.now()-a); return r;
+    };
+  }
+  ['warmBlocking','warmAll','warmSync','loadProject','seqStart','songPlay','seqStop','buildProject','runAutoSave'].forEach(wrap);
+  try{ new PerformanceObserver(l=>{ l.getEntries().forEach(e=>add('ДЛИННАЯ ЗАДАЧА',e.startTime,e.duration)); }).observe({entryTypes:['longtask']}); }catch(e){}
+  const btn=document.createElement('button');
+  btn.textContent='LOG';
+  btn.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9998;opacity:.4;font:11px monospace;padding:4px 8px;background:#0b1a12;color:#7CFFB0;border:1px solid #2a5a40;border-radius:4px';
+  panel=document.createElement('div');
+  panel.style.cssText='display:none;position:fixed;left:6px;right:6px;bottom:34px;max-height:55vh;overflow:auto;z-index:9998;background:rgba(5,12,8,.96);border:1px solid #2a5a40;border-radius:6px;padding:8px';
+  pre=document.createElement('pre');
+  pre.style.cssText='margin:0;font:11px/1.35 monospace;color:#7CFFB0;white-space:pre-wrap';
+  const clr=document.createElement('button');
+  clr.textContent='очистить';clr.style.cssText='margin-bottom:6px;font:11px monospace;background:#0b1a12;color:#7CFFB0;border:1px solid #2a5a40;border-radius:4px;padding:3px 8px';
+  clr.onclick=()=>{LOG.length=0;render();};
+  panel.appendChild(clr);panel.appendChild(pre);
+  btn.onclick=()=>{panel.style.display=panel.style.display==='none'?'block':'none';render();};
+  document.body.appendChild(panel);document.body.appendChild(btn);
+  render();
 })();
 </script>
 </body>
