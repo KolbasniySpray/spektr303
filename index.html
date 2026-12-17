@@ -3034,9 +3034,42 @@ function gridGoPage(page){
 }
 function gridSetMode(mode){
   gridMode=mode;
-  const meta={step:['УДАРЫ','Касайтесь клеток или проводите пальцем, чтобы расставлять удары'],velocity:['СИЛА УДАРА','Касанием меняйте силу: 25 → 50 → 75 → 100%'],probability:['ВЕРОЯТНОСТЬ','Касанием меняйте вероятность срабатывания: 25–100%'],micro:['МИКРОСДВИГ','Касанием меняйте микросдвиг удара']};
-  $('#gridModeTitle').textContent=meta[mode][0];$('#gridModeHint').textContent=meta[mode][1];
-  $$('#ptnModes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));drawStepGrid();
+  const meta={step:['УДАРЫ','Касайтесь клеток или проводите пальцем, чтобы расставлять удары'],velocity:['СИЛА УДАРА','Касанием меняйте силу: 25 → 50 → 75 → 100%'],probability:['ВЕРОЯТНОСТЬ','Касанием меняйте вероятность срабатывания: 25–100%'],micro:['МИКРОСДВИГ','Касанием меняйте микросдвиг удара'],tone:['ТОН','Тапните ноту, затем + или − для сдвига на полутон']};
+  $('#gridModeTitle').textContent=(meta[mode]||meta.step)[0];$('#gridModeHint').textContent=(meta[mode]||meta.step)[1];
+  $$('#ptnModes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));syncToneBar();drawStepGrid();
+}
+/* ТОН: выбранная нота сдвигается кнопками + и −, панель в ширину ряда режимов */
+var toneSel=null;
+(function(){
+  const st=document.createElement('style');
+  st.textContent='.tone-bar{display:none;grid-template-columns:1fr auto 1fr;gap:5px;margin:0 0 6px;align-items:stretch}.tone-bar button{min-height:44px;font-size:24px;font-weight:700}.tone-val{width:96px;flex:none;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 18px ui-monospace,Menlo,Consolas,monospace;color:#7CFFB0;background:#0e1714;border-radius:6px;padding:0 6px;text-align:center}';
+  document.head.appendChild(st);
+  const bar=document.createElement('div');bar.id='toneBar';bar.className='tone-bar';
+  bar.innerHTML='<button id="toneMinus">−</button><span id="toneVal" class="tone-val">—</span><button id="tonePlus">+</button>';
+  $('#ptnModes').insertAdjacentElement('afterend',bar);
+  $('#tonePlus').addEventListener('click',()=>toneShift(1));
+  $('#toneMinus').addEventListener('click',()=>toneShift(-1));
+})();
+function toneLabel(){
+  const el=$('#toneVal');if(!el)return;
+  const ev=toneSel&&ptn().events.find(x=>x.tick===toneSel.tick&&x.slot===toneSel.slot);
+  if(!ev){el.textContent='—';return;}
+  const sm=Number.isFinite(ev.semi)?ev.semi:0;
+  el.textContent=sm>0?'+'+sm:String(sm);
+}
+function toneShift(d){
+  if(!toneSel)return;
+  const ev=ptn().events.find(x=>x.tick===toneSel.tick&&x.slot===toneSel.slot);
+  if(!ev){toneSel=null;drawStepGrid();return;}
+  pushUndo('тон ноты');
+  const nx=clamp((Number.isFinite(ev.semi)?ev.semi:0)+d,-24,24);
+  if(nx===0)delete ev.semi;else ev.semi=nx;
+  toneLabel();ptnChanged();
+}
+function syncToneBar(){
+  const b=$('#toneBar');if(b)b.style.display=gridMode==='tone'?'grid':'none';
+  if(gridMode!=='tone')toneSel=null;
+  toneLabel();
 }
 function drawStepGrid(){
   const cv=$('#stepGrid'),view=$('#ptnGridViewport');if(!cv||!view)return;
@@ -3068,7 +3101,7 @@ function drawStepGrid(){
       g.fillStyle=st%4===0?'#2a3038':'#222830';g.fillRect(cx,cy,cw,ch);
       if(ev){
         const v=clamp(Number.isFinite(ev.velocity)?ev.velocity:1,.05,1),pr=clamp(Number.isFinite(ev.probability)?ev.probability:100,0,100),micro=Number.isFinite(ev.micro)?ev.micro:0;
-        if(gridMode==='tone'){const sm=Number.isFinite(ev.semi)?ev.semi:0;g.fillStyle=sm>0?'#2f7d50':sm<0?'#7d2f3a':'#4a5260';g.fillRect(cx+1,cy+1,Math.max(2,cw-2),ch-2);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(cx+1,cy+ch/2,Math.max(2,cw-2),1);if(sw>=30){g.fillStyle='#fff';g.font='10px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillText((sm>0?'+':'')+sm,cx+cw/2,cy+ch/2+4);}}else if(gridMode==='velocity'){
+        if(gridMode==='tone'){const sm=Number.isFinite(ev.semi)?ev.semi:0;g.fillStyle=sm>0?'#2f7d50':sm<0?'#7d2f3a':'#4a5260';g.fillRect(cx+1,cy+1,Math.max(2,cw-2),ch-2);if(toneSel&&toneSel.tick===ev.tick&&toneSel.slot===ev.slot){g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(cx+1,cy+1,Math.max(2,cw-2),ch-2);}if(sw>=30){g.fillStyle='#fff';g.font='10px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillText((sm>0?'+':'')+sm,cx+cw/2,cy+ch/2+4);}}else if(gridMode==='velocity'){
           g.fillStyle='#b8323c';g.fillRect(cx+2,cy+ch*(1-v),Math.max(2,cw-4),ch*v);
           if(sw>=39){g.fillStyle='#fff';g.font='8px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.fillText(Math.round(v*100),x+sw/2,y+GRID_ROW-7);}
         }else if(gridMode==='probability'){
@@ -3139,7 +3172,7 @@ function bindStepGrid(){
       else if(paint&&!existing)ptn().events.push({tick,slot,dur:0,velocity:1,probability:100,micro:0});
       else if(!paint&&existing)ptn().events=ptn().events.filter(x=>x!==existing);
     }else if(gridMode==='tone'){
-      if(existing){const cur=Number.isFinite(existing.semi)?existing.semi:0,nx=clamp(cur+(up?1:-1),-12,12);if(nx===0)delete existing.semi;else existing.semi=nx;}
+      toneSel=existing?{tick:existing.tick,slot:existing.slot}:null;toneLabel();
     }else if(existing){
       if(gridMode==='velocity'){const vals=[.25,.5,.75,1],cur=Number.isFinite(existing.velocity)?existing.velocity:1;existing.velocity=vals[(vals.indexOf(cur)+1+vals.length)%vals.length];}
       if(gridMode==='probability'){const vals=[25,50,75,100],cur=Number.isFinite(existing.probability)?existing.probability:100;existing.probability=vals[(vals.indexOf(cur)+1+vals.length)%vals.length];}
