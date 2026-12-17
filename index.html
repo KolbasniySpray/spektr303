@@ -199,7 +199,7 @@ input[type=text]{width:100%;font:600 14px system-ui,sans-serif;color:var(--ink);
 .ptn-zoom{margin:4px 0 5px;padding:3px 6px;gap:4px}
 .ptn-zoom span{font-size:8px}
 .ptn-zoom button{flex-basis:36px;min-height:28px;height:28px;font-size:10px}
-.ptn-modes{gap:4px;margin:5px 0}
+.ptn-modes{gap:4px;margin:5px 0;grid-template-columns:repeat(5,1fr)}
 .ptn-modes button{min-height:30px;height:30px;font-size:9px;padding:3px}
 .ptn-grid-caption{margin:5px 2px 4px}
 .ptn-grid-caption b{font-size:9px}
@@ -4068,38 +4068,6 @@ setExportFormat(exportFormat);
 build();bindProject();initAudio();syncKnobs();setSeg(defSeg());buildMixer();enhanceUX();refresh();applyLang();requestAnimationFrame(loop);setTimeout(initAutoSave,250);
 })();
 
-/* ЖУРНАЛ ТОРМОЗОВ (для диагностики прямо на телефоне): кнопка LOG внизу слева.
-   Показывает длинные задачи браузера (>50 мс) и время выполнения основных этапов. */
-(function(){
-  const T0=performance.now(), LOG=[];
-  let panel=null, pre=null;
-  function render(){ if(pre) pre.textContent = LOG.slice().reverse().map(e=>String(e.t).padStart(7)+' мс  '+String(e.d).padStart(5)+' мс  '+e.k).join('\n') || 'пока пусто'; }
-  function add(k,start,dur){ LOG.push({k,t:Math.round(start-T0),d:Math.round(dur)}); if(LOG.length>80) LOG.shift(); render(); }
-  function wrap(name){
-    const f=window[name]; if(typeof f!=='function') return;
-    window[name]=function(){
-      const a=performance.now(); const r=f.apply(this,arguments);
-      if(r&&typeof r.then==='function') return r.then(v=>{add(name,a,performance.now()-a);return v;});
-      add(name,a,performance.now()-a); return r;
-    };
-  }
-  ['warmBlocking','warmAll','warmSync','loadProject','seqStart','songPlay','seqStop','buildProject','runAutoSave'].forEach(wrap);
-  try{ new PerformanceObserver(l=>{ l.getEntries().forEach(e=>add('ДЛИННАЯ ЗАДАЧА',e.startTime,e.duration)); }).observe({entryTypes:['longtask']}); }catch(e){}
-  const btn=document.createElement('button');
-  btn.textContent='LOG';
-  btn.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9998;opacity:.4;font:11px monospace;padding:4px 8px;background:#0b1a12;color:#7CFFB0;border:1px solid #2a5a40;border-radius:4px';
-  panel=document.createElement('div');
-  panel.style.cssText='display:none;position:fixed;left:6px;right:6px;bottom:34px;max-height:55vh;overflow:auto;z-index:9998;background:rgba(5,12,8,.96);border:1px solid #2a5a40;border-radius:6px;padding:8px';
-  pre=document.createElement('pre');
-  pre.style.cssText='margin:0;font:11px/1.35 monospace;color:#7CFFB0;white-space:pre-wrap';
-  const clr=document.createElement('button');
-  clr.textContent='очистить';clr.style.cssText='margin-bottom:6px;font:11px monospace;background:#0b1a12;color:#7CFFB0;border:1px solid #2a5a40;border-radius:4px;padding:3px 8px';
-  clr.onclick=()=>{LOG.length=0;render();};
-  panel.appendChild(clr);panel.appendChild(pre);
-  btn.onclick=()=>{panel.style.display=panel.style.display==='none'?'block':'none';render();};
-  document.body.appendChild(panel);document.body.appendChild(btn);
-  render();
-})();
 </script>
 </body>
 </html>
