@@ -3365,30 +3365,56 @@ function idbDo(mode,fn){return new Promise((res,rej)=>{try{
   rq.onsuccess=()=>{try{const tx=rq.result.transaction('kv',mode),r=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error);}catch(e){rej(e);}};
 }catch(e){rej(e);}});}
 function libSet(list,label){
-  lib.scan++;
+  lib.scan++;lib.dir='';
   lib.all=list.filter(x=>AUDIO_RE.test(x.name)||/^audio\//.test((x.file&&x.file.type)||'')).slice(0,5000);
   lib.all.forEach(x=>{if(x.file)x.size=x.file.size;});
   lib.all.sort((a,b)=>a.path.localeCompare(b.path,undefined,{numeric:true}));
   lib.cur=null;lib.buf=null;lib.peaks=null;lib.tok++;pvStop();libFilter();
   libStatus(lib.all.length?label+': аудиофайлов '+lib.all.length:'Аудиофайлов не найдено');
 }
+function libRows(){
+  const q=$('#libQ').value.trim().toLowerCase();
+  lib.q=!!q;
+  if(q){
+    lib.view=lib.all.filter(x=>x.path.toLowerCase().includes(q));
+    lib.rows=lib.view.map(item=>({t:'f',item}));
+    return;
+  }
+  const d=lib.dir||'';
+  const dirs=new Set(),files=[];
+  lib.all.forEach(x=>{
+    if(!x.path.startsWith(d))return;
+    const rest=x.path.slice(d.length),k=rest.indexOf('/');
+    if(k<0)files.push(x);else dirs.add(rest.slice(0,k));
+  });
+  lib.view=files;
+  lib.rows=[];
+  if(d)lib.rows.push({t:'up'});
+  [...dirs].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(n=>lib.rows.push({t:'d',name:n,path:d+n+'/'}));
+  files.forEach(item=>lib.rows.push({t:'f',item}));
+}
 function libFilter(keep){
   if(keep!==true)lib.limit=400;
-  const q=$('#libQ').value.trim().toLowerCase();
-  lib.view=q?lib.all.filter(x=>x.path.toLowerCase().includes(q)):lib.all;
+  libRows();
   libRender();
 }
 function libRender(){
-  const v=lib.view,n=Math.min(v.length,lib.limit);
-  $('#libCount').textContent=lib.all.length?('Показано '+n+' из '+v.length+(v.length<lib.all.length?' (всего '+lib.all.length+')':'')):'Файлы не выбраны';
-  let h='';for(let i=0;i<n;i++)h+='<div class="lbrow'+(v[i]===lib.cur?' sel':'')+'" data-i="'+i+'"><span class="lbn">'+libEsc(v[i].path)+'</span><span class="lbs">'+(v[i].size?libKb(v[i].size):'')+'</span></div>';
-  if(v.length>n)h+='<div class="lbrow" data-more="1" style="justify-content:center;color:var(--acc)">Показать ещё '+Math.min(400,v.length-n)+' из '+(v.length-n)+'</div>';
+  const R=lib.rows||[],n=Math.min(R.length,lib.limit);
+  $('#libCount').textContent=lib.all.length?('Показано '+n+' из '+R.length+(R.length<lib.all.length?' (всего файлов '+lib.all.length+')':'')):'Файлы не выбраны';
+  let h='';
+  for(let i=0;i<n;i++){
+    const r=R[i];
+    if(r.t==='up')h+='<div class="lbrow" data-i="'+i+'" style="color:var(--acc)"><span class="lbn">📁 ..</span><span class="lbs">назад</span></div>';
+    else if(r.t==='d')h+='<div class="lbrow" data-i="'+i+'" style="color:var(--acc)"><span class="lbn">📁 '+libEsc(r.name)+'</span><span class="lbs"></span></div>';
+    else h+='<div class="lbrow'+(r.item===lib.cur?' sel':'')+'" data-i="'+i+'"><span class="lbn">'+libEsc(lib.q?r.item.path:r.item.name)+'</span><span class="lbs">'+(r.item.size?libKb(r.item.size):'')+'</span></div>';
+  }
+  if(R.length>n)h+='<div class="lbrow" data-more="1" style="justify-content:center;color:var(--acc)">Показать ещё '+Math.min(400,R.length-n)+' из '+(R.length-n)+'</div>';
   const L=$('#libList'),st=L.scrollTop;
   L.innerHTML=h||'<div class="lbrow" style="color:var(--dim)">Список пуст</div>';
   L.scrollTop=st;
 }
 function libMark(){
-  $$('#libList .lbrow').forEach(r=>r.classList.toggle('sel',lib.view[+r.dataset.i]===lib.cur));
+  $$('#libList .lbrow').forEach(r=>{const row=(lib.rows||[])[+r.dataset.i];r.classList.toggle('sel',!!row&&row.t==='f'&&row.item===lib.cur);});
   const el=$('#libList .lbrow.sel');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});
 }
 function libBtns(){
@@ -3467,7 +3493,7 @@ async function libScan(dir,prefix,depth,out){
   }
 }
 async function libOpenDir(h){
-  lib.scan++;lib.limit=400;lib.cur=null;lib.buf=null;lib.peaks=null;lib.tok++;pvStop();
+  lib.scan++;lib.dir='';lib.limit=400;lib.cur=null;lib.buf=null;lib.peaks=null;lib.tok++;pvStop();
   const out=lib.all=[];out.my=lib.scan;lib.lastR=0;libFilter();
   libStatus('Сканирую папку «'+h.name+'»…');
   try{
@@ -3520,7 +3546,10 @@ function drawLib(){
     }catch(e){libStatus('Не удалось открыть сохранённую папку — выберите её заново');}
   });
   $('#libQ').addEventListener('input',libFilter);
-  $('#libList').addEventListener('click',e=>{if(e.target.closest('[data-more]')){lib.limit+=400;libRender();return;}const r=e.target.closest('.lbrow[data-i]');if(!r)return;libPick(lib.view[+r.dataset.i],lib.auto);});
+  $('#libList').addEventListener('click',e=>{if(e.target.closest('[data-more]')){lib.limit+=400;libRender();return;}const r=e.target.closest('.lbrow[data-i]');if(!r)return;const row=(lib.rows||[])[+r.dataset.i];if(!row)return;
+    if(row.t==='up'){lib.dir=(lib.dir||'').replace(/[^/]+\/$/,'');libFilter();return;}
+    if(row.t==='d'){lib.dir=row.path;libFilter();return;}
+    libPick(row.item,lib.auto);});
   $('#libPlay').addEventListener('click',()=>{
     if(!initAudio())return;
     if(lib.playing){pvStop();return;}
