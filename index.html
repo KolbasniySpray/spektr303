@@ -1609,7 +1609,7 @@ function renderPitched(s){
   return o;
 }
 function sampleBpm(s){const dur=Math.max(.05,s.end-s.start);let best=null;[1,2,4,8,16,32,64].forEach(b=>{const bpm=b*60/dur;if(bpm>=75&&bpm<150&&!best)best=bpm;});if(!best){let b=4*60/dur;while(b>=150)b/=2;while(b<75)b*=2;best=b;}return best*(s.bpmMul||1);}
-function tmRatio(s){if(s.tm.mode==='off')return 1;const t=s.tm.mode==='ptn'?S.bpm:s.tm.bpm;const r=clamp(t/sampleBpm(s),.5,1.3);return Math.abs(r-1)<.005?1:r;}
+function tmRatio(s){if(s.tm.mode==='off')return 1;const t=s.tm.mode==='ptn'?S.bpm:s.tm.bpm;const r=t/sampleBpm(s);if(!(r>0)||!isFinite(r))return 1;return Math.abs(r-1)<.005?1:Math.min(50,Math.max(.02,r));}
 function stretch(x,ratio,sr){
   const grain=Math.max(64,Math.floor(sr*.06)),hs=grain>>1,ha=hs*ratio,outLen=Math.max(1,Math.floor(x.length/ratio)),out=new Float32Array(outLen+grain),win=new Float32Array(grain);
   for(let i=0;i<grain;i++)win[i]=.5-.5*Math.cos(TAU*i/grain);
@@ -1620,7 +1620,7 @@ function stretch(x,ratio,sr){
 function stretchChs(chs,ratio,sr){
   const nCh=chs.length,n=chs[0].length,TAU2=Math.PI*2;
   let N=Math.max(128,Math.floor(sr*.05));N-=N%2;
-  const hs=N>>1,tol=Math.floor(sr*.01),dur=n/sr,istep=dur>20?12:dur>6?8:4,cstep=dur>20?4:dur>6?3:2;
+  const hs=N>>1,dur=n/sr,tol=Math.floor(sr*(dur>6?.006:.01)),istep=dur>20?24:dur>6?12:4,cstep=dur>20?6:dur>6?4:2;
   const outLen=Math.max(1,Math.floor(n/ratio));
   const m=new Float32Array(n);
   for(let c=0;c<nCh;c++){const a=chs[c];for(let i=0;i<n;i++)m[i]+=a[i]/nCh;}
@@ -2722,9 +2722,9 @@ function build(){
   });
   $('#bpmHalf').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('TIME MODIFY ÷2');s.bpmMul=(s.bpmMul||1)/2;refresh();}});
   $('#bpmDbl').addEventListener('click',()=>{const s=curSample();if(s){pushUndo('TIME MODIFY ×2');s.bpmMul=(s.bpmMul||1)*2;refresh();}});
-  $$('#tmSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){pushUndo('режим TIME MODIFY');const pitch=s.pitch||0,fine=s.fine||0;s.tm.mode=b.dataset.m;if(s.tm.mode==='bpm')s.tm.bpm=clamp(Math.round(S.bpm),40,200);s.pitch=pitch;s.fine=fine;refresh();}}));
-  $('#tmDn').addEventListener('click',()=>{const s=curSample();if(s){const pitch=s.pitch||0,fine=s.fine||0;pushUndo('темп TIME MODIFY');s.tm.bpm=clamp((+s.tm.bpm||90)-1,40,200);s.pitch=pitch;s.fine=fine;refresh();}});
-  $('#tmUp').addEventListener('click',()=>{const s=curSample();if(s){const pitch=s.pitch||0,fine=s.fine||0;pushUndo('темп TIME MODIFY');s.tm.bpm=clamp((+s.tm.bpm||90)+1,40,200);s.pitch=pitch;s.fine=fine;refresh();}});
+  $$('#tmSeg button').forEach(b=>b.addEventListener('click',()=>{const s=curSample();if(s){pushUndo('режим TIME MODIFY');const pitch=s.pitch||0,fine=s.fine||0;s.tm.mode=b.dataset.m;if(s.tm.mode==='bpm')s.tm.bpm=clamp(Math.round(S.bpm),1,999);s.pitch=pitch;s.fine=fine;refresh();}}));
+  $('#tmDn').addEventListener('click',()=>{const s=curSample();if(s){const pitch=s.pitch||0,fine=s.fine||0;pushUndo('темп TIME MODIFY');s.tm.bpm=clamp((+s.tm.bpm||90)-1,1,999);s.pitch=pitch;s.fine=fine;refresh();}});
+  $('#tmUp').addEventListener('click',()=>{const s=curSample();if(s){const pitch=s.pitch||0,fine=s.fine||0;pushUndo('темп TIME MODIFY');s.tm.bpm=clamp((+s.tm.bpm||90)+1,1,999);s.pitch=pitch;s.fine=fine;refresh();}});
   const chopCanvas=$('#chopWave');let chopDrag=false,chopPointer=null;
   const chopX=e=>clamp((e.clientX-chopCanvas.getBoundingClientRect().left)/chopCanvas.clientWidth,0,1);
   const chopTime=(sm,e)=>{const v=chopView(sm);return sm.start+v.o+chopX(e)*(sm.end-sm.start)/v.z;};
@@ -2925,7 +2925,7 @@ async function loadProject(file){
       const dur=buf.duration,st=clamp(+o.start||0,0,dur-.01),en=clamp(+o.end||dur,st+.01,dur),tm=o.tm||{};
       samples[i]=mkSample(buf,String(o.name||'SMP').slice(0,16),{demo,demoIdx:demo?o.demo:undefined,start:st,end:en,gate:!!o.gate,loop:!!o.loop,reverse:!!o.reverse,
         level:Number.isFinite(+o.level)?clamp(+o.level,0,2):1,outputMode:o.outputMode==='mono'?'mono':'stereo',buses:loadBuses(o),chokes:loadChokes(o),choke:loadChokes(o)[0]||0,mute:!!o.mute,pan:Number.isFinite(+o.pan)?clamp(+o.pan,-1,1):0,cutSelf:o.cutSelf!==false,keysCut:!!o.keysCut,
-        tm:{mode:['off','ptn','bpm'].includes(tm.mode)?tm.mode:'off',bpm:clamp(Math.round(+tm.bpm)||90,40,200)},
+        tm:{mode:['off','ptn','bpm'].includes(tm.mode)?tm.mode:'off',bpm:clamp(Math.round(+tm.bpm)||90,1,999)},
         bpmMul:(Number.isFinite(+o.bpmMul)&&+o.bpmMul>0)?+o.bpmMul:1,grade:GR[o.grade]?o.grade:'STD',sp1200:!!o.sp1200,
         pitch:clamp(Math.round(+o.pitch)||0,-12,12),fine:clamp(Math.round(+o.fine)||0,-50,50),pkeep:o.pkeep!==false,rootPitch:o.rootPitch!==null&&o.rootPitch!==undefined&&Number.isFinite(+o.rootPitch)?+o.rootPitch:null,pitchDetectBase:o.pitchDetectBase&&Number.isFinite(+o.pitchDetectBase.freq)&&Number.isFinite(+o.pitchDetectBase.midiFloat)?{freq:+o.pitchDetectBase.freq,midiFloat:+o.pitchDetectBase.midiFloat}:null,
         _restoreBuf:Number.isInteger(o.restoreBuf)?bufs[o.restoreBuf]:null,_restoreStart:Number.isFinite(+o.restoreStart)?+o.restoreStart:undefined,_restoreEnd:Number.isFinite(+o.restoreEnd)?+o.restoreEnd:undefined});
